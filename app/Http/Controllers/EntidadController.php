@@ -11,6 +11,7 @@ class EntidadController extends Controller
     public function index()
     {
         $entidades = Entidad::all();
+
         return view('entidades.index', compact('entidades'));
     }
 
@@ -34,13 +35,14 @@ class EntidadController extends Controller
         Entidad::create($request->all() + ['estado' => 'ACTIVO']);
 
         return redirect()->route('entidades.index')
-                         ->with('success', 'Entidad registrada correctamente.');
+            ->with('success', 'Entidad registrada correctamente.');
     }
 
     // 4. Consultar entidad por ID
     public function show($id)
     {
         $entidad = Entidad::findOrFail($id);
+
         return view('entidades.show', compact('entidad'));
     }
 
@@ -48,6 +50,7 @@ class EntidadController extends Controller
     public function edit($id)
     {
         $entidad = Entidad::findOrFail($id);
+
         return view('entidades.edit', compact('entidad'));
     }
 
@@ -59,7 +62,7 @@ class EntidadController extends Controller
         $entidad->update($request->all());
 
         return redirect()->route('entidades.index')
-                         ->with('success', 'Datos de la entidad actualizados correctamente.');
+            ->with('success', 'Datos de la entidad actualizados correctamente.');
     }
 
     // 7. Inhabilitar entidad (eliminación lógica)
@@ -70,7 +73,7 @@ class EntidadController extends Controller
         $entidad->save();
 
         return redirect()->route('entidades.index')
-                         ->with('success', 'Entidad inhabilitada correctamente.');
+            ->with('success', 'Entidad inhabilitada correctamente.');
     }
 
     // 8. Consulta por criterio
