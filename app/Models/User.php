@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -34,21 +35,21 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at'    => 'datetime',
-            'password'             => 'hashed',
-            'estado'               => 'boolean',
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'estado' => 'boolean',
             'must_change_password' => 'boolean',
         ];
     }
 
     // ── RELACIONES ────────────────────────────────────────────
 
-    public function rol(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function rol(): BelongsTo
     {
         return $this->belongsTo(Rol::class);
     }
 
-    public function entidad(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function entidad(): BelongsTo
     {
         return $this->belongsTo(Entidad::class);
     }

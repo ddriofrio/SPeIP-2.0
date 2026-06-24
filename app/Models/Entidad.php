@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Entidad extends Model
@@ -30,15 +32,15 @@ class Entidad extends Model
 
     // ── RELACIONES ────────────────────────────────────────────
 
-    public function usuarios(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function usuarios(): HasMany
     {
         return $this->hasMany(User::class);
     }
 
-    public function administrador(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function administrador(): HasOne
     {
         return $this->hasOne(User::class)
-                    ->whereHas('rol', fn($q) => $q->where('nombre_rol', 'administrador'));
+            ->whereHas('rol', fn ($q) => $q->where('nombre_rol', 'administrador'));
     }
 
     // ── SCOPES ────────────────────────────────────────────────

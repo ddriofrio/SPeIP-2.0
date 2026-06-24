@@ -9,7 +9,7 @@ class RolFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre_rol'  => fake()->unique()->randomElement([
+            'nombre_rol' => fake()->unique()->randomElement([
                 'super_administrador',
                 'administrador',
                 'operativo',
