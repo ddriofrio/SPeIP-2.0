@@ -1,66 +1,66 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
-use App\Http\Controllers\Admin\UsuarioController;
+use Illuminate\Support\Facades\Route;
 
 // ── Página de bienvenida ──────────────────────────────────────────────────────
-Route::get('/', fn() => view('welcome'));
+Route::get('/', fn () => view('welcome'));
 
 // ── Auth generado por Breeze ──────────────────────────────────────────────────
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
 
 // ── Cambio obligatorio de contraseña (primer login) ───────────────────────────
 Route::middleware('auth')->group(function () {
-    Route::get('/cambiar-contrasena',  [ChangePasswordController::class, 'show'])
-         ->name('password.change');
+    Route::get('/cambiar-contrasena', [ChangePasswordController::class, 'show'])
+        ->name('password.change');
     Route::post('/cambiar-contrasena', [ChangePasswordController::class, 'update'])
-         ->name('password.change.update');
+        ->name('password.change.update');
 });
 
 // ── Rutas protegidas ──────────────────────────────────────────────────────────
 Route::middleware(['auth', 'must.change.password'])->group(function () {
 
-    Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
+    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
 
     // ── SUPERADMIN ────────────────────────────────────────────
     Route::middleware('role:super_administrador')
-         ->prefix('superadmin')
-         ->name('superadmin.')
-         ->group(function () {
+        ->prefix('superadmin')
+        ->name('superadmin.')
+        ->group(function () {
 
-        Route::get('entidades',                          [EntidadController::class, 'index'])->name('entidades.index');
-        Route::get('entidades/crear',                    [EntidadController::class, 'create'])->name('entidades.create');
-        Route::post('entidades',                         [EntidadController::class, 'store'])->name('entidades.store');
-        Route::get('entidades/{entidad}',                [EntidadController::class, 'show'])->name('entidades.show');
-        Route::get('entidades/{entidad}/editar',         [EntidadController::class, 'edit'])->name('entidades.edit');
-        Route::put('entidades/{entidad}',                [EntidadController::class, 'update'])->name('entidades.update');
-        Route::get('entidades/{entidad}/inhabilitar',    [EntidadController::class, 'inhabilitarForm'])->name('entidades.inhabilitarForm');
-        Route::post('entidades/{entidad}/inhabilitar',   [EntidadController::class, 'inhabilitar'])->name('entidades.inhabilitar');
-        Route::get('entidades/{entidad}/admin/crear',    [EntidadController::class, 'crearAdmin'])->name('entidades.crearAdmin');
-        Route::post('entidades/{entidad}/admin/crear',   [EntidadController::class, 'storeAdmin'])->name('entidades.storeAdmin');
-        Route::get('entidades/{entidad}/admin/editar',   [EntidadController::class, 'editAdmin'])->name('entidades.editAdmin');
-        Route::put('entidades/{entidad}/admin/editar',   [EntidadController::class, 'updateAdmin'])->name('entidades.updateAdmin');
+            Route::get('entidades', [EntidadController::class, 'index'])->name('entidades.index');
+            Route::get('entidades/crear', [EntidadController::class, 'create'])->name('entidades.create');
+            Route::post('entidades', [EntidadController::class, 'store'])->name('entidades.store');
+            Route::get('entidades/{entidad}', [EntidadController::class, 'show'])->name('entidades.show');
+            Route::get('entidades/{entidad}/editar', [EntidadController::class, 'edit'])->name('entidades.edit');
+            Route::put('entidades/{entidad}', [EntidadController::class, 'update'])->name('entidades.update');
+            Route::get('entidades/{entidad}/inhabilitar', [EntidadController::class, 'inhabilitarForm'])->name('entidades.inhabilitarForm');
+            Route::post('entidades/{entidad}/inhabilitar', [EntidadController::class, 'inhabilitar'])->name('entidades.inhabilitar');
+            Route::get('entidades/{entidad}/admin/crear', [EntidadController::class, 'crearAdmin'])->name('entidades.crearAdmin');
+            Route::post('entidades/{entidad}/admin/crear', [EntidadController::class, 'storeAdmin'])->name('entidades.storeAdmin');
+            Route::get('entidades/{entidad}/admin/editar', [EntidadController::class, 'editAdmin'])->name('entidades.editAdmin');
+            Route::put('entidades/{entidad}/admin/editar', [EntidadController::class, 'updateAdmin'])->name('entidades.updateAdmin');
 
-        Route::get('usuarios',        [SuperAdminUsuarioController::class, 'index'])->name('usuarios.index');
-        Route::get('usuarios/{user}', [SuperAdminUsuarioController::class, 'show'])->name('usuarios.show');
-    });
+            Route::get('usuarios', [SuperAdminUsuarioController::class, 'index'])->name('usuarios.index');
+            Route::get('usuarios/{user}', [SuperAdminUsuarioController::class, 'show'])->name('usuarios.show');
+        });
 
     // ── ADMINISTRADOR DE ENTIDAD ──────────────────────────────
     Route::middleware('role:administrador')
-         ->prefix('admin')
-         ->name('admin.')
-         ->group(function () {
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
 
-        Route::get('usuarios',                        [UsuarioController::class, 'index'])->name('usuarios.index');
-        Route::get('usuarios/crear',                  [UsuarioController::class, 'create'])->name('usuarios.create');
-        Route::post('usuarios',                       [UsuarioController::class, 'store'])->name('usuarios.store');
-        Route::get('usuarios/{user}',                 [UsuarioController::class, 'show'])->name('usuarios.show');
-        Route::get('usuarios/{user}/editar',          [UsuarioController::class, 'edit'])->name('usuarios.edit');
-        Route::put('usuarios/{user}',                 [UsuarioController::class, 'update'])->name('usuarios.update');
-        Route::get('usuarios/{user}/inhabilitar',     [UsuarioController::class, 'inhabilitarForm'])->name('usuarios.inhabilitarForm');
-        Route::post('usuarios/{user}/inhabilitar',    [UsuarioController::class, 'inhabilitar'])->name('usuarios.inhabilitar');
-    });
+            Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+            Route::get('usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
+            Route::post('usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+            Route::get('usuarios/{user}', [UsuarioController::class, 'show'])->name('usuarios.show');
+            Route::get('usuarios/{user}/editar', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+            Route::put('usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
+            Route::get('usuarios/{user}/inhabilitar', [UsuarioController::class, 'inhabilitarForm'])->name('usuarios.inhabilitarForm');
+            Route::post('usuarios/{user}/inhabilitar', [UsuarioController::class, 'inhabilitar'])->name('usuarios.inhabilitar');
+        });
 });
