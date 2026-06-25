@@ -11,11 +11,11 @@ return new class extends Migration
         Schema::create('entidad_usuario', function (Blueprint $table) {
             $table->id();
             $table->foreignId('entidad_id')
-                  ->constrained('entidades')
-                  ->cascadeOnDelete();
+                ->constrained('entidades')
+                ->cascadeOnDelete();
             $table->foreignId('user_id')
-                  ->constrained('users')
-                  ->cascadeOnDelete();
+                ->constrained('users')
+                ->cascadeOnDelete();
             $table->boolean('estado')->default(true);
             $table->unique(['entidad_id', 'user_id']);
             $table->timestamps();

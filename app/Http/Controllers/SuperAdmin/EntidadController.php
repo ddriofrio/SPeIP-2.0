@@ -17,8 +17,8 @@ class EntidadController extends Controller
     public function index()
     {
         $entidades = Entidad::withTrashed()
-            ->with(['usuarios' => fn($q) => $q->whereHas('rol',
-                fn($r) => $r->where('nombre_rol', 'administrador')
+            ->with(['usuarios' => fn ($q) => $q->whereHas('rol',
+                fn ($r) => $r->where('nombre_rol', 'administrador')
             )])
             ->orderBy('razon_social')
             ->paginate(15);
@@ -37,6 +37,7 @@ class EntidadController extends Controller
             'Instituciones de Seguridad Social',
             'GAD',
         ];
+
         return view('superadmin.entidades.create', compact('tipos'));
     }
 
@@ -44,9 +45,9 @@ class EntidadController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'ruc'                  => ['required', 'digits:13', 'unique:entidades,ruc'],
-            'razon_social'         => ['required', 'string', 'max:255'],
-            'tipo_entidad'         => ['required', Rule::in([
+            'ruc' => ['required', 'digits:13', 'unique:entidades,ruc'],
+            'razon_social' => ['required', 'string', 'max:255'],
+            'tipo_entidad' => ['required', Rule::in([
                 'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
                 'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
             ])],
@@ -54,11 +55,11 @@ class EntidadController extends Controller
         ]);
 
         $entidad = Entidad::create([
-            'ruc'                  => $request->ruc,
-            'razon_social'         => $request->razon_social,
-            'tipo_entidad'         => $request->tipo_entidad,
+            'ruc' => $request->ruc,
+            'razon_social' => $request->razon_social,
+            'tipo_entidad' => $request->tipo_entidad,
             'correo_institucional' => $request->correo_institucional,
-            'estado'               => true,
+            'estado' => true,
         ]);
 
         return redirect()
@@ -71,9 +72,10 @@ class EntidadController extends Controller
     {
         $entidad->load(['usuarios.rol']);
         $administrador = $entidad->administrador;
-        $usuarios      = $entidad->usuariosActivos()
-                                 ->whereHas('rol', fn($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
-                                 ->get();
+        $usuarios = $entidad->usuariosActivos()
+            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+            ->get();
+
         return view('superadmin.entidades.show', compact('entidad', 'administrador', 'usuarios'));
     }
 
@@ -84,6 +86,7 @@ class EntidadController extends Controller
             'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
             'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
         ];
+
         return view('superadmin.entidades.edit', compact('entidad', 'tipos'));
     }
 
@@ -91,9 +94,9 @@ class EntidadController extends Controller
     public function update(Request $request, Entidad $entidad)
     {
         $request->validate([
-            'razon_social'         => ['required', 'string', 'max:255'],
+            'razon_social' => ['required', 'string', 'max:255'],
             'correo_institucional' => ['required', 'email', 'max:255'],
-            'tipo_entidad'         => ['required', Rule::in([
+            'tipo_entidad' => ['required', Rule::in([
                 'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
                 'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
             ])],
@@ -129,7 +132,7 @@ class EntidadController extends Controller
         $entidad->usuarios()->update(['estado' => false]);
 
         $entidad->update([
-            'estado'      => false,
+            'estado' => false,
             'motivo_baja' => $request->motivo_baja,
         ]);
 
@@ -150,31 +153,31 @@ class EntidadController extends Controller
     public function storeAdmin(Request $request, Entidad $entidad)
     {
         $request->validate([
-            'cedula'    => ['required', 'digits:10', 'unique:users,cedula'],
-            'nombres'   => ['required', 'string', 'max:150'],
+            'cedula' => ['required', 'digits:10', 'unique:users,cedula'],
+            'nombres' => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email'     => ['required', 'email', 'unique:users,email'],
-            'cargo'     => ['required', 'string', 'max:150'],
-            'telefono'  => ['nullable', 'string', 'max:20'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'cargo' => ['required', 'string', 'max:150'],
+            'telefono' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $rol          = Rol::where('nombre_rol', 'administrador')->firstOrFail();
-        $username     = Str::slug($request->nombres . '.' . $request->apellidos, '.');
+        $rol = Rol::where('nombre_rol', 'administrador')->firstOrFail();
+        $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
         $passwordTemp = Str::random(10);
 
         $admin = User::create([
-            'cedula'               => $request->cedula,
-            'nombres'              => $request->nombres,
-            'apellidos'            => $request->apellidos,
-            'username'             => $username,
-            'email'                => $request->email,
-            'telefono'             => $request->telefono,
-            'cargo'                => $request->cargo,
-            'password'             => Hash::make($passwordTemp),
-            'estado'               => true,
+            'cedula' => $request->cedula,
+            'nombres' => $request->nombres,
+            'apellidos' => $request->apellidos,
+            'username' => $username,
+            'email' => $request->email,
+            'telefono' => $request->telefono,
+            'cargo' => $request->cargo,
+            'password' => Hash::make($passwordTemp),
+            'estado' => true,
             'must_change_password' => true,
-            'rol_id'               => $rol->id,
-            'entidad_id'           => $entidad->id,
+            'rol_id' => $rol->id,
+            'entidad_id' => $entidad->id,
         ]);
 
         // Registrar en pivot entidad_usuario

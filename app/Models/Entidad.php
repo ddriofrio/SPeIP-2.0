@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Entidad extends Model
@@ -29,25 +30,25 @@ class Entidad extends Model
     }
 
     // ── Usuarios via pivot entidad_usuario ────────────────────
-    public function usuarios(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function usuarios(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'entidad_usuario')
-                    ->withPivot('estado')
-                    ->withTimestamps();
+            ->withPivot('estado')
+            ->withTimestamps();
     }
 
     // ── Usuarios activos ──────────────────────────────────────
-    public function usuariosActivos(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function usuariosActivos(): BelongsToMany
     {
         return $this->usuarios()->wherePivot('estado', true);
     }
 
     // ── Administrador único de la entidad ─────────────────────
-    public function administrador(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function administrador(): BelongsToMany
     {
         return $this->usuarios()
-                    ->whereHas('rol', fn($q) => $q->where('nombre_rol', 'administrador'))
-                    ->wherePivot('estado', true);
+            ->whereHas('rol', fn ($q) => $q->where('nombre_rol', 'administrador'))
+            ->wherePivot('estado', true);
     }
 
     public function getAdministradorAttribute(): ?User
