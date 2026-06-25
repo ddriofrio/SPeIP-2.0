@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         // Si debe cambiar contraseña → forzar antes de entrar
@@ -33,8 +34,8 @@ class AuthenticatedSessionController extends Controller
         // Redirigir según rol
         return match ($user->rol->nombre_rol) {
             'super_administrador' => redirect()->route('superadmin.entidades.index'),
-            'administrador'       => redirect()->route('admin.usuarios.index'),
-            default               => redirect()->intended(route('dashboard', absolute: false)),
+            'administrador' => redirect()->route('admin.usuarios.index'),
+            default => redirect()->intended(route('dashboard', absolute: false)),
         };
     }
 

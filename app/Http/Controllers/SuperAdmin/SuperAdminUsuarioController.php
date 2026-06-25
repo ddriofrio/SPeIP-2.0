@@ -11,7 +11,7 @@ class SuperAdminUsuarioController extends Controller
     {
         $usuarios = User::with(['rol', 'entidad'])
             ->withTrashed()
-            ->whereHas('rol', fn($q) => $q->whereNotIn('nombre_rol', ['super_administrador']))
+            ->whereHas('rol', fn ($q) => $q->whereNotIn('nombre_rol', ['super_administrador']))
             ->orderBy('apellidos')
             ->paginate(20);
 
@@ -21,6 +21,7 @@ class SuperAdminUsuarioController extends Controller
     public function show(User $user)
     {
         $user->load('rol', 'entidad');
+
         return view('superadmin.usuarios.show', compact('user'));
     }
 }

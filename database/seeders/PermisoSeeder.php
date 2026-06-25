@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Permiso;
 use App\Models\Rol;
+use Illuminate\Database\Seeder;
 
 class PermisoSeeder extends Seeder
 {
@@ -33,23 +33,23 @@ class PermisoSeeder extends Seeder
             Permiso::updateOrCreate(['accion' => $p['accion']], array_merge($p, ['estado_permiso' => true]));
         }
 
-        $superAdmin    = Rol::where('nombre_rol', 'super_administrador')->first();
+        $superAdmin = Rol::where('nombre_rol', 'super_administrador')->first();
         $administrador = Rol::where('nombre_rol', 'administrador')->first();
-        $operativo     = Rol::where('nombre_rol', 'operativo')->first();
-        $auditor       = Rol::where('nombre_rol', 'auditor')->first();
+        $operativo = Rol::where('nombre_rol', 'operativo')->first();
+        $auditor = Rol::where('nombre_rol', 'auditor')->first();
 
-        $todos         = Permiso::pluck('id')->toArray();
-        $soloVer       = Permiso::where('accion', 'like', '%.ver')->pluck('id')->toArray();
-        $adminIds      = Permiso::whereIn('accion', [
-            'usuarios.ver','usuarios.crear','usuarios.editar','usuarios.inhabilitar',
-            'planes.ver','planes.crear','planes.editar',
-            'proyectos.ver','proyectos.crear','proyectos.editar',
-            'ods.ver','opnd.ver',
+        $todos = Permiso::pluck('id')->toArray();
+        $soloVer = Permiso::where('accion', 'like', '%.ver')->pluck('id')->toArray();
+        $adminIds = Permiso::whereIn('accion', [
+            'usuarios.ver', 'usuarios.crear', 'usuarios.editar', 'usuarios.inhabilitar',
+            'planes.ver', 'planes.crear', 'planes.editar',
+            'proyectos.ver', 'proyectos.crear', 'proyectos.editar',
+            'ods.ver', 'opnd.ver',
         ])->pluck('id')->toArray();
-        $operativoIds  = Permiso::whereIn('accion', [
-            'planes.ver','planes.crear','planes.editar',
-            'proyectos.ver','proyectos.crear','proyectos.editar',
-            'ods.ver','opnd.ver',
+        $operativoIds = Permiso::whereIn('accion', [
+            'planes.ver', 'planes.crear', 'planes.editar',
+            'proyectos.ver', 'proyectos.crear', 'proyectos.editar',
+            'ods.ver', 'opnd.ver',
         ])->pluck('id')->toArray();
 
         $superAdmin->permisos()->sync($todos);

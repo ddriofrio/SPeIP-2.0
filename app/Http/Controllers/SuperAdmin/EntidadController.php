@@ -28,6 +28,7 @@ class EntidadController extends Controller
     public function show(Entidad $entidad)
     {
         $entidad->load('administrador', 'usuarios.rol');
+
         return view('superadmin.entidades.show', compact('entidad'));
     }
 
@@ -41,9 +42,9 @@ class EntidadController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'ruc'                  => ['required', 'digits:13', 'unique:entidades,ruc'],
-            'razon_social'         => ['required', 'string', 'max:255'],
-            'tipo_entidad'         => ['required', Rule::in([
+            'ruc' => ['required', 'digits:13', 'unique:entidades,ruc'],
+            'razon_social' => ['required', 'string', 'max:255'],
+            'tipo_entidad' => ['required', Rule::in([
                 'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
                 'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
             ])],
@@ -51,11 +52,11 @@ class EntidadController extends Controller
         ]);
 
         $entidad = Entidad::create([
-            'ruc'                  => $request->ruc,
-            'razon_social'         => $request->razon_social,
-            'tipo_entidad'         => $request->tipo_entidad,
+            'ruc' => $request->ruc,
+            'razon_social' => $request->razon_social,
+            'tipo_entidad' => $request->tipo_entidad,
             'correo_institucional' => $request->correo_institucional,
-            'estado'               => true,
+            'estado' => true,
         ]);
 
         return redirect()
@@ -73,9 +74,9 @@ class EntidadController extends Controller
     public function update(Request $request, Entidad $entidad)
     {
         $request->validate([
-            'razon_social'         => ['required', 'string', 'max:255'],
+            'razon_social' => ['required', 'string', 'max:255'],
             'correo_institucional' => ['required', 'email', 'max:255'],
-            'tipo_entidad'         => ['required', Rule::in([
+            'tipo_entidad' => ['required', Rule::in([
                 'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
                 'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
             ])],
@@ -102,12 +103,12 @@ class EntidadController extends Controller
         ]);
 
         $entidad->update([
-            'estado'      => false,
+            'estado' => false,
             'motivo_baja' => $request->motivo_baja,
         ]);
 
         $entidad->usuarios()->update(['estado' => false]);
-        $entidad->usuarios()->each(fn($u) => $u->delete());
+        $entidad->usuarios()->each(fn ($u) => $u->delete());
         $entidad->delete();
 
         return redirect()
@@ -125,31 +126,31 @@ class EntidadController extends Controller
     public function storeAdmin(Request $request, Entidad $entidad)
     {
         $request->validate([
-            'cedula'    => ['required', 'digits:10', 'unique:users,cedula'],
-            'nombres'   => ['required', 'string', 'max:150'],
+            'cedula' => ['required', 'digits:10', 'unique:users,cedula'],
+            'nombres' => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email'     => ['required', 'email', 'unique:users,email'],
-            'cargo'     => ['required', 'string', 'max:150'],
-            'telefono'  => ['nullable', 'string', 'max:20'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'cargo' => ['required', 'string', 'max:150'],
+            'telefono' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $rol          = Rol::where('nombre_rol', 'administrador')->firstOrFail();
-        $username     = Str::slug($request->nombres . '.' . $request->apellidos, '.');
+        $rol = Rol::where('nombre_rol', 'administrador')->firstOrFail();
+        $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
         $passwordTemp = Str::random(10);
 
         $admin = User::create([
-            'cedula'               => $request->cedula,
-            'nombres'              => $request->nombres,
-            'apellidos'            => $request->apellidos,
-            'username'             => $username,
-            'email'                => $request->email,
-            'telefono'             => $request->telefono,
-            'cargo'                => $request->cargo,
-            'password'             => Hash::make($passwordTemp),
-            'estado'               => true,
+            'cedula' => $request->cedula,
+            'nombres' => $request->nombres,
+            'apellidos' => $request->apellidos,
+            'username' => $username,
+            'email' => $request->email,
+            'telefono' => $request->telefono,
+            'cargo' => $request->cargo,
+            'password' => Hash::make($passwordTemp),
+            'estado' => true,
             'must_change_password' => true,
-            'rol_id'               => $rol->id,
-            'entidad_id'           => $entidad->id,
+            'rol_id' => $rol->id,
+            'entidad_id' => $entidad->id,
         ]);
 
         // TODO: Mail::to($admin->email)->send(new CredencialesTemporalesMail($admin, $passwordTemp));
@@ -164,6 +165,7 @@ class EntidadController extends Controller
     {
         $admin = $entidad->administrador;
         abort_unless($admin, 404, 'Sin administrador asignado.');
+
         return view('superadmin.entidades.edit-admin', compact('entidad', 'admin'));
     }
 
@@ -174,12 +176,12 @@ class EntidadController extends Controller
         abort_unless($admin, 404);
 
         $request->validate([
-            'cedula'    => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($admin->id)],
-            'nombres'   => ['required', 'string', 'max:150'],
+            'cedula' => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($admin->id)],
+            'nombres' => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email'     => ['required', 'email', Rule::unique('users', 'email')->ignore($admin->id)],
-            'cargo'     => ['required', 'string', 'max:150'],
-            'telefono'  => ['nullable', 'string', 'max:20'],
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($admin->id)],
+            'cargo' => ['required', 'string', 'max:150'],
+            'telefono' => ['nullable', 'string', 'max:20'],
         ]);
 
         $admin->update($request->only('cedula', 'nombres', 'apellidos', 'email', 'cargo', 'telefono'));

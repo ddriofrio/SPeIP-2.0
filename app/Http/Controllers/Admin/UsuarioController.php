@@ -21,7 +21,7 @@ class UsuarioController extends Controller
 
         $usuarios = User::with('rol')
             ->where('entidad_id', $auth->entidad_id)
-            ->whereHas('rol', fn($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
             ->orderBy('apellidos')
             ->paginate(15);
 
@@ -33,6 +33,7 @@ class UsuarioController extends Controller
     {
         $this->autorizar($user);
         $user->load('rol', 'entidad');
+
         return view('admin.usuarios.show', compact('user'));
     }
 
@@ -40,6 +41,7 @@ class UsuarioController extends Controller
     public function create()
     {
         $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
+
         return view('admin.usuarios.create', compact('roles'));
     }
 
@@ -50,31 +52,31 @@ class UsuarioController extends Controller
         $auth = Auth::user();
 
         $request->validate([
-            'cedula'    => ['required', 'digits:10', 'unique:users,cedula'],
-            'nombres'   => ['required', 'string', 'max:150'],
+            'cedula' => ['required', 'digits:10', 'unique:users,cedula'],
+            'nombres' => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email'     => ['required', 'email', 'unique:users,email'],
-            'cargo'     => ['required', 'string', 'max:150'],
-            'telefono'  => ['nullable', 'string', 'max:20'],
-            'rol_id'    => ['required', 'exists:roles,id'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'cargo' => ['required', 'string', 'max:150'],
+            'telefono' => ['nullable', 'string', 'max:20'],
+            'rol_id' => ['required', 'exists:roles,id'],
         ]);
 
-        $username     = Str::slug($request->nombres . '.' . $request->apellidos, '.');
+        $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
         $passwordTemp = Str::random(10);
 
         User::create([
-            'cedula'               => $request->cedula,
-            'nombres'              => $request->nombres,
-            'apellidos'            => $request->apellidos,
-            'username'             => $username,
-            'email'                => $request->email,
-            'telefono'             => $request->telefono,
-            'cargo'                => $request->cargo,
-            'password'             => Hash::make($passwordTemp),
-            'estado'               => true,
+            'cedula' => $request->cedula,
+            'nombres' => $request->nombres,
+            'apellidos' => $request->apellidos,
+            'username' => $username,
+            'email' => $request->email,
+            'telefono' => $request->telefono,
+            'cargo' => $request->cargo,
+            'password' => Hash::make($passwordTemp),
+            'estado' => true,
             'must_change_password' => true,
-            'rol_id'               => $request->rol_id,
-            'entidad_id'           => $auth->entidad_id,
+            'rol_id' => $request->rol_id,
+            'entidad_id' => $auth->entidad_id,
         ]);
 
         return redirect()
@@ -87,6 +89,7 @@ class UsuarioController extends Controller
     {
         $this->autorizar($user);
         $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
+
         return view('admin.usuarios.edit', compact('user', 'roles'));
     }
 
@@ -96,13 +99,13 @@ class UsuarioController extends Controller
         $this->autorizar($user);
 
         $request->validate([
-            'cedula'    => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($user->id)],
-            'nombres'   => ['required', 'string', 'max:150'],
+            'cedula' => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($user->id)],
+            'nombres' => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email'     => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
-            'cargo'     => ['required', 'string', 'max:150'],
-            'telefono'  => ['nullable', 'string', 'max:20'],
-            'rol_id'    => ['required', 'exists:roles,id'],
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'cargo' => ['required', 'string', 'max:150'],
+            'telefono' => ['nullable', 'string', 'max:20'],
+            'rol_id' => ['required', 'exists:roles,id'],
         ]);
 
         $user->update($request->only(
@@ -119,6 +122,7 @@ class UsuarioController extends Controller
     public function inhabilitarForm(User $user)
     {
         $this->autorizar($user);
+
         return view('admin.usuarios.inhabilitar', compact('user'));
     }
 
@@ -132,7 +136,7 @@ class UsuarioController extends Controller
         ]);
 
         $user->update([
-            'estado'      => false,
+            'estado' => false,
             'motivo_baja' => $request->motivo_baja,
         ]);
 
