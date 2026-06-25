@@ -4,8 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Entidad extends Model
@@ -30,28 +28,36 @@ class Entidad extends Model
         ];
     }
 
-    // ── RELACIONES ────────────────────────────────────────────
-
-    public function usuarios(): HasMany
+    // ── Usuarios via pivot entidad_usuario ────────────────────
+    public function usuarios(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
-        return $this->hasMany(User::class);
+        return $this->belongsToMany(User::class, 'entidad_usuario')
+                    ->withPivot('estado')
+                    ->withTimestamps();
     }
 
-    public function administrador(): HasOne
+    // ── Usuarios activos ──────────────────────────────────────
+    public function usuariosActivos(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
-        return $this->hasOne(User::class)
-            ->whereHas('rol', fn ($q) => $q->where('nombre_rol', 'administrador'));
+        return $this->usuarios()->wherePivot('estado', true);
     }
 
-    // ── SCOPES ────────────────────────────────────────────────
+    // ── Administrador único de la entidad ─────────────────────
+    public function administrador(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->usuarios()
+                    ->whereHas('rol', fn($q) => $q->where('nombre_rol', 'administrador'))
+                    ->wherePivot('estado', true);
+    }
 
+    public function getAdministradorAttribute(): ?User
+    {
+        return $this->administrador()->first();
+    }
+
+    // ── Scopes ────────────────────────────────────────────────
     public function scopeActivas($query)
     {
         return $query->where('estado', true);
-    }
-
-    public function scopeInactivas($query)
-    {
-        return $query->where('estado', false);
     }
 }

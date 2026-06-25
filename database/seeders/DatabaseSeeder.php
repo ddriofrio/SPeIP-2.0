@@ -12,9 +12,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            RolSeeder::class,        // 1. roles (users depende de roles)
+            RolSeeder::class,        // 1. roles
             PermisoSeeder::class,    // 2. permisos + asignación a roles
-            SuperAdminSeeder::class, // 3. usuario superadmin
+            SuperAdminSeeder::class, // 3. superadmin
         ]);
     }
 }

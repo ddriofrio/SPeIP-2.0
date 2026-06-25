@@ -6,7 +6,6 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -35,23 +34,32 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'estado' => 'boolean',
+            'email_verified_at'    => 'datetime',
+            'password'             => 'hashed',
+            'estado'               => 'boolean',
             'must_change_password' => 'boolean',
         ];
     }
 
     // ── RELACIONES ────────────────────────────────────────────
 
-    public function rol(): BelongsTo
+    public function rol(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Rol::class);
     }
 
-    public function entidad(): BelongsTo
+    // Relación directa (FK entidad_id en users)
+    public function entidad(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Entidad::class);
+    }
+
+    // Relación via pivot entidad_usuario
+    public function entidades(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Entidad::class, 'entidad_usuario')
+                    ->withPivot('estado')
+                    ->withTimestamps();
     }
 
     // ── HELPERS DE ROL ────────────────────────────────────────
@@ -82,7 +90,6 @@ class User extends Authenticatable
     }
 
     // ── ACCESSOR ──────────────────────────────────────────────
-
     public function getNombreCompletoAttribute(): string
     {
         return "{$this->nombres} {$this->apellidos}";

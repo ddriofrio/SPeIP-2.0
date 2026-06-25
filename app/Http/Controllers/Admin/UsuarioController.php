@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Entidad;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -13,19 +14,69 @@ use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
-    // ── INDEX ─────────────────────────────────────────────────
+    // ── INDEX: usuarios de la entidad del admin ───────────────
     public function index()
     {
-        /** @var User $auth */
-        $auth = Auth::user();
+        $auth    = Auth::user();
+        $entidad = Entidad::findOrFail($auth->entidad_id);
 
-        $usuarios = User::with('rol')
-            ->where('entidad_id', $auth->entidad_id)
-            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+        $usuarios = $entidad->usuariosActivos()
+            ->whereHas('rol', fn($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+            ->with('rol')
             ->orderBy('apellidos')
             ->paginate(15);
 
-        return view('admin.usuarios.index', compact('usuarios'));
+        return view('admin.usuarios.index', compact('usuarios', 'entidad'));
+    }
+
+    // ── CREATE ────────────────────────────────────────────────
+    public function create()
+    {
+        $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
+        return view('admin.usuarios.create', compact('roles'));
+    }
+
+    // ── STORE ─────────────────────────────────────────────────
+    public function store(Request $request)
+    {
+        /** @var \App\Models\User $auth */
+        $auth    = Auth::user();
+        $entidad = Entidad::findOrFail($auth->entidad_id);
+
+        $request->validate([
+            'cedula'    => ['required', 'digits:10', 'unique:users,cedula'],
+            'nombres'   => ['required', 'string', 'max:150'],
+            'apellidos' => ['required', 'string', 'max:150'],
+            'email'     => ['required', 'email', 'unique:users,email'],
+            'cargo'     => ['required', 'string', 'max:150'],
+            'telefono'  => ['nullable', 'string', 'max:20'],
+            'rol_id'    => ['required', 'exists:roles,id'],
+        ]);
+
+        $username     = Str::slug($request->nombres . '.' . $request->apellidos, '.');
+        $passwordTemp = Str::random(10);
+
+        $user = User::create([
+            'cedula'               => $request->cedula,
+            'nombres'              => $request->nombres,
+            'apellidos'            => $request->apellidos,
+            'username'             => $username,
+            'email'                => $request->email,
+            'telefono'             => $request->telefono,
+            'cargo'                => $request->cargo,
+            'password'             => Hash::make($passwordTemp),
+            'estado'               => true,
+            'must_change_password' => true,
+            'rol_id'               => $request->rol_id,
+            'entidad_id'           => $entidad->id,
+        ]);
+
+        // Registrar en pivot
+        $entidad->usuarios()->attach($user->id, ['estado' => true]);
+
+        return redirect()
+            ->route('admin.usuarios.index')
+            ->with('success', "Usuario {$user->nombre_completo} creado. Contraseña temporal: {$passwordTemp}");
     }
 
     // ── SHOW ──────────────────────────────────────────────────
@@ -33,55 +84,7 @@ class UsuarioController extends Controller
     {
         $this->autorizar($user);
         $user->load('rol', 'entidad');
-
         return view('admin.usuarios.show', compact('user'));
-    }
-
-    // ── CREATE ────────────────────────────────────────────────
-    public function create()
-    {
-        $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
-
-        return view('admin.usuarios.create', compact('roles'));
-    }
-
-    // ── STORE ─────────────────────────────────────────────────
-    public function store(Request $request)
-    {
-        /** @var User $auth */
-        $auth = Auth::user();
-
-        $request->validate([
-            'cedula' => ['required', 'digits:10', 'unique:users,cedula'],
-            'nombres' => ['required', 'string', 'max:150'],
-            'apellidos' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'unique:users,email'],
-            'cargo' => ['required', 'string', 'max:150'],
-            'telefono' => ['nullable', 'string', 'max:20'],
-            'rol_id' => ['required', 'exists:roles,id'],
-        ]);
-
-        $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
-        $passwordTemp = Str::random(10);
-
-        User::create([
-            'cedula' => $request->cedula,
-            'nombres' => $request->nombres,
-            'apellidos' => $request->apellidos,
-            'username' => $username,
-            'email' => $request->email,
-            'telefono' => $request->telefono,
-            'cargo' => $request->cargo,
-            'password' => Hash::make($passwordTemp),
-            'estado' => true,
-            'must_change_password' => true,
-            'rol_id' => $request->rol_id,
-            'entidad_id' => $auth->entidad_id,
-        ]);
-
-        return redirect()
-            ->route('admin.usuarios.index')
-            ->with('success', 'Usuario registrado correctamente.');
     }
 
     // ── EDIT ──────────────────────────────────────────────────
@@ -89,7 +92,6 @@ class UsuarioController extends Controller
     {
         $this->autorizar($user);
         $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
-
         return view('admin.usuarios.edit', compact('user', 'roles'));
     }
 
@@ -99,13 +101,13 @@ class UsuarioController extends Controller
         $this->autorizar($user);
 
         $request->validate([
-            'cedula' => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($user->id)],
-            'nombres' => ['required', 'string', 'max:150'],
+            'cedula'    => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($user->id)],
+            'nombres'   => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
-            'cargo' => ['required', 'string', 'max:150'],
-            'telefono' => ['nullable', 'string', 'max:20'],
-            'rol_id' => ['required', 'exists:roles,id'],
+            'email'     => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'cargo'     => ['required', 'string', 'max:150'],
+            'telefono'  => ['nullable', 'string', 'max:20'],
+            'rol_id'    => ['required', 'exists:roles,id'],
         ]);
 
         $user->update($request->only(
@@ -122,7 +124,6 @@ class UsuarioController extends Controller
     public function inhabilitarForm(User $user)
     {
         $this->autorizar($user);
-
         return view('admin.usuarios.inhabilitar', compact('user'));
     }
 
@@ -135,8 +136,15 @@ class UsuarioController extends Controller
             'motivo_baja' => ['required', 'string', 'min:10', 'max:500'],
         ]);
 
+        /** @var \App\Models\User $auth */
+        $auth    = Auth::user();
+        $entidad = Entidad::findOrFail($auth->entidad_id);
+
+        // Desactivar en pivot
+        $entidad->usuarios()->updateExistingPivot($user->id, ['estado' => false]);
+
         $user->update([
-            'estado' => false,
+            'estado'      => false,
             'motivo_baja' => $request->motivo_baja,
         ]);
 
@@ -147,11 +155,11 @@ class UsuarioController extends Controller
             ->with('success', "Usuario {$user->nombre_completo} inhabilitado. Histórico preservado.");
     }
 
-    // ── HELPER: solo admin de la misma entidad ────────────────
+    // ── HELPER ────────────────────────────────────────────────
     private function autorizar(User $user): void
     {
-        /** @var User $auth */
-        $auth = Auth::user();
+        /** @var \App\Models\User $auth */
+        $auth    = Auth::user();
         abort_unless(
             $auth->esAdministrador() && $user->entidad_id === $auth->entidad_id,
             403,
