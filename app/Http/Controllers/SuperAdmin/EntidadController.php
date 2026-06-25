@@ -146,7 +146,7 @@ class EntidadController extends Controller
     // ── CREAR ADMIN: formulario ───────────────────────────────
     public function crearAdmin(Entidad $entidad)
     {
-        return view('superadmin.entidades.crear-admin', compact('entidad'));
+        return view('superadmin.entidades.crear_admin', compact('entidad'));
     }
 
     // ── CREAR ADMIN: guardar ──────────────────────────────────
