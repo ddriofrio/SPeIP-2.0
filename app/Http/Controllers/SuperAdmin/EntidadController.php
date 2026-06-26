@@ -17,8 +17,9 @@ class EntidadController extends Controller
     public function index()
     {
         $entidades = Entidad::withTrashed()
-            ->with(['usuarios' => fn ($q) => $q->whereHas('rol',
-                fn ($r) => $r->where('nombre_rol', 'administrador')
+            ->with(['usuarios' => fn($q) => $q->whereHas(
+                'rol',
+                fn($r) => $r->where('nombre_rol', 'administrador')
             )])
             ->orderBy('razon_social')
             ->paginate(15);
@@ -48,8 +49,12 @@ class EntidadController extends Controller
             'ruc' => ['required', 'digits:13', 'unique:entidades,ruc'],
             'razon_social' => ['required', 'string', 'max:255'],
             'tipo_entidad' => ['required', Rule::in([
-                'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
-                'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
+                'Función Ejecutiva',
+                'Función del Estado',
+                'Empresas Públicas',
+                'Entidades Financieras Públicas',
+                'Instituciones de Seguridad Social',
+                'GAD',
             ])],
             'correo_institucional' => ['required', 'email', 'max:255'],
         ]);
@@ -73,7 +78,7 @@ class EntidadController extends Controller
         $entidad->load(['usuarios.rol']);
         $administrador = $entidad->administrador;
         $usuarios = $entidad->usuariosActivos()
-            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+            ->whereHas('rol', fn($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
             ->get();
 
         return view('superadmin.entidades.show', compact('entidad', 'administrador', 'usuarios'));
@@ -83,8 +88,12 @@ class EntidadController extends Controller
     public function edit(Entidad $entidad)
     {
         $tipos = [
-            'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
-            'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
+            'Función Ejecutiva',
+            'Función del Estado',
+            'Empresas Públicas',
+            'Entidades Financieras Públicas',
+            'Instituciones de Seguridad Social',
+            'GAD',
         ];
 
         return view('superadmin.entidades.edit', compact('entidad', 'tipos'));
@@ -97,8 +106,12 @@ class EntidadController extends Controller
             'razon_social' => ['required', 'string', 'max:255'],
             'correo_institucional' => ['required', 'email', 'max:255'],
             'tipo_entidad' => ['required', Rule::in([
-                'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
-                'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
+                'Función Ejecutiva',
+                'Función del Estado',
+                'Empresas Públicas',
+                'Entidades Financieras Públicas',
+                'Instituciones de Seguridad Social',
+                'GAD',
             ])],
         ]);
 
@@ -122,14 +135,14 @@ class EntidadController extends Controller
             'motivo_baja' => ['required', 'string', 'min:10', 'max:500'],
         ]);
 
-        // Desactivar pivot
-        $entidad->usuarios()->updateExistingPivot(
-            $entidad->usuarios->pluck('id')->toArray(),
-            ['estado' => false]
-        );
-
         // Desactivar usuarios directos
-        $entidad->usuarios()->update(['estado' => false]);
+        User::where('entidad_id', $entidad->id)->update(['estado' => false]);
+
+        // Desactivar en pivot
+        $userIds = User::where('entidad_id', $entidad->id)->pluck('id')->toArray();
+        if (!empty($userIds)) {
+            $entidad->usuarios()->updateExistingPivot($userIds, ['estado' => false]);
+        }
 
         $entidad->update([
             'estado' => false,
@@ -162,7 +175,7 @@ class EntidadController extends Controller
         ]);
 
         $rol = Rol::where('nombre_rol', 'administrador')->firstOrFail();
-        $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
+        $username = Str::slug($request->nombres . '.' . $request->apellidos, '.');
         $passwordTemp = Str::random(10);
 
         $admin = User::create([
