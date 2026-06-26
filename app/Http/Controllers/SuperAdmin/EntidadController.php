@@ -17,9 +17,9 @@ class EntidadController extends Controller
     public function index()
     {
         $entidades = Entidad::withTrashed()
-            ->with(['usuarios' => fn($q) => $q->whereHas(
+            ->with(['usuarios' => fn ($q) => $q->whereHas(
                 'rol',
-                fn($r) => $r->where('nombre_rol', 'administrador')
+                fn ($r) => $r->where('nombre_rol', 'administrador')
             )])
             ->orderBy('razon_social')
             ->paginate(15);
@@ -78,7 +78,7 @@ class EntidadController extends Controller
         $entidad->load(['usuarios.rol']);
         $administrador = $entidad->administrador;
         $usuarios = $entidad->usuariosActivos()
-            ->whereHas('rol', fn($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
             ->get();
 
         return view('superadmin.entidades.show', compact('entidad', 'administrador', 'usuarios'));
@@ -140,7 +140,7 @@ class EntidadController extends Controller
 
         // Desactivar en pivot
         $userIds = User::where('entidad_id', $entidad->id)->pluck('id')->toArray();
-        if (!empty($userIds)) {
+        if (! empty($userIds)) {
             $entidad->usuarios()->updateExistingPivot($userIds, ['estado' => false]);
         }
 
@@ -175,7 +175,7 @@ class EntidadController extends Controller
         ]);
 
         $rol = Rol::where('nombre_rol', 'administrador')->firstOrFail();
-        $username = Str::slug($request->nombres . '.' . $request->apellidos, '.');
+        $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
         $passwordTemp = Str::random(10);
 
         $admin = User::create([
