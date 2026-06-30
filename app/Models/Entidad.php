@@ -29,7 +29,14 @@ class Entidad extends Model
         ];
     }
 
-    // ── Usuarios via pivot entidad_usuario ────────────────────
+    // ── ACCESSOR: extrae el dominio del correo institucional ──────────────────
+    public function getDominioAttribute(): string
+    {
+        return substr(strrchr($this->correo_institucional, '@'), 1);
+    }
+
+    // ── RELACIONES ────────────────────────────────────────────────────────────
+
     public function usuarios(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'entidad_usuario')
@@ -37,13 +44,11 @@ class Entidad extends Model
             ->withTimestamps();
     }
 
-    // ── Usuarios activos ──────────────────────────────────────
     public function usuariosActivos(): BelongsToMany
     {
         return $this->usuarios()->wherePivot('estado', true);
     }
 
-    // ── Administrador único de la entidad ─────────────────────
     public function administrador(): BelongsToMany
     {
         return $this->usuarios()
@@ -56,7 +61,6 @@ class Entidad extends Model
         return $this->administrador()->first();
     }
 
-    // ── Scopes ────────────────────────────────────────────────
     public function scopeActivas($query)
     {
         return $query->where('estado', true);

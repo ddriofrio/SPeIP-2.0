@@ -7,17 +7,17 @@ use App\Models\Entidad;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
-    // ── INDEX: usuarios de la entidad del admin ───────────────
+    // ── INDEX ─────────────────────────────────────────────────
     public function index()
     {
-        $auth = Auth::user();
+        /** @var User $auth */
+        $auth = auth()->user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
 
         $usuarios = $entidad->usuariosActivos()
@@ -32,23 +32,36 @@ class UsuarioController extends Controller
     // ── CREATE ────────────────────────────────────────────────
     public function create()
     {
+        /** @var User $auth */
+        $auth = auth()->user();
+        $entidad = Entidad::findOrFail($auth->entidad_id);
         $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
 
-        return view('admin.usuarios.create', compact('roles'));
+        return view('admin.usuarios.create', compact('roles', 'entidad'));
     }
 
-    // ── STORE ─────────────────────────────────────────────────
+    // ── STORE con validación de dominio ───────────────────────
     public function store(Request $request)
     {
         /** @var User $auth */
-        $auth = Auth::user();
+        $auth = auth()->user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
+        $dominio = $entidad->dominio;
 
         $request->validate([
             'cedula' => ['required', 'digits:10', 'unique:users,cedula'],
             'nombres' => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => [
+                'required',
+                'email',
+                'unique:users,email',
+                function ($attribute, $value, $fail) use ($dominio) {
+                    if (! str_ends_with($value, '@'.$dominio)) {
+                        $fail("El correo debe pertenecer al dominio institucional @{$dominio}");
+                    }
+                },
+            ],
             'cargo' => ['required', 'string', 'max:150'],
             'telefono' => ['nullable', 'string', 'max:20'],
             'rol_id' => ['required', 'exists:roles,id'],
@@ -72,7 +85,6 @@ class UsuarioController extends Controller
             'entidad_id' => $entidad->id,
         ]);
 
-        // Registrar en pivot
         $entidad->usuarios()->attach($user->id, ['estado' => true]);
 
         return redirect()
@@ -93,21 +105,38 @@ class UsuarioController extends Controller
     public function edit(User $user)
     {
         $this->autorizar($user);
+        /** @var User $auth */
+        $auth = auth()->user();
+        $entidad = Entidad::findOrFail($auth->entidad_id);
         $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
 
-        return view('admin.usuarios.edit', compact('user', 'roles'));
+        return view('admin.usuarios.edit', compact('user', 'roles', 'entidad'));
     }
 
-    // ── UPDATE ────────────────────────────────────────────────
+    // ── UPDATE con validación de dominio ──────────────────────
     public function update(Request $request, User $user)
     {
         $this->autorizar($user);
+
+        /** @var User $auth */
+        $auth = auth()->user();
+        $entidad = Entidad::findOrFail($auth->entidad_id);
+        $dominio = $entidad->dominio;
 
         $request->validate([
             'cedula' => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($user->id)],
             'nombres' => ['required', 'string', 'max:150'],
             'apellidos' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id),
+                function ($attribute, $value, $fail) use ($dominio) {
+                    if (! str_ends_with($value, '@'.$dominio)) {
+                        $fail("El correo debe pertenecer al dominio institucional @{$dominio}");
+                    }
+                },
+            ],
             'cargo' => ['required', 'string', 'max:150'],
             'telefono' => ['nullable', 'string', 'max:20'],
             'rol_id' => ['required', 'exists:roles,id'],
@@ -141,10 +170,9 @@ class UsuarioController extends Controller
         ]);
 
         /** @var User $auth */
-        $auth = Auth::user();
+        $auth = auth()->user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
 
-        // Desactivar en pivot
         $entidad->usuarios()->updateExistingPivot($user->id, ['estado' => false]);
 
         $user->update([
@@ -163,7 +191,7 @@ class UsuarioController extends Controller
     private function autorizar(User $user): void
     {
         /** @var User $auth */
-        $auth = Auth::user();
+        $auth = auth()->user();
         abort_unless(
             $auth->esAdministrador() && $user->entidad_id === $auth->entidad_id,
             403,
