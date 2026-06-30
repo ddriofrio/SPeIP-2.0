@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class EntidadController extends Controller
 {
+    private const PASSWORD_TEMPORAL = 'Clave123';
+
     // ── INDEX ─────────────────────────────────────────────────
     public function index()
     {
@@ -168,7 +170,6 @@ class EntidadController extends Controller
 
         $rol = Rol::where('nombre_rol', 'administrador')->firstOrFail();
         $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
-        $passwordTemp = Str::random(10);
 
         $admin = User::create([
             'cedula' => $request->cedula,
@@ -178,7 +179,7 @@ class EntidadController extends Controller
             'email' => $request->email,
             'telefono' => $request->telefono,
             'cargo' => $request->cargo,
-            'password' => Hash::make($passwordTemp),
+            'password' => Hash::make(self::PASSWORD_TEMPORAL),
             'estado' => true,
             'must_change_password' => true,
             'rol_id' => $rol->id,
@@ -189,7 +190,7 @@ class EntidadController extends Controller
 
         return redirect()
             ->route('superadmin.entidades.index')
-            ->with('success', "Administrador {$admin->nombre_completo} asignado. Contraseña temporal: {$passwordTemp}");
+            ->with('success', "Administrador {$admin->nombre_completo} asignado. Contraseña temporal: ".self::PASSWORD_TEMPORAL);
     }
 
     // ── EDITAR ADMIN ──────────────────────────────────────────
@@ -231,5 +232,21 @@ class EntidadController extends Controller
         return redirect()
             ->route('superadmin.entidades.index')
             ->with('success', 'Administrador actualizado correctamente.');
+    }
+
+    // ── RESETEAR CONTRASEÑA DEL ADMIN ──────────────────────────
+    public function resetPasswordAdmin(Entidad $entidad)
+    {
+        $admin = $entidad->administrador()->first();
+        abort_unless($admin, 404, 'Esta entidad no tiene administrador asignado.');
+
+        $admin->update([
+            'password' => Hash::make(self::PASSWORD_TEMPORAL),
+            'must_change_password' => true,
+        ]);
+
+        return redirect()
+            ->route('superadmin.entidades.index')
+            ->with('success', "Contraseña de {$admin->nombre_completo} restablecida a: ".self::PASSWORD_TEMPORAL);
     }
 }

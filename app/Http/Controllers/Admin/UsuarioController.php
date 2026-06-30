@@ -7,33 +7,78 @@ use App\Models\Entidad;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
-    // ── INDEX ─────────────────────────────────────────────────
-    public function index()
+    private const PASSWORD_TEMPORAL = 'Clave123';
+
+    // ── INDEX con filtros ──────────────────────────────────────
+    public function index(Request $request)
     {
         /** @var User $auth */
-        $auth = auth()->user();
+        $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
 
-        $usuarios = $entidad->usuariosActivos()
+        $query = $entidad->usuarios()
             ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
-            ->with('rol')
-            ->orderBy('apellidos')
-            ->paginate(15);
+            ->with('rol');
 
-        return view('admin.usuarios.index', compact('usuarios', 'entidad'));
+        $criterio = $request->input('criterio', 'nombre');
+
+        switch ($criterio) {
+            case 'nombre':
+                if ($request->filled('valor')) {
+                    $query->where(function ($q) use ($request) {
+                        $q->where('nombres', 'like', "%{$request->valor}%")
+                            ->orWhere('apellidos', 'like', "%{$request->valor}%");
+                    });
+                }
+                break;
+
+            case 'cedula':
+                if ($request->filled('valor')) {
+                    $query->where('cedula', 'like', "%{$request->valor}%");
+                }
+                break;
+
+            case 'rol':
+                if ($request->filled('rol_id')) {
+                    $query->where('rol_id', $request->rol_id);
+                }
+                break;
+
+            case 'estado':
+                if ($request->filled('estado')) {
+                    match ($request->estado) {
+                        'activo' => $query->whereNull('users.deleted_at')->where('users.estado', true),
+                        'inactivo' => $query->whereNull('users.deleted_at')->where('users.estado', false),
+                        'inhabilitado' => $query->whereNotNull('users.deleted_at'),
+                        default => null,
+                    };
+                }
+                break;
+        }
+
+        if ($criterio === 'estado' && $request->estado === 'inhabilitado') {
+            $usuarios = $query->withTrashed()->orderBy('apellidos')->paginate(15);
+        } else {
+            $usuarios = $query->orderBy('apellidos')->paginate(15);
+        }
+
+        $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
+
+        return view('admin.usuarios.index', compact('usuarios', 'entidad', 'roles'));
     }
 
     // ── CREATE ────────────────────────────────────────────────
     public function create()
     {
         /** @var User $auth */
-        $auth = auth()->user();
+        $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
         $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
 
@@ -44,7 +89,7 @@ class UsuarioController extends Controller
     public function store(Request $request)
     {
         /** @var User $auth */
-        $auth = auth()->user();
+        $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
         $dominio = $entidad->dominio;
 
@@ -68,7 +113,6 @@ class UsuarioController extends Controller
         ]);
 
         $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
-        $passwordTemp = Str::random(10);
 
         $user = User::create([
             'cedula' => $request->cedula,
@@ -78,7 +122,7 @@ class UsuarioController extends Controller
             'email' => $request->email,
             'telefono' => $request->telefono,
             'cargo' => $request->cargo,
-            'password' => Hash::make($passwordTemp),
+            'password' => Hash::make(self::PASSWORD_TEMPORAL),
             'estado' => true,
             'must_change_password' => true,
             'rol_id' => $request->rol_id,
@@ -89,7 +133,7 @@ class UsuarioController extends Controller
 
         return redirect()
             ->route('admin.usuarios.index')
-            ->with('success', "Usuario {$user->nombre_completo} creado. Contraseña temporal: {$passwordTemp}");
+            ->with('success', "Usuario {$user->nombre_completo} creado. Contraseña temporal: ".self::PASSWORD_TEMPORAL);
     }
 
     // ── SHOW ──────────────────────────────────────────────────
@@ -106,7 +150,7 @@ class UsuarioController extends Controller
     {
         $this->autorizar($user);
         /** @var User $auth */
-        $auth = auth()->user();
+        $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
         $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
 
@@ -119,7 +163,7 @@ class UsuarioController extends Controller
         $this->autorizar($user);
 
         /** @var User $auth */
-        $auth = auth()->user();
+        $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
         $dominio = $entidad->dominio;
 
@@ -170,7 +214,7 @@ class UsuarioController extends Controller
         ]);
 
         /** @var User $auth */
-        $auth = auth()->user();
+        $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
 
         $entidad->usuarios()->updateExistingPivot($user->id, ['estado' => false]);
@@ -191,7 +235,7 @@ class UsuarioController extends Controller
     private function autorizar(User $user): void
     {
         /** @var User $auth */
-        $auth = auth()->user();
+        $auth = Auth::user();
         abort_unless(
             $auth->esAdministrador() && $user->entidad_id === $auth->entidad_id,
             403,

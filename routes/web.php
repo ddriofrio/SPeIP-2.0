@@ -43,6 +43,7 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::post('entidades/{entidad}/admin/crear', [EntidadController::class, 'storeAdmin'])->name('entidades.storeAdmin');
             Route::get('entidades/{entidad}/admin/editar', [EntidadController::class, 'editAdmin'])->name('entidades.editAdmin');
             Route::put('entidades/{entidad}/admin/editar', [EntidadController::class, 'updateAdmin'])->name('entidades.updateAdmin');
+            Route::post('usuarios/{user}/resetear-password', [SuperAdminUsuarioController::class, 'resetPassword'])->name('usuarios.resetPassword');
 
             Route::get('usuarios', [SuperAdminUsuarioController::class, 'index'])->name('usuarios.index');
             Route::get('usuarios/{user}', [SuperAdminUsuarioController::class, 'show'])->name('usuarios.show');

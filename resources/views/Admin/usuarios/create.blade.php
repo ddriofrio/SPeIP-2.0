@@ -65,7 +65,7 @@
                     Correo institucional
                 </label>
                 <input type="email" name="email" value="{{ old('email') }}"
-                    placeholder="usuario@{{ $entidad->dominio }}"
+                    placeholder="usuario{{ '@' . $entidad->dominio }}"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
                 <p style="font-size:0.7rem;color:#718096;margin-top:0.25rem;">Solo se acepta {{ '@' . $entidad->dominio }}</p>
                 @error('email')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
