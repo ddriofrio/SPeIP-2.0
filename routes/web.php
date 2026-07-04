@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\Planificacion\PlanInstitucionalController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -63,5 +64,23 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::put('usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
             Route::get('usuarios/{user}/inhabilitar', [UsuarioController::class, 'inhabilitarForm'])->name('usuarios.inhabilitarForm');
             Route::post('usuarios/{user}/inhabilitar', [UsuarioController::class, 'inhabilitar'])->name('usuarios.inhabilitar');
+        });
+
+    // ── PLANIFICACIÓN (Operativo) ─────────────────────────────
+    Route::middleware('role:operativo')
+        ->prefix('planificacion')
+        ->name('planificacion.')
+        ->group(function () {
+
+            // Plan Institucional
+            Route::get('planes', [PlanInstitucionalController::class, 'index'])->name('plan.index');
+            Route::get('planes/crear', [PlanInstitucionalController::class, 'create'])->name('plan.create');
+            Route::post('planes', [PlanInstitucionalController::class, 'store'])->name('plan.store');
+            Route::get('planes/{plan}', [PlanInstitucionalController::class, 'show'])->name('plan.show');
+            Route::get('planes/{plan}/editar', [PlanInstitucionalController::class, 'edit'])->name('plan.edit');
+            Route::put('planes/{plan}', [PlanInstitucionalController::class, 'update'])->name('plan.update');
+            Route::get('planes/{plan}/inhabilitar', [PlanInstitucionalController::class, 'inhabilitarForm'])->name('plan.inhabilitarForm');
+            Route::delete('planes/{plan}', [PlanInstitucionalController::class, 'inhabilitar'])->name('plan.inhabilitar');
+
         });
 });
