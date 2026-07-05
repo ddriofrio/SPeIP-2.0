@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -33,7 +34,12 @@ class PlanInstitucional extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function scopeVigente($query)
+    public function opnds()
+    {
+        return $this->belongsToMany(Opnd::class, 'plan_opnd');
+    }
+
+    public function scopeVigente(Builder $query)
     {
         return $query->where('estado', true);
     }
