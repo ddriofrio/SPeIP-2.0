@@ -4,7 +4,7 @@
 @section('content')
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
     <div>
-        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">Mis Objetivos del Plan Nacional (OPND)</h2>
+        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">{{ auth()->user()->entidades()->first()->razon_social ?? '' }}</h2>
         <p style="font-size:0.75rem;color:#718096;margin-top:2px;">Objetivos registrados por ti</p>
     </div>
     <a href="{{ route('planificacion.opnd.create') }}"

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\Planificacion\OpndController;
 use App\Http\Controllers\Planificacion\PlanInstitucionalController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
@@ -82,5 +83,14 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::get('planes/{plan}/inhabilitar', [PlanInstitucionalController::class, 'inhabilitarForm'])->name('plan.inhabilitarForm');
             Route::delete('planes/{plan}', [PlanInstitucionalController::class, 'inhabilitar'])->name('plan.inhabilitar');
 
+            // OPND
+            Route::get('opnd', [OpndController::class, 'index'])->name('opnd.index');
+            Route::get('opnd/crear', [OpndController::class, 'create'])->name('opnd.create');
+            Route::post('opnd', [OpndController::class, 'store'])->name('opnd.store');
+            Route::get('opnd/por-eje/{eje}', [OpndController::class, 'porEje'])->name('opnd.porEje');
+            Route::get('opnd/{opnd}', [OpndController::class, 'show'])->name('opnd.show');
+            Route::get('opnd/{opnd}/editar', [OpndController::class, 'edit'])->name('opnd.edit');
+            Route::put('opnd/{opnd}', [OpndController::class, 'update'])->name('opnd.update');
+            Route::delete('opnd/{opnd}', [OpndController::class, 'destroy'])->name('opnd.destroy');
         });
 });
