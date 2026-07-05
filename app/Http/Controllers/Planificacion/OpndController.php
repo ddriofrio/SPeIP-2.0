@@ -19,7 +19,7 @@ class OpndController extends Controller
 
         $opnds = Opnd::where('user_id', $user->id)
             ->with('plan')
-            ->orderByDesc('created_at')
+            ->orderBy('numero')
             ->get();
 
         return view('planificacion.opnd.index', compact('opnds'));
@@ -42,6 +42,7 @@ class OpndController extends Controller
         $request->validate([
             'plan_id' => ['required', 'exists:planes_institucionales,id'],
             'eje' => ['required', 'string'],
+            'numero' => ['required', 'integer'],
             'nombre' => ['required', 'string'],
             'descripcion' => ['nullable', 'string'],
         ]);
@@ -53,6 +54,7 @@ class OpndController extends Controller
             'plan_id' => $request->plan_id,
             'user_id' => $user->id,
             'eje' => $request->eje,
+            'numero' => $request->numero,
             'nombre' => $request->nombre,
             'descripcion' => $request->descripcion,
             'estado' => true,
@@ -92,11 +94,12 @@ class OpndController extends Controller
         $request->validate([
             'plan_id' => ['required', 'exists:planes_institucionales,id'],
             'eje' => ['required', 'string'],
+            'numero' => ['required', 'integer'],
             'nombre' => ['required', 'string'],
             'descripcion' => ['nullable', 'string'],
         ]);
 
-        $opnd->update($request->only('plan_id', 'eje', 'nombre', 'descripcion'));
+        $opnd->update($request->only('plan_id', 'eje', 'numero', 'nombre', 'descripcion'));
 
         return redirect()
             ->route('planificacion.opnd.index')
@@ -114,12 +117,12 @@ class OpndController extends Controller
             ->with('success', 'Objetivo eliminado correctamente.');
     }
 
-    // ── objetivos por eje ────────────────────────────────────────────────
+    // ── API: objetivos por eje ────────────────────────────────────────────────
     public function porEje(string $eje)
     {
         $objetivos = Opnd::objetivosPorEje()[$eje] ?? [];
 
-        return response()->json($objetivos);
+        return response()->json(array_values($objetivos));
     }
 
     // ── HELPER ────────────────────────────────────────────────────────────────

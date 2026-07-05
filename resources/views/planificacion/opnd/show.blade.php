@@ -4,7 +4,9 @@
 @section('content')
 <div class="mb-4">
     <a href="{{ route('planificacion.opnd.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">{{ $opnd->nombre }}</h2>
+    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">
+        Objetivo {{ $opnd->numero }}: {{ Str::limit($opnd->nombre, 60) }}
+    </h2>
     <p style="font-size:0.75rem;color:#718096;">Eje: {{ $opnd->eje }}</p>
 </div>
 
@@ -20,11 +22,11 @@
         </div>
         <div style="grid-column:span 2;">
             <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Objetivo</p>
-            <p style="font-size:0.875rem;color:#374151;margin-top:0.25rem;">{{ $opnd->nombre }}</p>
+            <p style="font-size:0.875rem;color:#374151;margin-top:0.25rem;">Objetivo {{ $opnd->numero }}: {{ $opnd->nombre }}</p>
         </div>
         @if($opnd->descripcion)
         <div style="grid-column:span 2;">
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Descripción</p>
+            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Descripción de la entidad</p>
             <p style="font-size:0.875rem;color:#374151;margin-top:0.25rem;">{{ $opnd->descripcion }}</p>
         </div>
         @endif
@@ -46,7 +48,6 @@
     </div>
 </div>
 
-{{-- Proyectos vinculados --}}
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
     <div style="padding:0.75rem 1rem;border-bottom:1px solid #E2E8F0;">
         <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">Proyectos vinculados ({{ $opnd->proyectos->count() }})</h3>
@@ -59,5 +60,5 @@
     @empty
         <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">No hay proyectos vinculados aún.</p>
     @endforelse
-  </div>
+</div>
 @endsection

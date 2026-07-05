@@ -10,6 +10,10 @@
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
     <form method="POST" action="{{ route('planificacion.opnd.store') }}">
         @csrf
+
+        {{-- Input hidden para numero --}}
+        <input type="hidden" name="numero" id="numero_hidden">
+
         <div style="display:flex;flex-direction:column;gap:1rem;">
 
             {{-- Plan --}}
@@ -29,7 +33,7 @@
 
             {{-- Eje --}}
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Eje</label>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Eje estratégico</label>
                 <select name="eje" id="selector_eje" onchange="cargarObjetivos()"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
                     <option value="">-- Seleccione un eje --</option>
@@ -42,8 +46,8 @@
 
             {{-- Nombre del objetivo --}}
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Nombre del objetivo</label>
-                <select name="nombre" id="selector_nombre"
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Objetivo del Plan Nacional</label>
+                <select name="nombre" id="selector_nombre" onchange="actualizarNumero()"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
                     <option value="">-- Primero seleccione un eje --</option>
                 </select>
@@ -52,7 +56,7 @@
 
             {{-- Descripción --}}
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción (opcional)</label>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción adaptada a tu entidad (opcional)</label>
                 <textarea name="descripcion" rows="3"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('descripcion') }}</textarea>
             </div>
@@ -76,6 +80,7 @@
 function cargarObjetivos() {
     const eje = document.getElementById('selector_eje').value;
     const select = document.getElementById('selector_nombre');
+    document.getElementById('numero_hidden').value = '';
     select.innerHTML = '<option value="">Cargando...</option>';
 
     if (!eje) {
@@ -88,9 +93,19 @@ function cargarObjetivos() {
         .then(data => {
             select.innerHTML = '<option value="">-- Seleccione un objetivo --</option>';
             data.forEach(obj => {
-                select.innerHTML += `<option value="${obj}">${obj}</option>`;
+                const option = document.createElement('option');
+                option.value = obj.nombre;
+                option.dataset.numero = obj.numero;
+                option.textContent = `Objetivo ${obj.numero}: ${obj.nombre}`;
+                select.appendChild(option);
             });
         });
+}
+
+function actualizarNumero() {
+    const select = document.getElementById('selector_nombre');
+    const selected = select.options[select.selectedIndex];
+    document.getElementById('numero_hidden').value = selected.dataset.numero ?? '';
 }
 </script>
 @endsection

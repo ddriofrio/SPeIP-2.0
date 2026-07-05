@@ -13,7 +13,8 @@ return new class extends Migration
             $table->foreignId('plan_id')->constrained('planes_institucionales')->onDelete('cascade');
             $table->foreignId('user_id')->constrained('users');
             $table->string('eje');
-            $table->string('nombre'); // nombre del objetivo según eje
+            $table->integer('numero')->nullable();
+            $table->string('nombre');
             $table->text('descripcion')->nullable();
             $table->boolean('estado')->default(true);
             $table->timestamps();

@@ -17,30 +17,24 @@
     <table style="width:100%;font-size:0.85rem;border-collapse:collapse;">
         <thead>
             <tr style="background:#1A3A5C;color:white;">
+                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">N°</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Plan</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Eje</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Objetivo</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Estado</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Acciones</th>
             </tr>
         </thead>
         <tbody>
             @forelse($opnds as $opnd)
                 <tr style="border-bottom:1px solid #F1F5F9;">
+                    <td style="padding:0.65rem 1rem;font-weight:700;color:#C8922A;">{{ $opnd->numero }}</td>
                     <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">{{ $opnd->plan->nombre ?? '—' }}</td>
                     <td style="padding:0.65rem 1rem;">
-                        <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
+                        <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;white-space:nowrap;">
                             {{ $opnd->eje }}
                         </span>
                     </td>
-                    <td style="padding:0.65rem 1rem;color:#374151;font-size:0.82rem;">{{ Str::limit($opnd->nombre, 80) }}</td>
-                    <td style="padding:0.65rem 1rem;">
-                        @if($opnd->estado)
-                            <span style="background:#F0FDF4;color:#166534;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Activo</span>
-                        @else
-                            <span style="background:#F1F5F9;color:#64748B;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inactivo</span>
-                        @endif
-                    </td>
+                    <td style="padding:0.65rem 1rem;color:#374151;font-size:0.82rem;">{{ Str::limit($opnd->nombre, 70) }}</td>
                     <td style="padding:0.65rem 1rem;">
                         <div style="display:flex;gap:0.75rem;">
                             <a href="{{ route('planificacion.opnd.show', $opnd) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>

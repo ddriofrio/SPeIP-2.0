@@ -13,7 +13,7 @@ class Opnd extends Model
     protected $table = 'opnds';
 
     protected $fillable = [
-        'plan_id', 'user_id', 'eje', 'nombre', 'descripcion', 'estado',
+        'plan_id', 'user_id', 'eje', 'numero', 'nombre', 'descripcion', 'estado',
     ];
 
     protected function casts(): array
@@ -21,7 +21,7 @@ class Opnd extends Model
         return ['estado' => 'boolean'];
     }
 
-    // Ejes disponibles (catálogo fijo)
+    // ── Ejes disponibles ──────────────────────────────────────────────────────
     public static function ejes(): array
     {
         return [
@@ -33,29 +33,29 @@ class Opnd extends Model
         ];
     }
 
-    // Objetivos por eje (catálogo fijo)
+    // ── Objetivos por eje con número ──────────────────────────────────────────
     public static function objetivosPorEje(): array
     {
         return [
             'Social' => [
-                'Mejorar las condiciones de vida de la población de forma integral, promoviendo el acceso equitativo a la salud, educación, cultura y el deporte.',
-                'Garantizar la seguridad integral y la paz ciudadana como pilares del desarrollo nacional.',
-                'Promover la inclusión social y la erradicación de la violencia, con un enfoque prioritario en los grupos de atención prioritaria y vulnerables.',
+                ['numero' => 1, 'nombre' => 'Mejorar las condiciones de vida de la población de forma integral, promoviendo el acceso equitativo a la salud, educación, cultura y el deporte.'],
+                ['numero' => 2, 'nombre' => 'Garantizar la seguridad integral y la paz ciudadana como pilares del desarrollo nacional.'],
+                ['numero' => 3, 'nombre' => 'Promover la inclusión social y la erradicación de la violencia, con un enfoque prioritario en los grupos de atención prioritaria y vulnerables.'],
             ],
             'Desarrollo Económico' => [
-                'Garantizar la estabilidad económica a través del fortalecimiento de la dolarización, el impulso a la competitividad y la atracción de inversiones.',
-                'Fomentar de manera sustentable la producción mejorando los niveles de productividad.',
-                'Incentivar la generación de empleo digno.',
+                ['numero' => 4, 'nombre' => 'Garantizar la estabilidad económica a través del fortalecimiento de la dolarización, el impulso a la competitividad y la atracción de inversiones.'],
+                ['numero' => 5, 'nombre' => 'Fomentar de manera sustentable la producción mejorando los niveles de productividad.'],
+                ['numero' => 6, 'nombre' => 'Incentivar la generación de empleo digno.'],
             ],
             'Infraestructura, Energía y Medio Ambiente' => [
-                'Precautelar el uso responsable de los recursos naturales con un entorno ambientalmente sostenible.',
-                'Impulsar la conectividad como fuente de desarrollo y crecimiento económico y sostenible.',
+                ['numero' => 7, 'nombre' => 'Precautelar el uso responsable de los recursos naturales con un entorno ambientalmente sostenible.'],
+                ['numero' => 8, 'nombre' => 'Impulsar la conectividad como fuente de desarrollo y crecimiento económico y sostenible.'],
             ],
             'Institucional' => [
-                'Propender la construcción de un Estado eficiente, transparente y orientado al bienestar social.',
+                ['numero' => 9, 'nombre' => 'Propender la construcción de un Estado eficiente, transparente y orientado al bienestar social.'],
             ],
             'Gestión de Riesgos' => [
-                'Promover el desarrollo de ciudades y comunidades resilientes para enfrentar los riesgos de origen natural y antrópico.',
+                ['numero' => 10, 'nombre' => 'Promover el desarrollo de ciudades y comunidades resilientes para enfrentar los riesgos de origen natural y antrópico.'],
             ],
         ];
     }
