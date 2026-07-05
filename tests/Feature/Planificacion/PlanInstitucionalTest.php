@@ -38,6 +38,8 @@ class PlanInstitucionalTest extends TestCase
             'entidad_id' => $this->entidad->id,
             'must_change_password' => false,
         ]);
+
+        $this->entidad->usuarios()->attach($this->operativo->id, ['estado' => true]);
     }
 
     // ── 1. Operativo puede ver su lista de planes ──────────────────────────────

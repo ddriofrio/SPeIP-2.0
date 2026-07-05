@@ -35,7 +35,8 @@ class AuthenticatedSessionController extends Controller
         return match ($user->rol->nombre_rol) {
             'super_administrador' => redirect()->route('superadmin.entidades.index'),
             'administrador' => redirect()->route('admin.usuarios.index'),
-            default => redirect()->intended(route('dashboard', absolute: false)),
+            'operativo' => redirect()->route('planificacion.plan.index'),
+            default => redirect()->route('planificacion.plan.index'),
         };
     }
 

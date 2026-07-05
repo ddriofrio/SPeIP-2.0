@@ -16,8 +16,11 @@ class PlanInstitucionalController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        // Obtener entidad del usuario via pivot
+        $entidad = $user->entidades()->first();
+
         $planes = PlanInstitucional::where('user_id', $user->id)
-            ->where('entidad_id', $user->entidad_id)
+            ->when($entidad, fn ($q) => $q->where('entidad_id', $entidad->id))
             ->orderByDesc('created_at')
             ->get();
 
@@ -44,9 +47,10 @@ class PlanInstitucionalController extends Controller
 
         /** @var User $user */
         $user = Auth::user();
+        $entidad = $user->entidades()->first();
 
         PlanInstitucional::create([
-            'entidad_id' => $user->entidad_id,
+            'entidad_id' => $entidad->id,
             'user_id' => $user->id,
             'nombre' => $request->nombre,
             'descripcion' => $request->descripcion,
