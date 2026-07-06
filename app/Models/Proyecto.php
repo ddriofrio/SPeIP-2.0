@@ -47,13 +47,20 @@ class Proyecto extends Model
     }
 
     // ── CUP autogenerado ──────────────────────────────────────────────────────
-    public static function generarCup(int $entidadId): string
+    public static function generarCup(?int $entidadId = null): string
     {
         $anio = date('Y');
-        $entidad = Entidad::find($entidadId);
-        $siglas = strtoupper(
-            substr(preg_replace('/[^A-Za-z]/', '', $entidad->razon_social ?? 'ENT'), 0, 3)
-        );
+        $siglas = 'ENT';
+
+        if ($entidadId) {
+            $entidad = Entidad::find($entidadId);
+            if ($entidad) {
+                $siglas = strtoupper(
+                    substr(preg_replace('/[^A-Za-z]/', '', $entidad->razon_social), 0, 3)
+                );
+            }
+        }
+
         $secuencial = str_pad(static::withTrashed()->count() + 1, 3, '0', STR_PAD_LEFT);
 
         return "CUP-{$anio}-{$siglas}-{$secuencial}";

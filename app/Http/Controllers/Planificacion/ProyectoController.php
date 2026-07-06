@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
+use App\Models\Entidad;
 use App\Models\Opnd;
 use App\Models\Proyecto;
 use App\Models\User;
@@ -43,7 +44,7 @@ class ProyectoController extends Controller
             'opnd_id' => ['required', 'exists:opnds,id'],
             'nombre' => ['required', 'string', 'max:255'],
             'descripcion' => ['required', 'string'],
-            'tipo_proyecto' => ['required', 'in:T01,T02,T03,T04,T05,T06'],
+            'tipo_proyecto' => ['required', 'in:PIP,PDS,PMI,APP'],
             'fecha_inicio' => ['required', 'date'],
             'fecha_fin' => ['required', 'date', 'after:fecha_inicio'],
             'monto_total' => ['required', 'numeric', 'min:0'],
@@ -51,8 +52,8 @@ class ProyectoController extends Controller
 
         /** @var User $user */
         $user = Auth::user();
-        $entidad = $user->entidades()->first();
-        $cup = Proyecto::generarCup($entidad->id);
+        $entidad = Entidad::find($user->entidad_id);
+        $cup = Proyecto::generarCup($entidad?->id);
 
         Proyecto::create([
             'opnd_id' => $request->opnd_id,
@@ -109,8 +110,13 @@ class ProyectoController extends Controller
         ]);
 
         $proyecto->update($request->only(
-            'opnd_id', 'nombre', 'descripcion',
-            'tipo_proyecto', 'fecha_inicio', 'fecha_fin', 'monto_total'
+            'opnd_id',
+            'nombre',
+            'descripcion',
+            'tipo_proyecto',
+            'fecha_inicio',
+            'fecha_fin',
+            'monto_total'
         ));
 
         return redirect()
