@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Planificacion\OpndController;
 use App\Http\Controllers\Planificacion\PlanInstitucionalController;
+use App\Http\Controllers\Planificacion\ProyectoController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -92,5 +93,15 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::get('opnd/{opnd}/editar', [OpndController::class, 'edit'])->name('opnd.edit');
             Route::put('opnd/{opnd}', [OpndController::class, 'update'])->name('opnd.update');
             Route::delete('opnd/{opnd}', [OpndController::class, 'destroy'])->name('opnd.destroy');
+
+            // Proyecto
+            Route::get('proyectos', [ProyectoController::class, 'index'])->name('proyecto.index');
+            Route::get('proyectos/crear', [ProyectoController::class, 'create'])->name('proyecto.create');
+            Route::post('proyectos', [ProyectoController::class, 'store'])->name('proyecto.store');
+            Route::get('proyectos/{proyecto}', [ProyectoController::class, 'show'])->name('proyecto.show');
+            Route::get('proyectos/{proyecto}/editar', [ProyectoController::class, 'edit'])->name('proyecto.edit');
+            Route::put('proyectos/{proyecto}', [ProyectoController::class, 'update'])->name('proyecto.update');
+            Route::get('proyectos/{proyecto}/inhabilitar', [ProyectoController::class, 'inhabilitarForm'])->name('proyecto.inhabilitarForm');
+            Route::delete('proyectos/{proyecto}', [ProyectoController::class, 'inhabilitar'])->name('proyecto.inhabilitar');
         });
 });
