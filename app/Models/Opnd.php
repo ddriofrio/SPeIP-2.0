@@ -13,7 +13,13 @@ class Opnd extends Model
     protected $table = 'opnds';
 
     protected $fillable = [
-        'plan_id', 'user_id', 'eje', 'numero', 'nombre', 'descripcion', 'estado',
+        'plan_id',
+        'user_id',
+        'eje',
+        'numero',
+        'nombre',
+        'descripcion',
+        'estado',
     ];
 
     protected function casts(): array
@@ -68,5 +74,10 @@ class Opnd extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function proyectos()
+    {
+        return $this->hasMany(Proyecto::class, 'opnd_id');
     }
 }

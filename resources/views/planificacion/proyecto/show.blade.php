@@ -73,18 +73,4 @@
         </a>
     </div>
 </div>
-
-{{-- OEIs del proyecto --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
-    <div style="padding:0.75rem 1rem;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">OEI vinculados ({{ $proyecto->oeis->count() }})</h3>
-    </div>
-    @forelse($proyecto->oeis as $oei)
-        <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;">
-            {{ $oei->nombre }}
-        </div>
-    @empty
-        <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">No hay OEI vinculados aún.</p>
-    @endforelse
-</div>
 @endsection
