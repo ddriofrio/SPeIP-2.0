@@ -50,15 +50,14 @@
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
     <div style="padding:0.75rem 1rem;border-bottom:1px solid #E2E8F0;">
-        <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">Proyectos vinculados ({{ $opnd->proyectos->count() }})</h3>
+        <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">OEI vinculados ({{ $opnd->oeis->count() }})</h3>
     </div>
-    @forelse($opnd->proyectos as $proyecto)
+    @forelse($opnd->oeis as $oei)
         <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;">
-            <span style="font-family:monospace;color:#C8922A;font-size:0.8rem;">{{ $proyecto->cup }}</span>
-            — {{ $proyecto->nombre }}
+            {{ $oei->nombre }}
         </div>
     @empty
-        <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">No hay proyectos vinculados aún.</p>
+        <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">No hay OEI vinculados aún.</p>
     @endforelse
 </div>
 @endsection

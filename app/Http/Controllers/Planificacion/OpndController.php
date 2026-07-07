@@ -69,7 +69,7 @@ class OpndController extends Controller
     public function show(Opnd $opnd)
     {
         $this->autorizar($opnd);
-        $opnd->load('plan', 'proyectos');
+        $opnd->load('plan', 'oeis');
 
         return view('planificacion.opnd.show', compact('opnd'));
     }

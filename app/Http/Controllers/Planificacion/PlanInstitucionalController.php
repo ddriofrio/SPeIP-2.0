@@ -19,7 +19,8 @@ class PlanInstitucionalController extends Controller
         // Obtener entidad del usuario via pivot
         $entidad = $user->entidades()->first();
 
-        $planes = PlanInstitucional::where('user_id', $user->id)
+        $planes = PlanInstitucional::withTrashed()
+            ->where('user_id', $user->id)
             ->when($entidad, fn ($q) => $q->where('entidad_id', $entidad->id))
             ->orderByDesc('created_at')
             ->get();
