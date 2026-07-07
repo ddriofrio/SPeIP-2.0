@@ -13,25 +13,23 @@
         @csrf
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
 
-            {{-- OPND --}}
             <div style="grid-column:span 2;">
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
-                    Objetivo del Plan Nacional (OPND)
+                    Objetivo Estratégico Institucional (OEI)
                 </label>
-                <select name="opnd_id"
+                <select name="oei_id"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
-                    <option value="">-- Seleccione un OPND --</option>
-                    @foreach($opnds as $opnd)
-                        <option value="{{ $opnd->id }}" {{ old('opnd_id') == $opnd->id ? 'selected' : '' }}>
-                            Objetivo {{ $opnd->numero }}: {{ Str::limit($opnd->nombre, 60) }}
-                            ({{ $opnd->plan->nombre ?? '' }})
+                    <option value="">-- Seleccione un OEI --</option>
+                    @foreach($oeis as $oei)
+                        <option value="{{ $oei->id }}" {{ old('oei_id') == $oei->id ? 'selected' : '' }}>
+                            {{ Str::limit($oei->nombre, 70) }}
+                            (Objetivo {{ $oei->opnd->numero ?? '—' }})
                         </option>
                     @endforeach
                 </select>
-                @error('opnd_id')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                @error('oei_id')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Nombre --}}
             <div style="grid-column:span 2;">
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Nombre del proyecto</label>
                 <input type="text" name="nombre" value="{{ old('nombre') }}"
@@ -39,7 +37,6 @@
                 @error('nombre')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Descripción --}}
             <div style="grid-column:span 2;">
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción</label>
                 <textarea name="descripcion" rows="3"
@@ -47,7 +44,6 @@
                 @error('descripcion')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Tipo --}}
             <div>
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Tipo de proyecto</label>
                 <select name="tipo_proyecto"
@@ -62,7 +58,6 @@
                 @error('tipo_proyecto')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Monto --}}
             <div>
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Monto total ($)</label>
                 <input type="number" name="monto_total" value="{{ old('monto_total') }}" step="0.01" min="0"
@@ -70,7 +65,6 @@
                 @error('monto_total')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Fecha inicio --}}
             <div>
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Fecha de inicio</label>
                 <input type="date" name="fecha_inicio" value="{{ old('fecha_inicio') }}"
@@ -78,7 +72,6 @@
                 @error('fecha_inicio')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Fecha fin --}}
             <div>
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Fecha de fin</label>
                 <input type="date" name="fecha_fin" value="{{ old('fecha_fin') }}"

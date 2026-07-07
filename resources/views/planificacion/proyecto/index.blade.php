@@ -4,7 +4,7 @@
 @section('content')
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
     <div>
-        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">{{ auth()->user()->entidades()->first()->razon_social ?? '' }}</h2>
+        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">Mis Proyectos</h2>
         <p style="font-size:0.75rem;color:#718096;margin-top:2px;">Proyectos registrados por ti</p>
     </div>
     <a href="{{ route('planificacion.proyecto.create') }}"
@@ -20,7 +20,7 @@
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">CUP</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Nombre</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Tipo</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">OPND</th>
+                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">OEI</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Monto</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Estado</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Acciones</th>
@@ -41,7 +41,7 @@
                         </span>
                     </td>
                     <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">
-                        Objetivo {{ $proyecto->opnd->numero ?? '—' }}
+                        {{ Str::limit($proyecto->oei->nombre ?? '—', 30) }}
                     </td>
                     <td style="padding:0.65rem 1rem;color:#374151;font-size:0.8rem;">
                         ${{ number_format($proyecto->monto_total, 2) }}

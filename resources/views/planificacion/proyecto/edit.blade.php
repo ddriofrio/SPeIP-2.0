@@ -4,7 +4,7 @@
 @section('content')
 <div class="mb-4">
     <a href="{{ route('planificacion.proyecto.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">Editar Proyecto — {{ $proyecto->cup }}</h2>
+    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">Editar — {{ $proyecto->cup }}</h2>
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:700px;">
@@ -13,12 +13,12 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
 
             <div style="grid-column:span 2;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">OPND</label>
-                <select name="opnd_id"
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">OEI</label>
+                <select name="oei_id"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
-                    @foreach($opnds as $opnd)
-                        <option value="{{ $opnd->id }}" {{ $proyecto->opnd_id == $opnd->id ? 'selected' : '' }}>
-                            Objetivo {{ $opnd->numero }}: {{ Str::limit($opnd->nombre, 60) }}
+                    @foreach($oeis as $oei)
+                        <option value="{{ $oei->id }}" {{ $proyecto->oei_id == $oei->id ? 'selected' : '' }}>
+                            {{ Str::limit($oei->nombre, 70) }} (Objetivo {{ $oei->opnd->numero ?? '—' }})
                         </option>
                     @endforeach
                 </select>
@@ -37,7 +37,7 @@
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Tipo de proyecto</label>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Tipo</label>
                 <select name="tipo_proyecto"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
                     @foreach($tipos as $codigo => $label)
@@ -49,7 +49,7 @@
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Monto total ($)</label>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Monto ($)</label>
                 <input type="number" name="monto_total" value="{{ old('monto_total', $proyecto->monto_total) }}" step="0.01" min="0"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
             </div>

@@ -12,11 +12,12 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
 
         <div style="grid-column:span 2;">
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">OPND vinculado</p>
-            <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">
-                Objetivo {{ $proyecto->opnd->numero }}: {{ $proyecto->opnd->nombre }}
+            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">OEI vinculado</p>
+            <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">{{ $proyecto->oei->nombre ?? '—' }}</p>
+            <p style="font-size:0.75rem;color:#718096;">
+                OPND: Objetivo {{ $proyecto->oei->opnd->numero ?? '—' }} —
+                Plan: {{ $proyecto->oei->opnd->plan->nombre ?? '—' }}
             </p>
-            <p style="font-size:0.75rem;color:#718096;">Plan: {{ $proyecto->opnd->plan->nombre ?? '—' }}</p>
         </div>
 
         <div>
