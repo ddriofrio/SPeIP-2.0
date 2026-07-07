@@ -13,16 +13,8 @@ class Proyecto extends Model
     protected $table = 'proyectos';
 
     protected $fillable = [
-        'opnd_id',
-        'user_id',
-        'cup',
-        'nombre',
-        'descripcion',
-        'tipo_proyecto',
-        'fecha_inicio',
-        'fecha_fin',
-        'monto_total',
-        'estado',
+        'oei_id', 'user_id', 'cup', 'nombre', 'descripcion',
+        'tipo_proyecto', 'fecha_inicio', 'fecha_fin', 'monto_total', 'estado',
     ];
 
     protected function casts(): array
@@ -35,7 +27,6 @@ class Proyecto extends Model
         ];
     }
 
-    // ── Tipos de proyecto ─────────────────────────────────────────────────────
     public static function tipos(): array
     {
         return [
@@ -46,7 +37,6 @@ class Proyecto extends Model
         ];
     }
 
-    // ── CUP autogenerado ──────────────────────────────────────────────────────
     public static function generarCup(?int $entidadId = null): string
     {
         $anio = date('Y');
@@ -66,16 +56,14 @@ class Proyecto extends Model
         return "CUP-{$anio}-{$siglas}-{$secuencial}";
     }
 
-    // ── Duración ─────────────────────────────────────────────────────
     public function getDuracionAttribute(): int
     {
         return $this->fecha_inicio->diffInMonths($this->fecha_fin);
     }
 
-    // ── RELACIONES ────────────────────────────────────────────────────────────
-    public function opnd()
+    public function oei()
     {
-        return $this->belongsTo(Opnd::class);
+        return $this->belongsTo(Oei::class);
     }
 
     public function user()

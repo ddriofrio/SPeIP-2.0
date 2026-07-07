@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('proyectos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('opnd_id')->constrained('opnds');
+            $table->foreignId('oei_id')->constrained('oeis')->onDelete('cascade');
             $table->foreignId('user_id')->constrained('users');
             $table->string('cup')->unique();
             $table->string('nombre');

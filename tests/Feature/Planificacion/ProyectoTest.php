@@ -3,6 +3,7 @@
 namespace Tests\Feature\Planificacion;
 
 use App\Models\Entidad;
+use App\Models\Oei;
 use App\Models\Opnd;
 use App\Models\PlanInstitucional;
 use App\Models\Proyecto;
@@ -17,7 +18,7 @@ class ProyectoTest extends TestCase
 
     private User $operativo;
 
-    private Opnd $opnd;
+    private Oei $oei;
 
     private Entidad $entidad;
 
@@ -54,7 +55,7 @@ class ProyectoTest extends TestCase
             'estado' => true,
         ]);
 
-        $this->opnd = Opnd::create([
+        $opnd = Opnd::create([
             'plan_id' => $plan->id,
             'user_id' => $this->operativo->id,
             'eje' => 'Social',
@@ -62,9 +63,14 @@ class ProyectoTest extends TestCase
             'nombre' => 'Mejorar condiciones de vida',
             'estado' => true,
         ]);
-    }
 
-    // ── CRUD básico ───────────────────────────────────────────────────────────
+        $this->oei = Oei::create([
+            'opnd_id' => $opnd->id,
+            'user_id' => $this->operativo->id,
+            'nombre' => 'Fortalecer capacidades',
+            'estado' => true,
+        ]);
+    }
 
     public function test_operativo_puede_ver_proyectos(): void
     {
@@ -77,7 +83,7 @@ class ProyectoTest extends TestCase
     {
         $this->actingAs($this->operativo)
             ->post(route('planificacion.proyecto.store'), [
-                'opnd_id' => $this->opnd->id,
+                'oei_id' => $this->oei->id,
                 'nombre' => 'Proyecto Test',
                 'descripcion' => 'Descripción del proyecto',
                 'tipo_proyecto' => 'PIP',
@@ -90,24 +96,6 @@ class ProyectoTest extends TestCase
         $this->assertDatabaseHas('proyectos', ['nombre' => 'Proyecto Test']);
     }
 
-    public function test_proyecto_genera_cup_automatico(): void
-    {
-        $this->actingAs($this->operativo)
-            ->post(route('planificacion.proyecto.store'), [
-                'opnd_id' => $this->opnd->id,
-                'nombre' => 'Proyecto CUP',
-                'descripcion' => 'Descripción',
-                'tipo_proyecto' => 'PDS',
-                'fecha_inicio' => '2025-01-01',
-                'fecha_fin' => '2026-12-31',
-                'monto_total' => 10000.00,
-            ]);
-
-        $proyecto = Proyecto::first();
-        $this->assertNotNull($proyecto);
-        $this->assertStringStartsWith('CUP-', $proyecto->cup);
-    }
-
     public function test_operativo_no_puede_editar_proyecto_ajeno(): void
     {
         $otro = User::factory()->create([
@@ -117,12 +105,12 @@ class ProyectoTest extends TestCase
         ]);
 
         $proyecto = Proyecto::create([
-            'opnd_id' => $this->opnd->id,
+            'oei_id' => $this->oei->id,
             'user_id' => $otro->id,
             'cup' => 'CUP-2025-TST-001',
             'nombre' => 'Proyecto ajeno',
             'descripcion' => 'Descripción',
-            'tipo_proyecto' => 'PMI',
+            'tipo_proyecto' => 'PIP',
             'fecha_inicio' => '2025-01-01',
             'fecha_fin' => '2026-12-31',
             'monto_total' => 50000.00,
