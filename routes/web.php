@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\Planificacion\OeiController;
 use App\Http\Controllers\Planificacion\OpndController;
 use App\Http\Controllers\Planificacion\PlanInstitucionalController;
 use App\Http\Controllers\Planificacion\ProyectoController;
@@ -103,5 +104,14 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::put('proyectos/{proyecto}', [ProyectoController::class, 'update'])->name('proyecto.update');
             Route::get('proyectos/{proyecto}/inhabilitar', [ProyectoController::class, 'inhabilitarForm'])->name('proyecto.inhabilitarForm');
             Route::delete('proyectos/{proyecto}', [ProyectoController::class, 'inhabilitar'])->name('proyecto.inhabilitar');
+
+            // OEI
+            Route::get('oei', [OeiController::class, 'index'])->name('oei.index');
+            Route::get('oei/crear', [OeiController::class, 'create'])->name('oei.create');
+            Route::post('oei', [OeiController::class, 'store'])->name('oei.store');
+            Route::get('oei/{oei}', [OeiController::class, 'show'])->name('oei.show');
+            Route::get('oei/{oei}/editar', [OeiController::class, 'edit'])->name('oei.edit');
+            Route::put('oei/{oei}', [OeiController::class, 'update'])->name('oei.update');
+            Route::delete('oei/{oei}', [OeiController::class, 'destroy'])->name('oei.destroy');
         });
 });

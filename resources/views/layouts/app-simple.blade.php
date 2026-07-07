@@ -273,7 +273,7 @@
                 <span class="label-text">OPND</span>
             </a>
 
-            <a href="#"
+            <a href="{{ route('planificacion.oei.index') }}"
                 class="nav-item {{ request()->routeIs('planificacion.oei*') ? 'active' : '' }}">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
