@@ -3,17 +3,16 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\InhabilitarRequest;
+use App\Http\Requests\SuperAdmin\AdministradorRequest;
+use App\Http\Requests\SuperAdmin\EntidadRequest;
 use App\Models\Entidad;
-use App\Models\Rol;
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use App\Services\PasswordService;
+use App\Services\SuperAdmin\EntidadService;
 
 class EntidadController extends Controller
 {
-    private const PASSWORD_TEMPORAL = 'Clave123';
+    public function __construct(private readonly EntidadService $entidades) {}
 
     // ── INDEX ─────────────────────────────────────────────────
     public function index()
@@ -31,34 +30,15 @@ class EntidadController extends Controller
     // ── CREATE ────────────────────────────────────────────────
     public function create()
     {
-        $tipos = [
-            'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
-            'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
-        ];
+        $tipos = EntidadRequest::TIPOS;
 
         return view('superadmin.entidades.create', compact('tipos'));
     }
 
     // ── STORE ─────────────────────────────────────────────────
-    public function store(Request $request)
+    public function store(EntidadRequest $request)
     {
-        $request->validate([
-            'ruc' => ['required', 'digits:13', 'unique:entidades,ruc'],
-            'razon_social' => ['required', 'string', 'max:255'],
-            'tipo_entidad' => ['required', Rule::in([
-                'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
-                'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
-            ])],
-            'correo_institucional' => ['required', 'email', 'max:255'],
-        ]);
-
-        $entidad = Entidad::create([
-            'ruc' => $request->ruc,
-            'razon_social' => $request->razon_social,
-            'tipo_entidad' => $request->tipo_entidad,
-            'correo_institucional' => $request->correo_institucional,
-            'estado' => true,
-        ]);
+        $entidad = $this->entidades->crear($request->validated());
 
         return redirect()
             ->route('superadmin.entidades.crearAdmin', $entidad)
@@ -80,27 +60,15 @@ class EntidadController extends Controller
     // ── EDIT ──────────────────────────────────────────────────
     public function edit(Entidad $entidad)
     {
-        $tipos = [
-            'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
-            'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
-        ];
+        $tipos = EntidadRequest::TIPOS;
 
         return view('superadmin.entidades.edit', compact('entidad', 'tipos'));
     }
 
     // ── UPDATE ────────────────────────────────────────────────
-    public function update(Request $request, Entidad $entidad)
+    public function update(EntidadRequest $request, Entidad $entidad)
     {
-        $request->validate([
-            'razon_social' => ['required', 'string', 'max:255'],
-            'correo_institucional' => ['required', 'email', 'max:255'],
-            'tipo_entidad' => ['required', Rule::in([
-                'Función Ejecutiva', 'Función del Estado', 'Empresas Públicas',
-                'Entidades Financieras Públicas', 'Instituciones de Seguridad Social', 'GAD',
-            ])],
-        ]);
-
-        $entidad->update($request->only('razon_social', 'correo_institucional', 'tipo_entidad'));
+        $this->entidades->actualizar($entidad, $request->validated());
 
         return redirect()
             ->route('superadmin.entidades.index')
@@ -114,25 +82,9 @@ class EntidadController extends Controller
     }
 
     // ── INHABILITAR: ejecutar ─────────────────────────────────
-    public function inhabilitar(Request $request, Entidad $entidad)
+    public function inhabilitar(InhabilitarRequest $request, Entidad $entidad)
     {
-        $request->validate([
-            'motivo_baja' => ['required', 'string', 'min:10', 'max:500'],
-        ]);
-
-        User::where('entidad_id', $entidad->id)->update(['estado' => false]);
-
-        $userIds = User::where('entidad_id', $entidad->id)->pluck('id')->toArray();
-        if (! empty($userIds)) {
-            $entidad->usuarios()->updateExistingPivot($userIds, ['estado' => false]);
-        }
-
-        $entidad->update([
-            'estado' => false,
-            'motivo_baja' => $request->motivo_baja,
-        ]);
-
-        $entidad->delete();
+        $this->entidades->inhabilitar($entidad, $request->validated('motivo_baja'));
 
         return redirect()
             ->route('superadmin.entidades.index')
@@ -146,51 +98,13 @@ class EntidadController extends Controller
     }
 
     // ── CREAR ADMIN: guardar con validación de dominio ────────
-    public function storeAdmin(Request $request, Entidad $entidad)
+    public function storeAdmin(AdministradorRequest $request, Entidad $entidad)
     {
-        $dominio = $entidad->dominio;
-
-        $request->validate([
-            'cedula' => ['required', 'digits:10', 'unique:users,cedula'],
-            'nombres' => ['required', 'string', 'max:150'],
-            'apellidos' => ['required', 'string', 'max:150'],
-            'email' => [
-                'required',
-                'email',
-                'unique:users,email',
-                function ($attribute, $value, $fail) use ($dominio) {
-                    if (! str_ends_with($value, '@'.$dominio)) {
-                        $fail("El correo debe pertenecer al dominio institucional @{$dominio}");
-                    }
-                },
-            ],
-            'cargo' => ['required', 'string', 'max:150'],
-            'telefono' => ['nullable', 'string', 'max:20'],
-        ]);
-
-        $rol = Rol::where('nombre_rol', 'administrador')->firstOrFail();
-        $username = Str::slug($request->nombres.'.'.$request->apellidos, '.');
-
-        $admin = User::create([
-            'cedula' => $request->cedula,
-            'nombres' => $request->nombres,
-            'apellidos' => $request->apellidos,
-            'username' => $username,
-            'email' => $request->email,
-            'telefono' => $request->telefono,
-            'cargo' => $request->cargo,
-            'password' => Hash::make(self::PASSWORD_TEMPORAL),
-            'estado' => true,
-            'must_change_password' => true,
-            'rol_id' => $rol->id,
-            'entidad_id' => $entidad->id,
-        ]);
-
-        $entidad->usuarios()->attach($admin->id, ['estado' => true]);
+        $admin = $this->entidades->crearAdministrador($entidad, $request->validated());
 
         return redirect()
             ->route('superadmin.entidades.index')
-            ->with('success', "Administrador {$admin->nombre_completo} asignado. Contraseña temporal: ".self::PASSWORD_TEMPORAL);
+            ->with('success', "Administrador {$admin->nombre_completo} asignado. Contraseña temporal: ".PasswordService::TEMPORAL);
     }
 
     // ── EDITAR ADMIN ──────────────────────────────────────────
@@ -203,31 +117,12 @@ class EntidadController extends Controller
     }
 
     // ── ACTUALIZAR ADMIN con validación de dominio ────────────
-    public function updateAdmin(Request $request, Entidad $entidad)
+    public function updateAdmin(AdministradorRequest $request, Entidad $entidad)
     {
         $admin = $entidad->administrador()->first();
-        $dominio = $entidad->dominio;
         abort_unless($admin, 404);
 
-        $request->validate([
-            'cedula' => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($admin->id)],
-            'nombres' => ['required', 'string', 'max:150'],
-            'apellidos' => ['required', 'string', 'max:150'],
-            'email' => [
-                'required',
-                'email',
-                Rule::unique('users', 'email')->ignore($admin->id),
-                function ($attribute, $value, $fail) use ($dominio) {
-                    if (! str_ends_with($value, '@'.$dominio)) {
-                        $fail("El correo debe pertenecer al dominio institucional @{$dominio}");
-                    }
-                },
-            ],
-            'cargo' => ['required', 'string', 'max:150'],
-            'telefono' => ['nullable', 'string', 'max:20'],
-        ]);
-
-        $admin->update($request->only('cedula', 'nombres', 'apellidos', 'email', 'cargo', 'telefono'));
+        $this->entidades->actualizarAdministrador($admin, $request->validated());
 
         return redirect()
             ->route('superadmin.entidades.index')
@@ -240,13 +135,10 @@ class EntidadController extends Controller
         $admin = $entidad->administrador()->first();
         abort_unless($admin, 404, 'Esta entidad no tiene administrador asignado.');
 
-        $admin->update([
-            'password' => Hash::make(self::PASSWORD_TEMPORAL),
-            'must_change_password' => true,
-        ]);
+        $password = $this->entidades->resetearPasswordAdmin($admin);
 
         return redirect()
             ->route('superadmin.entidades.index')
-            ->with('success', "Contraseña de {$admin->nombre_completo} restablecida a: ".self::PASSWORD_TEMPORAL);
+            ->with('success', "Contraseña de {$admin->nombre_completo} restablecida a: ".$password);
     }
 }

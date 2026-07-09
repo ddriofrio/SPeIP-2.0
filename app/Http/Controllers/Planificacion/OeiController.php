@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Planificacion\OeiRequest;
 use App\Models\Oei;
 use App\Models\Opnd;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Services\Planificacion\OeiService;
 use Illuminate\Support\Facades\Auth;
 
 class OeiController extends Controller
 {
+    public function __construct(private readonly OeiService $oeis) {}
+
     public function index()
     {
         /** @var User $user */
@@ -33,24 +36,11 @@ class OeiController extends Controller
         return view('planificacion.oei.create', compact('opnds'));
     }
 
-    public function store(Request $request)
+    public function store(OeiRequest $request)
     {
-        $request->validate([
-            'opnd_id' => ['required', 'exists:opnds,id'],
-            'nombre' => ['required', 'string', 'max:255'],
-            'descripcion' => ['nullable', 'string'],
-        ]);
-
         /** @var User $user */
         $user = Auth::user();
-
-        Oei::create([
-            'opnd_id' => $request->opnd_id,
-            'user_id' => $user->id,
-            'nombre' => $request->nombre,
-            'descripcion' => $request->descripcion,
-            'estado' => true,
-        ]);
+        $this->oeis->crear($user, $request->validated());
 
         return redirect()
             ->route('planificacion.oei.index')
@@ -59,7 +49,7 @@ class OeiController extends Controller
 
     public function show(Oei $oei)
     {
-        $this->autorizar($oei);
+        $this->authorize('view', $oei);
         $oei->load('opnd.plan', 'proyectos');
 
         return view('planificacion.oei.show', compact('oei'));
@@ -67,7 +57,7 @@ class OeiController extends Controller
 
     public function edit(Oei $oei)
     {
-        $this->autorizar($oei);
+        $this->authorize('update', $oei);
         /** @var User $user */
         $user = Auth::user();
         $opnds = Opnd::where('user_id', $user->id)->with('plan')->get();
@@ -75,17 +65,9 @@ class OeiController extends Controller
         return view('planificacion.oei.edit', compact('oei', 'opnds'));
     }
 
-    public function update(Request $request, Oei $oei)
+    public function update(OeiRequest $request, Oei $oei)
     {
-        $this->autorizar($oei);
-
-        $request->validate([
-            'opnd_id' => ['required', 'exists:opnds,id'],
-            'nombre' => ['required', 'string', 'max:255'],
-            'descripcion' => ['nullable', 'string'],
-        ]);
-
-        $oei->update($request->only('opnd_id', 'nombre', 'descripcion'));
+        $this->oeis->actualizar($oei, $request->validated());
 
         return redirect()
             ->route('planificacion.oei.index')
@@ -94,16 +76,11 @@ class OeiController extends Controller
 
     public function destroy(Oei $oei)
     {
-        $this->autorizar($oei);
+        $this->authorize('delete', $oei);
         $oei->delete();
 
         return redirect()
             ->route('planificacion.oei.index')
             ->with('success', 'OEI eliminado correctamente.');
-    }
-
-    private function autorizar(Oei $oei): void
-    {
-        abort_unless($oei->user_id === Auth::id(), 403, 'No puede modificar este OEI.');
     }
 }

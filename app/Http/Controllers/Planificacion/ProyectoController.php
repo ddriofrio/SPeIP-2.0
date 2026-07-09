@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
-use App\Models\Entidad;
+use App\Http\Requests\Planificacion\ProyectoRequest;
 use App\Models\Oei;
 use App\Models\Proyecto;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Services\Planificacion\ProyectoService;
 use Illuminate\Support\Facades\Auth;
 
 class ProyectoController extends Controller
 {
+    public function __construct(private readonly ProyectoService $proyectos) {}
+
     public function index()
     {
         /** @var User $user */
@@ -35,44 +37,20 @@ class ProyectoController extends Controller
         return view('planificacion.proyecto.create', compact('oeis', 'tipos'));
     }
 
-    public function store(Request $request)
+    public function store(ProyectoRequest $request)
     {
-        $request->validate([
-            'oei_id' => ['required', 'exists:oeis,id'],
-            'nombre' => ['required', 'string', 'max:255'],
-            'descripcion' => ['required', 'string'],
-            'tipo_proyecto' => ['required', 'in:PIP,PDS,PMI,APP'],
-            'fecha_inicio' => ['required', 'date'],
-            'fecha_fin' => ['required', 'date', 'after:fecha_inicio'],
-            'monto_total' => ['required', 'numeric', 'min:0'],
-        ]);
-
         /** @var User $user */
         $user = Auth::user();
-        $entidad = Entidad::find($user->entidad_id);
-        $cup = Proyecto::generarCup($entidad?->id);
-
-        Proyecto::create([
-            'oei_id' => $request->oei_id,
-            'user_id' => $user->id,
-            'cup' => $cup,
-            'nombre' => $request->nombre,
-            'descripcion' => $request->descripcion,
-            'tipo_proyecto' => $request->tipo_proyecto,
-            'fecha_inicio' => $request->fecha_inicio,
-            'fecha_fin' => $request->fecha_fin,
-            'monto_total' => $request->monto_total,
-            'estado' => true,
-        ]);
+        $proyecto = $this->proyectos->crear($user, $request->validated());
 
         return redirect()
             ->route('planificacion.proyecto.index')
-            ->with('success', "Proyecto registrado con CUP: {$cup}");
+            ->with('success', "Proyecto registrado con CUP: {$proyecto->cup}");
     }
 
     public function show(Proyecto $proyecto)
     {
-        $this->autorizar($proyecto);
+        $this->authorize('view', $proyecto);
         $proyecto->load('oei.opnd.plan');
 
         return view('planificacion.proyecto.show', compact('proyecto'));
@@ -80,7 +58,7 @@ class ProyectoController extends Controller
 
     public function edit(Proyecto $proyecto)
     {
-        $this->autorizar($proyecto);
+        $this->authorize('update', $proyecto);
         /** @var User $user */
         $user = Auth::user();
         $oeis = Oei::where('user_id', $user->id)->with('opnd')->get();
@@ -89,24 +67,9 @@ class ProyectoController extends Controller
         return view('planificacion.proyecto.edit', compact('proyecto', 'oeis', 'tipos'));
     }
 
-    public function update(Request $request, Proyecto $proyecto)
+    public function update(ProyectoRequest $request, Proyecto $proyecto)
     {
-        $this->autorizar($proyecto);
-
-        $request->validate([
-            'oei_id' => ['required', 'exists:oeis,id'],
-            'nombre' => ['required', 'string', 'max:255'],
-            'descripcion' => ['required', 'string'],
-            'tipo_proyecto' => ['required', 'in:PIP,PDS,PMI,APP'],
-            'fecha_inicio' => ['required', 'date'],
-            'fecha_fin' => ['required', 'date', 'after:fecha_inicio'],
-            'monto_total' => ['required', 'numeric', 'min:0'],
-        ]);
-
-        $proyecto->update($request->only(
-            'oei_id', 'nombre', 'descripcion',
-            'tipo_proyecto', 'fecha_inicio', 'fecha_fin', 'monto_total'
-        ));
+        $this->proyectos->actualizar($proyecto, $request->validated());
 
         return redirect()
             ->route('planificacion.proyecto.index')
@@ -115,24 +78,18 @@ class ProyectoController extends Controller
 
     public function inhabilitarForm(Proyecto $proyecto)
     {
-        $this->autorizar($proyecto);
+        $this->authorize('delete', $proyecto);
 
         return view('planificacion.proyecto.inhabilitar', compact('proyecto'));
     }
 
     public function inhabilitar(Proyecto $proyecto)
     {
-        $this->autorizar($proyecto);
-        $proyecto->update(['estado' => false]);
-        $proyecto->delete();
+        $this->authorize('delete', $proyecto);
+        $this->proyectos->inhabilitar($proyecto);
 
         return redirect()
             ->route('planificacion.proyecto.index')
             ->with('success', 'Proyecto inhabilitado correctamente.');
-    }
-
-    private function autorizar(Proyecto $proyecto): void
-    {
-        abort_unless($proyecto->user_id === Auth::id(), 403, 'No puede modificar este proyecto.');
     }
 }

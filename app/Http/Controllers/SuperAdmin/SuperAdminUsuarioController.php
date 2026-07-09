@@ -5,12 +5,13 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\Entidad;
 use App\Models\User;
+use App\Services\PasswordService;
+use App\Support\Filters\UsuarioFilter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class SuperAdminUsuarioController extends Controller
 {
-    private const PASSWORD_TEMPORAL = 'Clave123';
+    public function __construct(private readonly PasswordService $passwordService) {}
 
     public function index(Request $request)
     {
@@ -18,41 +19,7 @@ class SuperAdminUsuarioController extends Controller
             ->withTrashed()
             ->whereHas('rol', fn ($q) => $q->whereNotIn('nombre_rol', ['super_administrador']));
 
-        $criterio = $request->input('criterio', 'nombre');
-
-        switch ($criterio) {
-            case 'nombre':
-                if ($request->filled('valor')) {
-                    $query->where(function ($q) use ($request) {
-                        $q->where('nombres', 'like', "%{$request->valor}%")
-                            ->orWhere('apellidos', 'like', "%{$request->valor}%");
-                    });
-                }
-                break;
-
-            case 'cedula':
-                if ($request->filled('valor')) {
-                    $query->where('cedula', 'like', "%{$request->valor}%");
-                }
-                break;
-
-            case 'entidad':
-                if ($request->filled('entidad_id')) {
-                    $query->where('entidad_id', $request->entidad_id);
-                }
-                break;
-
-            case 'estado':
-                if ($request->filled('estado')) {
-                    match ($request->estado) {
-                        'activo' => $query->whereNull('deleted_at')->where('estado', true),
-                        'inactivo' => $query->whereNull('deleted_at')->where('estado', false),
-                        'inhabilitado' => $query->whereNotNull('deleted_at'),
-                        default => null,
-                    };
-                }
-                break;
-        }
+        UsuarioFilter::aplicar($query, $request);
 
         $usuarios = $query->orderBy('apellidos')->paginate(20);
         $entidades = Entidad::orderBy('razon_social')->get();
@@ -70,13 +37,10 @@ class SuperAdminUsuarioController extends Controller
     // ── RESETEAR CONTRASEÑA: solo SuperAdmin, para cualquier usuario ──
     public function resetPassword(User $user)
     {
-        $user->update([
-            'password' => Hash::make(self::PASSWORD_TEMPORAL),
-            'must_change_password' => true,
-        ]);
+        $password = $this->passwordService->resetear($user);
 
         return redirect()
             ->route('superadmin.usuarios.index')
-            ->with('success', "Contraseña de {$user->nombre_completo} restablecida a: ".self::PASSWORD_TEMPORAL);
+            ->with('success', "Contraseña de {$user->nombre_completo} restablecida a: ".$password);
     }
 }

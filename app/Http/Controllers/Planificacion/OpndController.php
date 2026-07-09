@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Planificacion\OpndRequest;
 use App\Models\Opnd;
 use App\Models\PlanInstitucional;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Services\Planificacion\OpndService;
 use Illuminate\Support\Facades\Auth;
 
 class OpndController extends Controller
 {
+    public function __construct(private readonly OpndService $opnds) {}
+
     // ── INDEX ─────────────────────────────────────────────────────────────────
     public function index()
     {
@@ -37,28 +40,11 @@ class OpndController extends Controller
     }
 
     // ── STORE ─────────────────────────────────────────────────────────────────
-    public function store(Request $request)
+    public function store(OpndRequest $request)
     {
-        $request->validate([
-            'plan_id' => ['required', 'exists:planes_institucionales,id'],
-            'eje' => ['required', 'string'],
-            'numero' => ['required', 'integer'],
-            'nombre' => ['required', 'string'],
-            'descripcion' => ['nullable', 'string'],
-        ]);
-
         /** @var User $user */
         $user = Auth::user();
-
-        Opnd::create([
-            'plan_id' => $request->plan_id,
-            'user_id' => $user->id,
-            'eje' => $request->eje,
-            'numero' => $request->numero,
-            'nombre' => $request->nombre,
-            'descripcion' => $request->descripcion,
-            'estado' => true,
-        ]);
+        $this->opnds->crear($user, $request->validated());
 
         return redirect()
             ->route('planificacion.opnd.index')
@@ -68,7 +54,7 @@ class OpndController extends Controller
     // ── SHOW ──────────────────────────────────────────────────────────────────
     public function show(Opnd $opnd)
     {
-        $this->autorizar($opnd);
+        $this->authorize('view', $opnd);
         $opnd->load('plan', 'oeis');
 
         return view('planificacion.opnd.show', compact('opnd'));
@@ -77,7 +63,7 @@ class OpndController extends Controller
     // ── EDIT ──────────────────────────────────────────────────────────────────
     public function edit(Opnd $opnd)
     {
-        $this->autorizar($opnd);
+        $this->authorize('update', $opnd);
         /** @var User $user */
         $user = Auth::user();
         $planes = PlanInstitucional::where('user_id', $user->id)->where('estado', true)->get();
@@ -87,19 +73,9 @@ class OpndController extends Controller
     }
 
     // ── UPDATE ────────────────────────────────────────────────────────────────
-    public function update(Request $request, Opnd $opnd)
+    public function update(OpndRequest $request, Opnd $opnd)
     {
-        $this->autorizar($opnd);
-
-        $request->validate([
-            'plan_id' => ['required', 'exists:planes_institucionales,id'],
-            'eje' => ['required', 'string'],
-            'numero' => ['required', 'integer'],
-            'nombre' => ['required', 'string'],
-            'descripcion' => ['nullable', 'string'],
-        ]);
-
-        $opnd->update($request->only('plan_id', 'eje', 'numero', 'nombre', 'descripcion'));
+        $this->opnds->actualizar($opnd, $request->validated());
 
         return redirect()
             ->route('planificacion.opnd.index')
@@ -109,7 +85,7 @@ class OpndController extends Controller
     // ── DESTROY ───────────────────────────────────────────────────────────────
     public function destroy(Opnd $opnd)
     {
-        $this->autorizar($opnd);
+        $this->authorize('delete', $opnd);
         $opnd->delete();
 
         return redirect()
@@ -123,11 +99,5 @@ class OpndController extends Controller
         $objetivos = Opnd::objetivosPorEje()[$eje] ?? [];
 
         return response()->json(array_values($objetivos));
-    }
-
-    // ── HELPER ────────────────────────────────────────────────────────────────
-    private function autorizar(Opnd $opnd): void
-    {
-        abort_unless($opnd->user_id === Auth::id(), 403, 'No puede modificar este objetivo.');
     }
 }
