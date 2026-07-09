@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Planificacion\OdsRequest;
 use App\Models\Ods;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Services\Planificacion\OdsService;
 use Illuminate\Support\Facades\Auth;
 
 class OdsController extends Controller
 {
+    public function __construct(private readonly OdsService $odsService) {}
+
     public function index()
     {
         /** @var User $user */
@@ -29,63 +32,35 @@ class OdsController extends Controller
         return view('planificacion.ods.create', compact('catalogo'));
     }
 
-    public function store(Request $request)
+    public function store(OdsRequest $request)
     {
-        $request->validate([
-            'numero' => ['required', 'integer', 'min:1', 'max:17'],
-            'descripcion' => ['nullable', 'string'],
-        ]);
-
         /** @var User $user */
         $user = Auth::user();
-        $catalogo = Ods::catalogo();
-        $nombre = $catalogo[$request->numero] ?? '';
-
-        Ods::create([
-            'user_id' => $user->id,
-            'numero' => $request->numero,
-            'nombre' => $nombre,
-            'descripcion' => $request->descripcion,
-            'estado' => true,
-        ]);
+        $od = $this->odsService->crear($user, $request->validated());
 
         return redirect()
             ->route('planificacion.ods.index')
-            ->with('success', "ODS {$request->numero}: {$nombre} registrado correctamente.");
+            ->with('success', "ODS {$od->numero}: {$od->nombre} registrado correctamente.");
     }
 
     public function show(Ods $od)
     {
-        $this->autorizar($od);
+        $this->authorize('view', $od);
 
         return view('planificacion.ods.show', compact('od'));
     }
 
     public function edit(Ods $od)
     {
-        $this->autorizar($od);
+        $this->authorize('update', $od);
         $catalogo = Ods::catalogo();
 
         return view('planificacion.ods.edit', compact('od', 'catalogo'));
     }
 
-    public function update(Request $request, Ods $od)
+    public function update(OdsRequest $request, Ods $od)
     {
-        $this->autorizar($od);
-
-        $request->validate([
-            'numero' => ['required', 'integer', 'min:1', 'max:17'],
-            'descripcion' => ['nullable', 'string'],
-        ]);
-
-        $catalogo = Ods::catalogo();
-        $nombre = $catalogo[$request->numero] ?? '';
-
-        $od->update([
-            'numero' => $request->numero,
-            'nombre' => $nombre,
-            'descripcion' => $request->descripcion,
-        ]);
+        $this->odsService->actualizar($od, $request->validated());
 
         return redirect()
             ->route('planificacion.ods.index')
@@ -94,16 +69,11 @@ class OdsController extends Controller
 
     public function destroy(Ods $od)
     {
-        $this->autorizar($od);
+        $this->authorize('delete', $od);
         $od->delete();
 
         return redirect()
             ->route('planificacion.ods.index')
             ->with('success', 'ODS eliminado correctamente.');
-    }
-
-    private function autorizar(Ods $od): void
-    {
-        abort_unless($od->user_id === Auth::id(), 403, 'No puede modificar este ODS.');
     }
 }
