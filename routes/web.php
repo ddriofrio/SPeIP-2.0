@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\Planificacion\OdsController;
 use App\Http\Controllers\Planificacion\OeiController;
 use App\Http\Controllers\Planificacion\OpndController;
 use App\Http\Controllers\Planificacion\PlanInstitucionalController;
@@ -113,5 +114,14 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::get('oei/{oei}/editar', [OeiController::class, 'edit'])->name('oei.edit');
             Route::put('oei/{oei}', [OeiController::class, 'update'])->name('oei.update');
             Route::delete('oei/{oei}', [OeiController::class, 'destroy'])->name('oei.destroy');
+
+            // ODS
+            Route::get('ods', [OdsController::class, 'index'])->name('ods.index');
+            Route::get('ods/crear', [OdsController::class, 'create'])->name('ods.create');
+            Route::post('ods', [OdsController::class, 'store'])->name('ods.store');
+            Route::get('ods/{od}', [OdsController::class, 'show'])->name('ods.show');
+            Route::get('ods/{od}/editar', [OdsController::class, 'edit'])->name('ods.edit');
+            Route::put('ods/{od}', [OdsController::class, 'update'])->name('ods.update');
+            Route::delete('ods/{od}', [OdsController::class, 'destroy'])->name('ods.destroy');
         });
 });
