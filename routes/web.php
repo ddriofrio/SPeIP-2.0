@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\Planificacion\IndicadorController;
+use App\Http\Controllers\Planificacion\MetaController;
 use App\Http\Controllers\Planificacion\OdsController;
 use App\Http\Controllers\Planificacion\OeiController;
 use App\Http\Controllers\Planificacion\OpndController;
@@ -123,5 +125,24 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::get('ods/{od}/editar', [OdsController::class, 'edit'])->name('ods.edit');
             Route::put('ods/{od}', [OdsController::class, 'update'])->name('ods.update');
             Route::delete('ods/{od}', [OdsController::class, 'destroy'])->name('ods.destroy');
+
+            // INDICADOR
+            Route::get('indicadores', [IndicadorController::class, 'index'])->name('indicador.index');
+            Route::get('indicadores/crear', [IndicadorController::class, 'create'])->name('indicador.create');
+            Route::post('indicadores', [IndicadorController::class, 'store'])->name('indicador.store');
+            Route::get('indicadores/{indicador}', [IndicadorController::class, 'show'])->name('indicador.show');
+            Route::get('indicadores/{indicador}/editar', [IndicadorController::class, 'edit'])->name('indicador.edit');
+            Route::put('indicadores/{indicador}', [IndicadorController::class, 'update'])->name('indicador.update');
+            Route::delete('indicadores/{indicador}', [IndicadorController::class, 'destroy'])->name('indicador.destroy');
+
+            // META
+            Route::get('metas', [MetaController::class, 'index'])->name('meta.index');
+            Route::get('metas/crear', [MetaController::class, 'create'])->name('meta.create');
+            Route::post('metas', [MetaController::class, 'store'])->name('meta.store');
+            Route::get('metas/{meta}', [MetaController::class, 'show'])->name('meta.show');
+            Route::get('metas/{meta}/editar', [MetaController::class, 'edit'])->name('meta.edit');
+            Route::put('metas/{meta}', [MetaController::class, 'update'])->name('meta.update');
+            Route::post('metas/{meta}/valor', [MetaController::class, 'actualizarValor'])->name('meta.actualizarValor');
+            Route::delete('metas/{meta}', [MetaController::class, 'destroy'])->name('meta.destroy');
         });
 });

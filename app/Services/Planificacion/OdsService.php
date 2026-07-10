@@ -12,6 +12,7 @@ class OdsService
         return Ods::create([
             ...$datos,
             'nombre' => $this->nombreDelCatalogo($datos['numero']),
+            'meta_descripcion' => $this->metaDescripcionDelCatalogo($datos['numero'], $datos['meta_codigo'] ?? null),
             'user_id' => $user->id,
             'estado' => true,
         ]);
@@ -22,6 +23,7 @@ class OdsService
         $od->update([
             ...$datos,
             'nombre' => $this->nombreDelCatalogo($datos['numero']),
+            'meta_descripcion' => $this->metaDescripcionDelCatalogo($datos['numero'], $datos['meta_codigo'] ?? null),
         ]);
 
         return $od;
@@ -30,5 +32,14 @@ class OdsService
     private function nombreDelCatalogo(int $numero): string
     {
         return Ods::catalogo()[$numero] ?? '';
+    }
+
+    private function metaDescripcionDelCatalogo(int $numero, ?string $metaCodigo): ?string
+    {
+        if (! $metaCodigo) {
+            return null;
+        }
+
+        return Ods::metas($numero)[$metaCodigo] ?? null;
     }
 }

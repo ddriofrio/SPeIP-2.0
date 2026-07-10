@@ -17,6 +17,7 @@ class OdsRequest extends FormRequest
     {
         return [
             'numero' => ['required', 'integer', 'min:1', 'max:17'],
+            'meta_codigo' => ['nullable', 'string', 'max:10'],
             'descripcion' => ['nullable', 'string'],
         ];
     }

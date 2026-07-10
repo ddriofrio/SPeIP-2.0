@@ -7,6 +7,7 @@ use App\Http\Requests\Planificacion\OdsRequest;
 use App\Models\Ods;
 use App\Models\User;
 use App\Services\Planificacion\OdsService;
+use App\Support\Catalogos\MetasOds;
 use Illuminate\Support\Facades\Auth;
 
 class OdsController extends Controller
@@ -28,8 +29,9 @@ class OdsController extends Controller
     public function create()
     {
         $catalogo = Ods::catalogo();
+        $metasOds = MetasOds::todas();
 
-        return view('planificacion.ods.create', compact('catalogo'));
+        return view('planificacion.ods.create', compact('catalogo', 'metasOds'));
     }
 
     public function store(OdsRequest $request)
@@ -54,8 +56,9 @@ class OdsController extends Controller
     {
         $this->authorize('update', $od);
         $catalogo = Ods::catalogo();
+        $metasOds = MetasOds::todas();
 
-        return view('planificacion.ods.edit', compact('od', 'catalogo'));
+        return view('planificacion.ods.edit', compact('od', 'catalogo', 'metasOds'));
     }
 
     public function update(OdsRequest $request, Ods $od)

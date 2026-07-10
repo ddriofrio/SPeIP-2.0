@@ -34,4 +34,14 @@ class Oei extends Model
     {
         return $this->hasMany(Proyecto::class, 'oei_id');
     }
+
+    public function metas()
+    {
+        return $this->hasMany(Meta::class);
+    }
+
+    public function indicadores()
+    {
+        return $this->hasManyThrough(Indicador::class, Meta::class);
+    }
 }
