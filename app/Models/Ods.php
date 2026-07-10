@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Catalogos\MetasOds;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,7 +14,7 @@ class Ods extends Model
     protected $table = 'ods_entidad';
 
     protected $fillable = [
-        'user_id', 'numero', 'nombre', 'descripcion', 'estado',
+        'user_id', 'numero', 'nombre', 'meta_codigo', 'meta_descripcion', 'descripcion', 'estado',
     ];
 
     protected function casts(): array
@@ -42,6 +43,11 @@ class Ods extends Model
             16 => 'Paz, Justicia e Instituciones Sólidas',
             17 => 'Alianzas para Lograr los Objetivos',
         ];
+    }
+
+    public static function metas(int $numero): array
+    {
+        return MetasOds::de($numero);
     }
 
     public function user()
