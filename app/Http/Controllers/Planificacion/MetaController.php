@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Planificacion;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Planificacion\MetaRequest;
+use App\Models\Meta;
+use App\Models\Oei;
+use App\Models\User;
+use App\Services\Planificacion\MetaService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class MetaController extends Controller
+{
+    public function __construct(private readonly MetaService $metas) {}
+
+    public function index()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $metas = Meta::whereHas('oei', fn ($q) => $q->where('user_id', $user->id))
+            ->with('oei', 'indicador')
+            ->orderByDesc('created_at')
+            ->get();
+
+        return view('planificacion.meta.index', compact('metas'));
+    }
+
+    public function create()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $oeis = Oei::where('user_id', $user->id)->get();
+
+        return view('planificacion.meta.create', compact('oeis'));
+    }
+
+    public function store(MetaRequest $request)
+    {
+        $this->metas->crear($request->validated());
+
+        return redirect()
+            ->route('planificacion.meta.index')
+            ->with('success', 'Meta registrada correctamente.');
+    }
+
+    public function show(Meta $meta)
+    {
+        $this->authorize('view', $meta);
+        $meta->load('oei', 'indicador');
+
+        return view('planificacion.meta.show', compact('meta'));
+    }
+
+    public function edit(Meta $meta)
+    {
+        $this->authorize('update', $meta);
+
+        return view('planificacion.meta.edit', compact('meta'));
+    }
+
+    public function update(MetaRequest $request, Meta $meta)
+    {
+        $this->metas->actualizar($meta, $request->validated());
+
+        return redirect()
+            ->route('planificacion.meta.index')
+            ->with('success', 'Meta actualizada correctamente.');
+    }
+
+    // ── Actualización rápida del valor actual (seguimiento) ──────────────────
+    public function actualizarValor(Request $request, Meta $meta)
+    {
+        $this->authorize('update', $meta);
+
+        $request->validate(['valor_actual' => ['required', 'numeric']]);
+        $this->metas->actualizarValor($meta, (float) $request->valor_actual);
+
+        return redirect()
+            ->route('planificacion.meta.show', $meta)
+            ->with('success', 'Valor actual de la meta actualizado.');
+    }
+
+    public function destroy(Meta $meta)
+    {
+        $this->authorize('delete', $meta);
+        $meta->delete();
+
+        return redirect()
+            ->route('planificacion.meta.index')
+            ->with('success', 'Meta eliminada correctamente.');
+    }
+}
