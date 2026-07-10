@@ -29,6 +29,13 @@
             <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">{{ $od->nombre }}</p>
         </div>
 
+        @if($od->meta_codigo)
+        <div style="grid-column:span 2;">
+            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Meta {{ $od->meta_codigo }}</p>
+            <p style="font-size:0.875rem;color:#374151;margin-top:0.25rem;">{{ $od->meta_descripcion }}</p>
+        </div>
+        @endif
+
         @if($od->descripcion)
         <div style="grid-column:span 2;">
             <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Descripción de la entidad</p>

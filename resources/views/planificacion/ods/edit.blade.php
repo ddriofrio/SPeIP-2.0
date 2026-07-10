@@ -31,6 +31,21 @@
             </div>
 
             <div>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Meta del ODS (opcional)</label>
+                <select name="meta_codigo" id="selector_meta" onchange="cargarMeta()"
+                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
+                    <option value="">-- Seleccione una meta --</option>
+                </select>
+                @error('meta_codigo')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción de la meta</label>
+                <textarea id="campo_meta_descripcion" rows="3" readonly
+                    style="width:100%;border:1.5px solid #e2e8f0;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:#F8FAFC;box-sizing:border-box;color:#64748B;"></textarea>
+            </div>
+
+            <div>
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción</label>
                 <textarea name="descripcion" rows="3"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('descripcion', $od->descripcion) }}</textarea>
@@ -50,17 +65,46 @@
         </div>
     </form>
 </div>
-<div id="catalogo-data" data-catalogo='@json($catalogo)' style="display:none;"></div>
+<div id="catalogo-data" data-catalogo='@json($catalogo)' data-metas='@json($metasOds)'
+     data-meta-seleccionada="{{ old('meta_codigo', $od->meta_codigo) }}" style="display:none;"></div>
 
 <script>
     const el = document.getElementById('catalogo-data');
     const catalogo = JSON.parse(el.dataset.catalogo);
+    const metasOds = JSON.parse(el.dataset.metas);
+    const metaSeleccionada = el.dataset.metaSeleccionada;
 
     function cargarNombre() {
         const numero = document.getElementById('selector_numero').value;
         document.getElementById('campo_nombre').value = catalogo[numero] ?? '';
+        cargarSelectorMetas();
     }
 
-    document.addEventListener('DOMContentLoaded', cargarNombre);
+    function cargarSelectorMetas() {
+        const numero = document.getElementById('selector_numero').value;
+        const metas = metasOds[numero] ?? {};
+        const selector = document.getElementById('selector_meta');
+
+        selector.innerHTML = '<option value="">-- Seleccione una meta --</option>';
+        for (const codigo in metas) {
+            const option = document.createElement('option');
+            option.value = codigo;
+            option.textContent = codigo + ' — ' + metas[codigo];
+            if (codigo === metaSeleccionada) option.selected = true;
+            selector.appendChild(option);
+        }
+        cargarMeta();
+    }
+
+    function cargarMeta() {
+        const numero = document.getElementById('selector_numero').value;
+        const codigo = document.getElementById('selector_meta').value;
+        const metas = metasOds[numero] ?? {};
+        document.getElementById('campo_meta_descripcion').value = metas[codigo] ?? '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        cargarNombre();
+    });
 </script>
 @endsection
