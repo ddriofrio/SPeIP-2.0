@@ -9,16 +9,16 @@ class MetaPolicy
 {
     public function view(User $user, Meta $meta): bool
     {
-        return $meta->oei->user_id === $user->id;
+        return $meta->proyecto->user_id === $user->id;
     }
 
     public function update(User $user, Meta $meta): bool
     {
-        return $meta->oei->user_id === $user->id;
+        return $meta->proyecto->user_id === $user->id;
     }
 
     public function delete(User $user, Meta $meta): bool
     {
-        return $meta->oei->user_id === $user->id;
+        return $meta->proyecto->user_id === $user->id;
     }
 }

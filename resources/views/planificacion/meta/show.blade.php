@@ -8,9 +8,15 @@
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;margin-bottom:1.25rem;">
-    <div>
-        <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">OEI</p>
-        <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">{{ $meta->oei->nombre }}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Proyecto</p>
+            <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">{{ $meta->proyecto->nombre }}</p>
+        </div>
+        <div>
+            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">OEI</p>
+            <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">{{ $meta->oei->nombre }}</p>
+        </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1.25rem;">

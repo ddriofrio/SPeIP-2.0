@@ -3,12 +3,18 @@
 namespace App\Services\Planificacion;
 
 use App\Models\Meta;
+use App\Models\Proyecto;
 
 class MetaService
 {
     public function crear(array $datos): Meta
     {
-        return Meta::create($datos);
+        $proyecto = Proyecto::findOrFail($datos['proyecto_id']);
+
+        return Meta::create([
+            ...$datos,
+            'oei_id' => $proyecto->oei_id,
+        ]);
     }
 
     public function actualizar(Meta $meta, array $datos): Meta

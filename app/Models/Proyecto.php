@@ -70,4 +70,9 @@ class Proyecto extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function metas()
+    {
+        return $this->hasMany(Meta::class);
+    }
 }

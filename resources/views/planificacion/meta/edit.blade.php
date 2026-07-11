@@ -13,6 +13,12 @@
         <div style="display:flex;flex-direction:column;gap:1rem;">
 
             <div>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Proyecto</label>
+                <input type="text" value="{{ $meta->proyecto->nombre }}" readonly
+                    style="width:100%;border:1.5px solid #e2e8f0;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:#F8FAFC;box-sizing:border-box;color:#64748B;">
+            </div>
+
+            <div>
                 <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">OEI</label>
                 <input type="text" value="{{ $meta->oei->nombre }}" readonly
                     style="width:100%;border:1.5px solid #e2e8f0;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:#F8FAFC;box-sizing:border-box;color:#64748B;">

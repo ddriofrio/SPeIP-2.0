@@ -12,7 +12,7 @@ class Meta extends Model
     protected $table = 'metas';
 
     protected $fillable = [
-        'oei_id', 'nombre_meta', 'descripcion', 'linea_base', 'valor_actual', 'valor_esperado',
+        'proyecto_id', 'oei_id', 'nombre_meta', 'descripcion', 'linea_base', 'valor_actual', 'valor_esperado',
     ];
 
     protected function casts(): array
@@ -24,6 +24,13 @@ class Meta extends Model
         ];
     }
 
+    public function proyecto()
+    {
+        return $this->belongsTo(Proyecto::class);
+    }
+
+    // oei_id se deriva de proyecto->oei_id al crear la meta (ver MetaService).
+    // Se mantiene la relación directa para no recorrer proyecto->oei en cada consulta.
     public function oei()
     {
         return $this->belongsTo(Oei::class);

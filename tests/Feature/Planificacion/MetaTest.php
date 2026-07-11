@@ -7,6 +7,7 @@ use App\Models\Meta;
 use App\Models\Oei;
 use App\Models\Opnd;
 use App\Models\PlanInstitucional;
+use App\Models\Proyecto;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,6 +20,8 @@ class MetaTest extends TestCase
     private User $operativo;
 
     private Oei $oei;
+
+    private Proyecto $proyecto;
 
     protected function setUp(): void
     {
@@ -66,13 +69,26 @@ class MetaTest extends TestCase
             'nombre' => 'OEI Test',
             'estado' => true,
         ]);
+
+        $this->proyecto = Proyecto::create([
+            'oei_id' => $this->oei->id,
+            'user_id' => $this->operativo->id,
+            'cup' => 'CUP-2026-TST-001',
+            'nombre' => 'Proyecto Test',
+            'descripcion' => 'Descripción del proyecto de prueba',
+            'tipo_proyecto' => 'PIP',
+            'fecha_inicio' => '2026-01-01',
+            'fecha_fin' => '2026-12-31',
+            'monto_total' => 1000,
+            'estado' => true,
+        ]);
     }
 
     public function test_operativo_puede_crear_meta(): void
     {
         $this->actingAs($this->operativo)
             ->post(route('planificacion.meta.store'), [
-                'oei_id' => $this->oei->id,
+                'proyecto_id' => $this->proyecto->id,
                 'nombre_meta' => 'Meta de prueba',
                 'descripcion' => 'Descripción de prueba',
                 'linea_base' => 0,
@@ -81,7 +97,9 @@ class MetaTest extends TestCase
             ])
             ->assertRedirect(route('planificacion.meta.index'));
 
+        // El oei_id debe quedar derivado automáticamente del proyecto elegido.
         $this->assertDatabaseHas('metas', [
+            'proyecto_id' => $this->proyecto->id,
             'oei_id' => $this->oei->id,
             'nombre_meta' => 'Meta de prueba',
         ]);
@@ -101,7 +119,21 @@ class MetaTest extends TestCase
             'estado' => true,
         ]);
 
+        $proyectoAjeno = Proyecto::create([
+            'oei_id' => $oeiAjeno->id,
+            'user_id' => $otro->id,
+            'cup' => 'CUP-2026-TST-002',
+            'nombre' => 'Proyecto ajeno',
+            'descripcion' => 'Descripción del proyecto ajeno',
+            'tipo_proyecto' => 'PIP',
+            'fecha_inicio' => '2026-01-01',
+            'fecha_fin' => '2026-12-31',
+            'monto_total' => 500,
+            'estado' => true,
+        ]);
+
         $metaAjena = Meta::create([
+            'proyecto_id' => $proyectoAjeno->id,
             'oei_id' => $oeiAjeno->id,
             'nombre_meta' => 'Meta ajena',
             'linea_base' => 0,

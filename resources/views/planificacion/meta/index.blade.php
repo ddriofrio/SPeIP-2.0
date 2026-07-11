@@ -5,7 +5,7 @@
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
     <div>
         <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">Metas</h2>
-        <p style="font-size:0.75rem;color:#718096;margin-top:2px;">Metas registradas por OEI</p>
+        <p style="font-size:0.75rem;color:#718096;margin-top:2px;">Metas registradas por proyecto</p>
     </div>
     <a href="{{ route('planificacion.meta.create') }}"
        style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
@@ -18,6 +18,7 @@
         <thead>
             <tr style="background:#1A3A5C;color:white;">
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Nombre</th>
+                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Proyecto</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">OEI</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Línea base</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Valor actual</th>
@@ -30,6 +31,7 @@
             @forelse($metas as $meta)
                 <tr style="border-bottom:1px solid #F1F5F9;">
                     <td style="padding:0.65rem 1rem;font-weight:600;color:#1A3A5C;">{{ $meta->nombre_meta }}</td>
+                    <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">{{ $meta->proyecto->nombre }}</td>
                     <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">{{ $meta->oei->nombre }}</td>
                     <td style="padding:0.65rem 1rem;color:#64748B;">{{ $meta->linea_base }}</td>
                     <td style="padding:0.65rem 1rem;font-weight:700;color:#1A3A5C;">{{ $meta->valor_actual }}</td>
@@ -55,7 +57,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="padding:2rem;text-align:center;color:#718096;">
+                    <td colspan="8" style="padding:2rem;text-align:center;color:#718096;">
                         No tienes metas registradas. <a href="{{ route('planificacion.meta.create') }}" style="color:#1A3A5C;font-weight:600;">Agregar la primera</a>
                     </td>
                 </tr>

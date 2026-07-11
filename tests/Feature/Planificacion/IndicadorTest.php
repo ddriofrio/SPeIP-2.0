@@ -8,6 +8,7 @@ use App\Models\Meta;
 use App\Models\Oei;
 use App\Models\Opnd;
 use App\Models\PlanInstitucional;
+use App\Models\Proyecto;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -68,7 +69,21 @@ class IndicadorTest extends TestCase
             'estado' => true,
         ]);
 
+        $proyecto = Proyecto::create([
+            'oei_id' => $oei->id,
+            'user_id' => $this->operativo->id,
+            'cup' => 'CUP-2026-TST-001',
+            'nombre' => 'Proyecto Test',
+            'descripcion' => 'Descripción del proyecto de prueba',
+            'tipo_proyecto' => 'PIP',
+            'fecha_inicio' => '2026-01-01',
+            'fecha_fin' => '2026-12-31',
+            'monto_total' => 1000,
+            'estado' => true,
+        ]);
+
         $this->meta = Meta::create([
+            'proyecto_id' => $proyecto->id,
             'oei_id' => $oei->id,
             'nombre_meta' => 'Meta Test',
             'linea_base' => 0,
@@ -109,7 +124,21 @@ class IndicadorTest extends TestCase
             'estado' => true,
         ]);
 
+        $proyectoAjeno = Proyecto::create([
+            'oei_id' => $oeiAjeno->id,
+            'user_id' => $otro->id,
+            'cup' => 'CUP-2026-TST-002',
+            'nombre' => 'Proyecto ajeno',
+            'descripcion' => 'Descripción del proyecto ajeno',
+            'tipo_proyecto' => 'PIP',
+            'fecha_inicio' => '2026-01-01',
+            'fecha_fin' => '2026-12-31',
+            'monto_total' => 500,
+            'estado' => true,
+        ]);
+
         $metaAjena = Meta::create([
+            'proyecto_id' => $proyectoAjeno->id,
             'oei_id' => $oeiAjeno->id,
             'nombre_meta' => 'Meta ajena',
             'linea_base' => 0,

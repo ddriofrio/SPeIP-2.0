@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Planificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\MetaRequest;
 use App\Models\Meta;
-use App\Models\Oei;
+use App\Models\Proyecto;
 use App\Models\User;
 use App\Services\Planificacion\MetaService;
 use Illuminate\Http\Request;
@@ -20,8 +20,8 @@ class MetaController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $metas = Meta::whereHas('oei', fn ($q) => $q->where('user_id', $user->id))
-            ->with('oei', 'indicador')
+        $metas = Meta::whereHas('proyecto', fn ($q) => $q->where('user_id', $user->id))
+            ->with('proyecto', 'oei', 'indicador')
             ->orderByDesc('created_at')
             ->get();
 
@@ -32,9 +32,9 @@ class MetaController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $oeis = Oei::where('user_id', $user->id)->get();
+        $proyectos = Proyecto::where('user_id', $user->id)->with('oei')->get();
 
-        return view('planificacion.meta.create', compact('oeis'));
+        return view('planificacion.meta.create', compact('proyectos'));
     }
 
     public function store(MetaRequest $request)
@@ -49,7 +49,7 @@ class MetaController extends Controller
     public function show(Meta $meta)
     {
         $this->authorize('view', $meta);
-        $meta->load('oei', 'indicador');
+        $meta->load('proyecto', 'oei', 'indicador');
 
         return view('planificacion.meta.show', compact('meta'));
     }

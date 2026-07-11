@@ -8,10 +8,10 @@
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
-    @if($oeis->isEmpty())
+    @if($proyectos->isEmpty())
         <p style="font-size:0.85rem;color:#718096;">
-            No tienes OEI disponibles para asignar una meta.
-            <a href="{{ route('planificacion.oei.create') }}" style="color:#1A3A5C;font-weight:600;">Crear OEI</a>
+            No tienes proyectos disponibles para asignar una meta.
+            <a href="{{ route('planificacion.proyecto.create') }}" style="color:#1A3A5C;font-weight:600;">Crear proyecto</a>
         </p>
     @else
     <form method="POST" action="{{ route('planificacion.meta.store') }}">
@@ -19,15 +19,18 @@
         <div style="display:flex;flex-direction:column;gap:1rem;">
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">OEI</label>
-                <select name="oei_id"
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Proyecto</label>
+                <select name="proyecto_id"
                     style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
-                    <option value="">-- Seleccione un OEI --</option>
-                    @foreach($oeis as $oei)
-                        <option value="{{ $oei->id }}" {{ old('oei_id') == $oei->id ? 'selected' : '' }}>{{ $oei->nombre }}</option>
+                    <option value="">-- Seleccione un proyecto --</option>
+                    @foreach($proyectos as $proyecto)
+                        <option value="{{ $proyecto->id }}" {{ old('proyecto_id') == $proyecto->id ? 'selected' : '' }}>
+                            {{ $proyecto->nombre }} ({{ $proyecto->oei->nombre }})
+                        </option>
                     @endforeach
                 </select>
-                @error('oei_id')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                <p style="font-size:0.75rem;color:#718096;margin-top:0.3rem;">El OEI se asigna automáticamente según el proyecto elegido.</p>
+                @error('proyecto_id')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
             <div>

@@ -23,9 +23,10 @@ class MetaRequest extends FormRequest
             'valor_esperado' => ['required', 'numeric'],
         ];
 
-        // El OEI solo se define al crear la meta; no se reasigna después.
+        // El proyecto solo se define al crear la meta; no se reasigna después.
+        // El OEI se deriva del proyecto (ver MetaService), no se pide en el formulario.
         if (! $this->route('meta')) {
-            $rules['oei_id'] = ['required', 'exists:oeis,id'];
+            $rules['proyecto_id'] = ['required', 'exists:proyectos,id'];
         }
 
         return $rules;
