@@ -8,20 +8,24 @@ use App\Models\Ods;
 use App\Models\User;
 use App\Services\Planificacion\OdsService;
 use App\Support\Catalogos\MetasOds;
+use App\Support\Filters\OdsFilter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class OdsController extends Controller
 {
     public function __construct(private readonly OdsService $odsService) {}
 
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $ods = Ods::where('user_id', $user->id)
-            ->orderBy('numero')
-            ->get();
+        $query = Ods::where('user_id', $user->id);
+
+        OdsFilter::aplicar($query, $request);
+
+        $ods = $query->orderBy('numero')->paginate(15)->withQueryString();
 
         return view('planificacion.ods.index', compact('ods'));
     }

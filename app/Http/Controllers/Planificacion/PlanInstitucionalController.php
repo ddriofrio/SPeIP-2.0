@@ -7,6 +7,8 @@ use App\Http\Requests\Planificacion\PlanInstitucionalRequest;
 use App\Models\PlanInstitucional;
 use App\Models\User;
 use App\Services\Planificacion\PlanInstitucionalService;
+use App\Support\Filters\PlanInstitucionalFilter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PlanInstitucionalController extends Controller
@@ -14,7 +16,7 @@ class PlanInstitucionalController extends Controller
     public function __construct(private readonly PlanInstitucionalService $planes) {}
 
     // ── INDEX ─────────────────────────────────────────────────────────────────
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
@@ -22,11 +24,13 @@ class PlanInstitucionalController extends Controller
         // Obtener entidad del usuario via pivot
         $entidad = $user->entidades()->first();
 
-        $planes = PlanInstitucional::withTrashed()
+        $query = PlanInstitucional::withTrashed()
             ->where('user_id', $user->id)
-            ->when($entidad, fn ($q) => $q->where('entidad_id', $entidad->id))
-            ->orderByDesc('created_at')
-            ->get();
+            ->when($entidad, fn ($q) => $q->where('entidad_id', $entidad->id));
+
+        PlanInstitucionalFilter::aplicar($query, $request);
+
+        $planes = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
         return view('planificacion.plan.index', compact('planes'));
     }

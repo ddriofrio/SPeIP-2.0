@@ -8,6 +8,7 @@ use App\Models\Indicador;
 use App\Models\Meta;
 use App\Models\User;
 use App\Services\Planificacion\IndicadorService;
+use App\Support\Filters\IndicadorFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,17 +16,20 @@ class IndicadorController extends Controller
 {
     public function __construct(private readonly IndicadorService $indicadores) {}
 
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $indicadores = Indicador::whereHas('meta.oei', fn ($q) => $q->where('user_id', $user->id))
-            ->with('meta.oei')
-            ->orderByDesc('created_at')
-            ->get();
+        $query = Indicador::whereHas('meta.oei', fn ($q) => $q->where('user_id', $user->id))
+            ->with('meta.oei');
 
-        return view('planificacion.indicador.index', compact('indicadores'));
+        IndicadorFilter::aplicar($query, $request);
+
+        $indicadores = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $tipos = Indicador::tipos();
+
+        return view('planificacion.indicador.index', compact('indicadores', 'tipos'));
     }
 
     public function create(Request $request)

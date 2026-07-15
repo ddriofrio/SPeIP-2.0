@@ -8,21 +8,24 @@ use App\Models\Oei;
 use App\Models\Opnd;
 use App\Models\User;
 use App\Services\Planificacion\OeiService;
+use App\Support\Filters\OeiFilter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class OeiController extends Controller
 {
     public function __construct(private readonly OeiService $oeis) {}
 
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $oeis = Oei::where('user_id', $user->id)
-            ->with(['opnd.plan'])
-            ->orderByDesc('created_at')
-            ->get();
+        $query = Oei::where('user_id', $user->id)->with(['opnd.plan']);
+
+        OeiFilter::aplicar($query, $request);
+
+        $oeis = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
         return view('planificacion.oei.index', compact('oeis'));
     }

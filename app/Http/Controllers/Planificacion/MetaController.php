@@ -8,6 +8,7 @@ use App\Models\Meta;
 use App\Models\Proyecto;
 use App\Models\User;
 use App\Services\Planificacion\MetaService;
+use App\Support\Filters\MetaFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,17 +16,20 @@ class MetaController extends Controller
 {
     public function __construct(private readonly MetaService $metas) {}
 
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $metas = Meta::whereHas('proyecto', fn ($q) => $q->where('user_id', $user->id))
-            ->with('proyecto', 'oei', 'indicador')
-            ->orderByDesc('created_at')
-            ->get();
+        $query = Meta::whereHas('proyecto', fn ($q) => $q->where('user_id', $user->id))
+            ->with('proyecto', 'oei', 'indicador');
 
-        return view('planificacion.meta.index', compact('metas'));
+        MetaFilter::aplicar($query, $request);
+
+        $metas = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $proyectos = Proyecto::where('user_id', $user->id)->get();
+
+        return view('planificacion.meta.index', compact('metas', 'proyectos'));
     }
 
     public function create()

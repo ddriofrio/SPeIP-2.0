@@ -8,6 +8,8 @@ use App\Models\Opnd;
 use App\Models\PlanInstitucional;
 use App\Models\User;
 use App\Services\Planificacion\OpndService;
+use App\Support\Filters\OpndFilter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class OpndController extends Controller
@@ -15,17 +17,19 @@ class OpndController extends Controller
     public function __construct(private readonly OpndService $opnds) {}
 
     // ── INDEX ─────────────────────────────────────────────────────────────────
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $opnds = Opnd::where('user_id', $user->id)
-            ->with('plan')
-            ->orderBy('numero')
-            ->get();
+        $query = Opnd::where('user_id', $user->id)->with('plan');
 
-        return view('planificacion.opnd.index', compact('opnds'));
+        OpndFilter::aplicar($query, $request);
+
+        $opnds = $query->orderBy('numero')->paginate(15)->withQueryString();
+        $ejes = Opnd::ejes();
+
+        return view('planificacion.opnd.index', compact('opnds', 'ejes'));
     }
 
     // ── CREATE ────────────────────────────────────────────────────────────────

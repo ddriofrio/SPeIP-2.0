@@ -8,23 +8,33 @@ use App\Models\Oei;
 use App\Models\Proyecto;
 use App\Models\User;
 use App\Services\Planificacion\ProyectoService;
+use App\Support\Filters\ProyectoFilter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ProyectoController extends Controller
 {
     public function __construct(private readonly ProyectoService $proyectos) {}
 
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $proyectos = Proyecto::where('user_id', $user->id)
-            ->with('oei.opnd.plan')
-            ->orderByDesc('created_at')
-            ->get();
+        $criterio = $request->input('criterio', 'nombre');
+        $query = ($criterio === 'estado' && $request->estado === 'inhabilitado')
+            ? Proyecto::withTrashed()
+            : Proyecto::query();
 
-        return view('planificacion.proyecto.index', compact('proyectos'));
+        $query->where('user_id', $user->id)->with('oei.opnd.plan');
+
+        ProyectoFilter::aplicar($query, $request);
+
+        $proyectos = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+
+        $tipos = Proyecto::tipos();
+
+        return view('planificacion.proyecto.index', compact('proyectos', 'tipos'));
     }
 
     public function create()
