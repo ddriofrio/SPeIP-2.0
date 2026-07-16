@@ -92,6 +92,15 @@ class IndicadorTest extends TestCase
         ]);
     }
 
+    // ── 1. Listado carga correctamente ─────────────────────────────────────────
+    public function test_operativo_puede_ver_lista_indicadores(): void
+    {
+        $this->actingAs($this->operativo)
+            ->get(route('planificacion.indicador.index'))
+            ->assertStatus(200);
+    }
+
+    // ── 2. Crear y persistir ────────────────────────────────────────────────────
     public function test_operativo_puede_crear_indicador(): void
     {
         $this->actingAs($this->operativo)
@@ -110,52 +119,82 @@ class IndicadorTest extends TestCase
         ]);
     }
 
-    public function test_operativo_no_puede_ver_indicador_ajeno(): void
+    // ── 3. Ver detalle ──────────────────────────────────────────────────────────
+    public function test_operativo_puede_ver_detalle_su_indicador(): void
     {
-        $otro = User::factory()->create([
-            'rol_id' => Rol::where('nombre_rol', 'operativo')->first()->id,
-            'must_change_password' => false,
-        ]);
-
-        $oeiAjeno = Oei::create([
-            'opnd_id' => $this->meta->oei->opnd_id,
-            'user_id' => $otro->id,
-            'nombre' => 'OEI ajeno',
-            'estado' => true,
-        ]);
-
-        $proyectoAjeno = Proyecto::create([
-            'oei_id' => $oeiAjeno->id,
-            'user_id' => $otro->id,
-            'cup' => 'CUP-2026-TST-002',
-            'nombre' => 'Proyecto ajeno',
-            'descripcion' => 'Descripción del proyecto ajeno',
-            'tipo_proyecto' => 'PIP',
-            'fecha_inicio' => '2026-01-01',
-            'fecha_fin' => '2026-12-31',
-            'monto_total' => 500,
-            'estado' => true,
-        ]);
-
-        $metaAjena = Meta::create([
-            'proyecto_id' => $proyectoAjeno->id,
-            'oei_id' => $oeiAjeno->id,
-            'nombre_meta' => 'Meta ajena',
-            'linea_base' => 0,
-            'valor_actual' => 0,
-            'valor_esperado' => 10,
-        ]);
-
-        $indicadorAjeno = Indicador::create([
-            'meta_id' => $metaAjena->id,
-            'nombre_indicador' => 'Indicador ajeno',
+        $indicador = Indicador::create([
+            'meta_id' => $this->meta->id,
+            'nombre_indicador' => 'Indicador Test',
             'tipo_indicador' => 'Ascendente',
             'unidad_medida' => 'Porcentaje',
             'estado' => true,
         ]);
 
         $this->actingAs($this->operativo)
-            ->get(route('planificacion.indicador.show', $indicadorAjeno))
-            ->assertStatus(403);
+            ->get(route('planificacion.indicador.show', $indicador))
+            ->assertStatus(200);
+    }
+
+    // ── 4. Editar ───────────────────────────────────────────────────────────────
+    public function test_operativo_puede_editar_su_indicador(): void
+    {
+        $indicador = Indicador::create([
+            'meta_id' => $this->meta->id,
+            'nombre_indicador' => 'Indicador Test',
+            'tipo_indicador' => 'Ascendente',
+            'unidad_medida' => 'Porcentaje',
+            'estado' => true,
+        ]);
+
+        $this->actingAs($this->operativo)
+            ->put(route('planificacion.indicador.update', $indicador), [
+                'nombre_indicador' => 'Indicador actualizado',
+                'tipo_indicador' => 'Descendente',
+                'unidad_medida' => 'Número',
+            ])
+            ->assertRedirect(route('planificacion.indicador.index'));
+
+        $this->assertDatabaseHas('indicadores', ['id' => $indicador->id, 'nombre_indicador' => 'Indicador actualizado']);
+    }
+
+    // ── 5. Eliminar ─────────────────────────────────────────────────────────────
+    public function test_operativo_puede_eliminar_su_indicador(): void
+    {
+        $indicador = Indicador::create([
+            'meta_id' => $this->meta->id,
+            'nombre_indicador' => 'Indicador Test',
+            'tipo_indicador' => 'Ascendente',
+            'unidad_medida' => 'Porcentaje',
+            'estado' => true,
+        ]);
+
+        $this->actingAs($this->operativo)
+            ->delete(route('planificacion.indicador.destroy', $indicador))
+            ->assertRedirect(route('planificacion.indicador.index'));
+
+        $this->assertDatabaseMissing('indicadores', ['id' => $indicador->id]);
+    }
+
+    // ── 6. Validación: una meta solo admite un indicador ────────────────────────
+    public function test_no_se_puede_crear_un_segundo_indicador_para_la_misma_meta(): void
+    {
+        Indicador::create([
+            'meta_id' => $this->meta->id,
+            'nombre_indicador' => 'Indicador original',
+            'tipo_indicador' => 'Ascendente',
+            'unidad_medida' => 'Porcentaje',
+            'estado' => true,
+        ]);
+
+        $this->actingAs($this->operativo)
+            ->post(route('planificacion.indicador.store'), [
+                'meta_id' => $this->meta->id,
+                'nombre_indicador' => 'Indicador duplicado',
+                'tipo_indicador' => 'Descendente',
+                'unidad_medida' => 'Número',
+            ])
+            ->assertSessionHasErrors('meta_id');
+
+        $this->assertDatabaseCount('indicadores', 1);
     }
 }

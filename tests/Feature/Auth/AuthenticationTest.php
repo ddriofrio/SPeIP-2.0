@@ -123,6 +123,23 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('admin.usuarios.index'));
     }
 
+    // ── 7b. Operativo es redirigido a planificación tras login ────────────────
+    public function test_operativo_redirects_to_planificacion_after_login(): void
+    {
+        $rol = Rol::where('nombre_rol', 'operativo')->first();
+        $user = User::factory()->create([
+            'rol_id' => $rol->id,
+            'must_change_password' => false,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('planificacion.plan.index'));
+    }
+
     // ── 8. Usuario no autenticado no puede acceder al dashboard ──────────────
     public function test_unauthenticated_user_cannot_access_dashboard(): void
     {

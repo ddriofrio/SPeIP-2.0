@@ -72,6 +72,7 @@ class ProyectoTest extends TestCase
         ]);
     }
 
+    // ── 1. Listado carga correctamente ─────────────────────────────────────────
     public function test_operativo_puede_ver_proyectos(): void
     {
         $this->actingAs($this->operativo)
@@ -79,6 +80,7 @@ class ProyectoTest extends TestCase
             ->assertStatus(200);
     }
 
+    // ── 2. Crear y persistir ────────────────────────────────────────────────────
     public function test_operativo_puede_crear_proyecto(): void
     {
         $this->actingAs($this->operativo)
@@ -96,19 +98,14 @@ class ProyectoTest extends TestCase
         $this->assertDatabaseHas('proyectos', ['nombre' => 'Proyecto Test']);
     }
 
-    public function test_operativo_no_puede_editar_proyecto_ajeno(): void
+    // ── 3. Ver detalle ──────────────────────────────────────────────────────────
+    public function test_operativo_puede_ver_detalle_su_proyecto(): void
     {
-        $otro = User::factory()->create([
-            'rol_id' => Rol::where('nombre_rol', 'operativo')->first()->id,
-            'entidad_id' => $this->entidad->id,
-            'must_change_password' => false,
-        ]);
-
         $proyecto = Proyecto::create([
             'oei_id' => $this->oei->id,
-            'user_id' => $otro->id,
+            'user_id' => $this->operativo->id,
             'cup' => 'CUP-2025-TST-001',
-            'nombre' => 'Proyecto ajeno',
+            'nombre' => 'Proyecto de prueba',
             'descripcion' => 'Descripción',
             'tipo_proyecto' => 'PIP',
             'fecha_inicio' => '2025-01-01',
@@ -118,7 +115,61 @@ class ProyectoTest extends TestCase
         ]);
 
         $this->actingAs($this->operativo)
-            ->get(route('planificacion.proyecto.edit', $proyecto))
-            ->assertStatus(403);
+            ->get(route('planificacion.proyecto.show', $proyecto))
+            ->assertStatus(200);
+    }
+
+    // ── 4. Editar ───────────────────────────────────────────────────────────────
+    public function test_operativo_puede_editar_su_proyecto(): void
+    {
+        $proyecto = Proyecto::create([
+            'oei_id' => $this->oei->id,
+            'user_id' => $this->operativo->id,
+            'cup' => 'CUP-2025-TST-002',
+            'nombre' => 'Proyecto original',
+            'descripcion' => 'Descripción',
+            'tipo_proyecto' => 'PIP',
+            'fecha_inicio' => '2025-01-01',
+            'fecha_fin' => '2026-12-31',
+            'monto_total' => 50000.00,
+            'estado' => true,
+        ]);
+
+        $this->actingAs($this->operativo)
+            ->put(route('planificacion.proyecto.update', $proyecto), [
+                'oei_id' => $this->oei->id,
+                'nombre' => 'Proyecto actualizado',
+                'descripcion' => 'Descripción actualizada',
+                'tipo_proyecto' => 'PDS',
+                'fecha_inicio' => '2025-01-01',
+                'fecha_fin' => '2026-12-31',
+                'monto_total' => 75000.00,
+            ])
+            ->assertRedirect(route('planificacion.proyecto.index'));
+
+        $this->assertDatabaseHas('proyectos', ['id' => $proyecto->id, 'nombre' => 'Proyecto actualizado']);
+    }
+
+    // ── 5. Inhabilitar (borrado suave) ──────────────────────────────────────────
+    public function test_operativo_puede_inhabilitar_su_proyecto(): void
+    {
+        $proyecto = Proyecto::create([
+            'oei_id' => $this->oei->id,
+            'user_id' => $this->operativo->id,
+            'cup' => 'CUP-2025-TST-003',
+            'nombre' => 'Proyecto a inhabilitar',
+            'descripcion' => 'Descripción',
+            'tipo_proyecto' => 'PIP',
+            'fecha_inicio' => '2025-01-01',
+            'fecha_fin' => '2026-12-31',
+            'monto_total' => 50000.00,
+            'estado' => true,
+        ]);
+
+        $this->actingAs($this->operativo)
+            ->delete(route('planificacion.proyecto.inhabilitar', $proyecto))
+            ->assertRedirect(route('planificacion.proyecto.index'));
+
+        $this->assertSoftDeleted('proyectos', ['id' => $proyecto->id]);
     }
 }

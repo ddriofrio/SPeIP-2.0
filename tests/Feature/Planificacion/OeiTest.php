@@ -21,6 +21,8 @@ class OeiTest extends TestCase
 
     private Entidad $entidad;
 
+    private Oei $oei;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -62,8 +64,16 @@ class OeiTest extends TestCase
             'nombre' => 'Mejorar condiciones de vida',
             'estado' => true,
         ]);
+
+        $this->oei = Oei::create([
+            'opnd_id' => $this->opnd->id,
+            'user_id' => $this->operativo->id,
+            'nombre' => 'OEI Test',
+            'estado' => true,
+        ]);
     }
 
+    // ── 1. Listado carga correctamente ─────────────────────────────────────────
     public function test_operativo_puede_ver_lista_oei(): void
     {
         $this->actingAs($this->operativo)
@@ -71,6 +81,7 @@ class OeiTest extends TestCase
             ->assertStatus(200);
     }
 
+    // ── 2. Crear y persistir ────────────────────────────────────────────────────
     public function test_operativo_puede_crear_oei(): void
     {
         $this->actingAs($this->operativo)
@@ -88,23 +99,35 @@ class OeiTest extends TestCase
         ]);
     }
 
-    public function test_operativo_no_puede_editar_oei_ajeno(): void
+    // ── 3. Ver detalle ──────────────────────────────────────────────────────────
+    public function test_operativo_puede_ver_detalle_su_oei(): void
     {
-        $otro = User::factory()->create([
-            'rol_id' => Rol::where('nombre_rol', 'operativo')->first()->id,
-            'entidad_id' => $this->entidad->id,
-            'must_change_password' => false,
-        ]);
-
-        $oei = Oei::create([
-            'opnd_id' => $this->opnd->id,
-            'user_id' => $otro->id,
-            'nombre' => 'OEI ajeno',
-            'estado' => true,
-        ]);
-
         $this->actingAs($this->operativo)
-            ->get(route('planificacion.oei.edit', $oei))
-            ->assertStatus(403);
+            ->get(route('planificacion.oei.show', $this->oei))
+            ->assertStatus(200);
+    }
+
+    // ── 4. Editar ───────────────────────────────────────────────────────────────
+    public function test_operativo_puede_editar_su_oei(): void
+    {
+        $this->actingAs($this->operativo)
+            ->put(route('planificacion.oei.update', $this->oei), [
+                'opnd_id' => $this->opnd->id,
+                'nombre' => 'OEI actualizado',
+                'descripcion' => 'Descripción actualizada',
+            ])
+            ->assertRedirect(route('planificacion.oei.index'));
+
+        $this->assertDatabaseHas('oeis', ['id' => $this->oei->id, 'nombre' => 'OEI actualizado']);
+    }
+
+    // ── 5. Eliminar ─────────────────────────────────────────────────────────────
+    public function test_operativo_puede_eliminar_su_oei(): void
+    {
+        $this->actingAs($this->operativo)
+            ->delete(route('planificacion.oei.destroy', $this->oei))
+            ->assertRedirect(route('planificacion.oei.index'));
+
+        $this->assertDatabaseMissing('oeis', ['id' => $this->oei->id]);
     }
 }

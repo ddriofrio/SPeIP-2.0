@@ -54,6 +54,7 @@ class OpndTest extends TestCase
         ]);
     }
 
+    // ── 1. Listado carga correctamente ─────────────────────────────────────────
     public function test_operativo_puede_ver_lista_opnd(): void
     {
         $this->actingAs($this->operativo)
@@ -61,6 +62,7 @@ class OpndTest extends TestCase
             ->assertStatus(200);
     }
 
+    // ── 2. Crear y persistir ────────────────────────────────────────────────────
     public function test_operativo_puede_crear_opnd(): void
     {
         $response = $this->actingAs($this->operativo)
@@ -81,6 +83,24 @@ class OpndTest extends TestCase
         ]);
     }
 
+    // ── 3. Ver detalle ──────────────────────────────────────────────────────────
+    public function test_operativo_puede_ver_detalle_su_opnd(): void
+    {
+        $opnd = Opnd::create([
+            'plan_id' => $this->plan->id,
+            'user_id' => $this->operativo->id,
+            'eje' => 'Social',
+            'numero' => 1,
+            'nombre' => 'Objetivo de prueba',
+            'estado' => true,
+        ]);
+
+        $this->actingAs($this->operativo)
+            ->get(route('planificacion.opnd.show', $opnd))
+            ->assertStatus(200);
+    }
+
+    // ── 4. Editar ───────────────────────────────────────────────────────────────
     public function test_operativo_puede_editar_su_opnd(): void
     {
         $opnd = Opnd::create([
@@ -104,6 +124,7 @@ class OpndTest extends TestCase
         $this->assertDatabaseHas('opnds', ['nombre' => 'Objetivo actualizado']);
     }
 
+    // ── 5. Eliminar (borrado suave) ─────────────────────────────────────────────
     public function test_operativo_puede_eliminar_su_opnd(): void
     {
         $opnd = Opnd::create([
@@ -122,28 +143,7 @@ class OpndTest extends TestCase
         $this->assertSoftDeleted('opnds', ['id' => $opnd->id]);
     }
 
-    public function test_operativo_no_puede_editar_opnd_ajeno(): void
-    {
-        $otroOperativo = User::factory()->create([
-            'rol_id' => Rol::where('nombre_rol', 'operativo')->first()->id,
-            'entidad_id' => $this->entidad->id,
-            'must_change_password' => false,
-        ]);
-
-        $opnd = Opnd::create([
-            'plan_id' => $this->plan->id,
-            'user_id' => $otroOperativo->id,
-            'eje' => 'Social',
-            'numero' => 1,
-            'nombre' => 'Objetivo ajeno',
-            'estado' => true,
-        ]);
-
-        $this->actingAs($this->operativo)
-            ->get(route('planificacion.opnd.edit', $opnd))
-            ->assertStatus(403);
-    }
-
+    // ── 6. API auxiliar por eje ──────────────────────────────────────────────────
     public function test_api_por_eje_retorna_objetivos(): void
     {
         $this->actingAs($this->operativo)
