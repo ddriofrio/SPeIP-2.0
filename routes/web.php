@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ReporteController as AdminReporteController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Planificacion\IndicadorController;
@@ -9,7 +10,9 @@ use App\Http\Controllers\Planificacion\OeiController;
 use App\Http\Controllers\Planificacion\OpndController;
 use App\Http\Controllers\Planificacion\PlanInstitucionalController;
 use App\Http\Controllers\Planificacion\ProyectoController;
+use App\Http\Controllers\Planificacion\ReporteController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
+use App\Http\Controllers\SuperAdmin\ReporteController as SuperAdminReporteController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +57,10 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
 
             Route::get('usuarios', [SuperAdminUsuarioController::class, 'index'])->name('usuarios.index');
             Route::get('usuarios/{user}', [SuperAdminUsuarioController::class, 'show'])->name('usuarios.show');
+
+            // REPORTES (Entidades + Usuarios de todo el sistema)
+            Route::get('reportes', [SuperAdminReporteController::class, 'index'])->name('reportes.index');
+            Route::get('reportes/descargar', [SuperAdminReporteController::class, 'descargar'])->name('reportes.descargar');
         });
 
     // ── ADMINISTRADOR DE ENTIDAD ──────────────────────────────
@@ -70,6 +77,10 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::put('usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
             Route::get('usuarios/{user}/inhabilitar', [UsuarioController::class, 'inhabilitarForm'])->name('usuarios.inhabilitarForm');
             Route::post('usuarios/{user}/inhabilitar', [UsuarioController::class, 'inhabilitar'])->name('usuarios.inhabilitar');
+
+            // REPORTES (de toda la entidad)
+            Route::get('reportes', [AdminReporteController::class, 'index'])->name('reportes.index');
+            Route::get('reportes/descargar', [AdminReporteController::class, 'descargar'])->name('reportes.descargar');
         });
 
     // ── PLANIFICACIÓN (Operativo) ─────────────────────────────
@@ -144,5 +155,9 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::put('metas/{meta}', [MetaController::class, 'update'])->name('meta.update');
             Route::post('metas/{meta}/valor', [MetaController::class, 'actualizarValor'])->name('meta.actualizarValor');
             Route::delete('metas/{meta}', [MetaController::class, 'destroy'])->name('meta.destroy');
+
+            // REPORTES
+            Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
+            Route::get('reportes/descargar', [ReporteController::class, 'descargar'])->name('reportes.descargar');
         });
 });

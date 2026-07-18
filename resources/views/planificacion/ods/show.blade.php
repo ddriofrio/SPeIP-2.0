@@ -29,13 +29,6 @@
             <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">{{ $od->nombre }}</p>
         </div>
 
-        @if($od->meta_codigo)
-        <div style="grid-column:span 2;">
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Meta {{ $od->meta_codigo }}</p>
-            <p style="font-size:0.875rem;color:#374151;margin-top:0.25rem;">{{ $od->meta_descripcion }}</p>
-        </div>
-        @endif
-
         @if($od->descripcion)
         <div style="grid-column:span 2;">
             <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Descripción de la entidad</p>
@@ -59,5 +52,19 @@
             </button>
         </form>
     </div>
+</div>
+
+{{-- Metas oficiales seleccionadas --}}
+<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;max-width:640px;margin-top:1rem;">
+    <div style="padding:0.75rem 1rem;border-bottom:1px solid #E2E8F0;">
+        <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">Metas de la Agenda 2030 ({{ $od->metasSeleccionadas->count() }})</h3>
+    </div>
+    @forelse($od->metasSeleccionadas as $meta)
+        <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;">
+            <span style="font-weight:700;color:#C8922A;">Meta {{ $meta->codigo }}</span> — {{ $meta->descripcion }}
+        </div>
+    @empty
+        <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">Este ODS no tiene metas seleccionadas aún.</p>
+    @endforelse
 </div>
 @endsection

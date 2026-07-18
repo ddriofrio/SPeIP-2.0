@@ -49,9 +49,15 @@
         <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">Proyectos ({{ $oei->proyectos->count() }})</h3>
     </div>
     @forelse($oei->proyectos as $proyecto)
-        <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;">
-            <span style="font-family:monospace;color:#C8922A;font-size:0.8rem;">{{ $proyecto->cup }}</span>
-            — {{ $proyecto->nombre }}
+        <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+            <span>
+                <span style="font-family:monospace;color:#C8922A;font-size:0.8rem;">{{ $proyecto->cup }}</span>
+                — {{ $proyecto->nombre }}
+            </span>
+            <a href="{{ route('planificacion.proyecto.show', $proyecto) }}"
+               style="flex-shrink:0;font-size:0.78rem;font-weight:700;color:#1A3A5C;background:#EAF4F8;padding:0.3rem 0.75rem;border-radius:6px;text-decoration:none;">
+                Ver
+            </a>
         </div>
     @empty
         <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">No hay proyectos vinculados aún.</p>

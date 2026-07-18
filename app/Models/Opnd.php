@@ -58,6 +58,38 @@ class Opnd extends Model
         ];
     }
 
+    /**
+     * Matriz oficial de alineación PND 2024-2025 ↔ Agenda 2030: para cada
+     * Objetivo Nacional del PND (1–10), los números de los ODS con los que
+     * se alinea según la Secretaría Nacional de Planificación.
+     */
+    public static function odsRelacionados(): array
+    {
+        return [
+            1 => [1, 2, 3, 11],
+            2 => [4, 8, 9],
+            3 => [5, 10, 11, 16],
+            4 => [8, 9, 12, 17],
+            5 => [2, 6, 8, 9, 17],
+            6 => [8],
+            7 => [6, 7, 11, 12, 13, 15, 17],
+            8 => [3, 9],
+            9 => [10, 11, 14],
+            10 => [11],
+        ];
+    }
+
+    /** Los ODS (número + nombre del catálogo) relacionados con este OPND. */
+    public function odsDelCatalogo(): array
+    {
+        $numeros = static::odsRelacionados()[$this->numero] ?? [];
+        $catalogo = Ods::catalogo();
+
+        return collect($numeros)
+            ->map(fn ($numero) => ['numero' => $numero, 'nombre' => $catalogo[$numero] ?? "ODS {$numero}"])
+            ->all();
+    }
+
     public function plan()
     {
         return $this->belongsTo(PlanInstitucional::class, 'plan_id');

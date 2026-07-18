@@ -72,7 +72,7 @@
             <tr style="background:#1A3A5C;color:white;">
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;width:60px;">N°</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Nombre</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Meta</th>
+                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Metas</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Descripción</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Estado</th>
                 <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Acciones</th>
@@ -83,7 +83,13 @@
                 <tr style="border-bottom:1px solid #F1F5F9;">
                     <td style="padding:0.65rem 1rem;font-weight:800;color:#C8922A;font-size:1rem;">{{ $od->numero }}</td>
                     <td style="padding:0.65rem 1rem;font-weight:500;color:#1A3A5C;">{{ $od->nombre }}</td>
-                    <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">{{ $od->meta_codigo ?? '—' }}</td>
+                    <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">
+                        @if($od->metas_seleccionadas_count > 0)
+                            {{ $od->metas_seleccionadas_count }} {{ Str::plural('meta', $od->metas_seleccionadas_count) }}
+                        @else
+                            —
+                        @endif
+                    </td>
                     <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">{{ Str::limit($od->descripcion, 60) ?? '—' }}</td>
                     <td style="padding:0.65rem 1rem;">
                         @if($od->estado)

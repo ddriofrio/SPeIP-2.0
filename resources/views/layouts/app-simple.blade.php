@@ -233,6 +233,13 @@
                 </svg>
                 <span class="label-text">Usuarios</span>
             </a>
+            <a href="{{ route('superadmin.reportes.index') }}"
+                class="nav-item {{ request()->routeIs('superadmin.reportes*') ? 'active' : '' }}">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2z" />
+                </svg>
+                <span class="label-text">Reportes</span>
+            </a>
 
             @elseif(auth()->user()->esAdministrador())
             {{-- Nombre de la entidad en lugar de "Usuarios" --}}
@@ -243,6 +250,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" />
                 </svg>
                 <span class="label-text">Usuarios de la entidad</span>
+            </a>
+            <a href="{{ route('admin.reportes.index') }}"
+                class="nav-item {{ request()->routeIs('admin.reportes*') ? 'active' : '' }}">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2z" />
+                </svg>
+                <span class="label-text">Reportes</span>
             </a>
             @elseif(auth()->user()->esOperativo())
             <div class="nav-section">Planificación</div>
@@ -309,6 +323,17 @@
                 </svg>
                 <span class="label-text">Indicadores</span>
             </a>
+
+            <div class="nav-section">Reportes</div>
+
+            <a href="{{ route('planificacion.reportes.index') }}"
+                class="nav-item {{ request()->routeIs('planificacion.reportes*') ? 'active' : '' }}">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2z" />
+                </svg>
+                <span class="label-text">Reportes</span>
+            </a>
+
             @endif
             @endauth
         </nav>

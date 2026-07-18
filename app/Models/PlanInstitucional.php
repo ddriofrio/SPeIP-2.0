@@ -36,7 +36,13 @@ class PlanInstitucional extends Model
 
     public function opnds()
     {
-        return $this->belongsToMany(Opnd::class, 'plan_opnd');
+        return $this->hasMany(Opnd::class, 'plan_id');
+    }
+
+    /** Los ODS a los que este plan contribuye. */
+    public function ods()
+    {
+        return $this->belongsToMany(Ods::class, 'plan_ods', 'plan_id', 'ods_id')->withTimestamps();
     }
 
     public function scopeVigente(Builder $query)

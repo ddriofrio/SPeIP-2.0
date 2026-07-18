@@ -54,4 +54,10 @@ class Ods extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /** Las metas oficiales de la Agenda 2030 que este ODS tiene seleccionadas. */
+    public function metasSeleccionadas()
+    {
+        return $this->hasMany(OdsMeta::class, 'ods_id');
+    }
 }

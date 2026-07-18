@@ -52,6 +52,30 @@
                 </div>
             </div>
 
+            <div>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+                    ODS a los que contribuye este plan (opcional)
+                </label>
+                @if($misOds->isEmpty())
+                    <p style="font-size:0.8rem;color:#94A3B8;margin:0;">
+                        Todavía no has registrado ningún ODS.
+                        <a href="{{ route('planificacion.ods.create') }}" style="color:#1A3A5C;font-weight:600;">Registrar uno</a>
+                    </p>
+                @else
+                    <div style="display:flex;flex-direction:column;gap:0.5rem;max-height:220px;overflow-y:auto;border:1.5px solid #e2e8f0;border-radius:8px;padding:0.75rem;">
+                        @foreach($misOds as $od)
+                            <label style="display:flex;gap:0.5rem;align-items:flex-start;font-size:0.82rem;color:#374151;cursor:pointer;">
+                                <input type="checkbox" name="ods_seleccionados[]" value="{{ $od->id }}"
+                                    style="margin-top:0.2rem;"
+                                    {{ in_array($od->id, old('ods_seleccionados', [])) ? 'checked' : '' }}>
+                                <span>ODS {{ $od->numero }}: {{ $od->nombre }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
+                @error('ods_seleccionados')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+            </div>
+
         </div>
 
         <div style="margin-top:1.5rem;display:flex;gap:0.75rem;">

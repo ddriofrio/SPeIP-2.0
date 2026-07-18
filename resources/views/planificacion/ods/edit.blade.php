@@ -31,18 +31,12 @@
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Meta del ODS (opcional)</label>
-                <select name="meta_codigo" id="selector_meta" onchange="cargarMeta()"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
-                    <option value="">-- Seleccione una meta --</option>
-                </select>
-                @error('meta_codigo')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
-            </div>
-
-            <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción de la meta</label>
-                <textarea id="campo_meta_descripcion" rows="3" readonly
-                    style="width:100%;border:1.5px solid #e2e8f0;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:#F8FAFC;box-sizing:border-box;color:#64748B;"></textarea>
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+                    Metas del ODS (opcional, puedes elegir varias)
+                </label>
+                <div id="lista_metas" style="display:flex;flex-direction:column;gap:0.5rem;max-height:260px;overflow-y:auto;border:1.5px solid #e2e8f0;border-radius:8px;padding:0.75rem;"></div>
+                @error('metas_seleccionadas')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                @error('metas_seleccionadas.*')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
             </div>
 
             <div>
@@ -66,41 +60,53 @@
     </form>
 </div>
 <div id="catalogo-data" data-catalogo='@json($catalogo)' data-metas='@json($metasOds)'
-     data-meta-seleccionada="{{ old('meta_codigo', $od->meta_codigo) }}" style="display:none;"></div>
+     data-metas-seleccionadas='@json(old('metas_seleccionadas', $metasSeleccionadas))' style="display:none;"></div>
 
 <script>
     const el = document.getElementById('catalogo-data');
     const catalogo = JSON.parse(el.dataset.catalogo);
     const metasOds = JSON.parse(el.dataset.metas);
-    const metaSeleccionada = el.dataset.metaSeleccionada;
+    const metasSeleccionadas = JSON.parse(el.dataset.metasSeleccionadas);
 
     function cargarNombre() {
         const numero = document.getElementById('selector_numero').value;
         document.getElementById('campo_nombre').value = catalogo[numero] ?? '';
-        cargarSelectorMetas();
+        cargarListaMetas();
     }
 
-    function cargarSelectorMetas() {
+    function cargarListaMetas() {
         const numero = document.getElementById('selector_numero').value;
         const metas = metasOds[numero] ?? {};
-        const selector = document.getElementById('selector_meta');
+        const lista = document.getElementById('lista_metas');
 
-        selector.innerHTML = '<option value="">-- Seleccione una meta --</option>';
-        for (const codigo in metas) {
-            const option = document.createElement('option');
-            option.value = codigo;
-            option.textContent = codigo + ' — ' + metas[codigo];
-            if (codigo === metaSeleccionada) option.selected = true;
-            selector.appendChild(option);
+        lista.innerHTML = '';
+        const codigos = Object.keys(metas);
+
+        if (codigos.length === 0) {
+            lista.innerHTML = '<p style="font-size:0.8rem;color:#94A3B8;margin:0;">Seleccione primero un ODS.</p>';
+            return;
         }
-        cargarMeta();
-    }
 
-    function cargarMeta() {
-        const numero = document.getElementById('selector_numero').value;
-        const codigo = document.getElementById('selector_meta').value;
-        const metas = metasOds[numero] ?? {};
-        document.getElementById('campo_meta_descripcion').value = metas[codigo] ?? '';
+        codigos.forEach(function (codigo) {
+            const id = 'meta_' + codigo.replace('.', '_');
+            const label = document.createElement('label');
+            label.style.cssText = 'display:flex;gap:0.5rem;align-items:flex-start;font-size:0.82rem;color:#374151;cursor:pointer;';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.name = 'metas_seleccionadas[]';
+            checkbox.value = codigo;
+            checkbox.id = id;
+            checkbox.style.marginTop = '0.2rem';
+            checkbox.checked = metasSeleccionadas.includes(codigo);
+
+            const span = document.createElement('span');
+            span.textContent = codigo + ' — ' + metas[codigo];
+
+            label.appendChild(checkbox);
+            label.appendChild(span);
+            lista.appendChild(label);
+        });
     }
 
     document.addEventListener('DOMContentLoaded', function () {

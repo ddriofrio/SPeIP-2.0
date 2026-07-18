@@ -22,6 +22,8 @@ class PlanInstitucionalRequest extends FormRequest
             'vision' => ['nullable', 'string'],
             'anio_inicio' => ['required', 'integer', 'min:2000'],
             'anio_fin' => ['required', 'integer', 'min:2000'],
+            'ods_seleccionados' => ['nullable', 'array'],
+            'ods_seleccionados.*' => ['integer', 'exists:ods_entidad,id'],
         ];
     }
 }

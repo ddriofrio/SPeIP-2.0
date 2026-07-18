@@ -44,4 +44,36 @@
     </div>
 </div>
 
+{{-- OPND del plan --}}
+<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
+    <div style="padding:0.75rem 1rem;border-bottom:1px solid #E2E8F0;">
+        <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">OPND vinculados ({{ $plan->opnds->count() }})</h3>
+    </div>
+    @forelse($plan->opnds as $opnd)
+        <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+            <span>Objetivo {{ $opnd->numero }}: {{ $opnd->nombre }}</span>
+            <a href="{{ route('planificacion.opnd.show', $opnd) }}"
+               style="flex-shrink:0;font-size:0.78rem;font-weight:700;color:#1A3A5C;background:#EAF4F8;padding:0.3rem 0.75rem;border-radius:6px;text-decoration:none;">
+                Ver
+            </a>
+        </div>
+    @empty
+        <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">No hay OPND vinculados aún.</p>
+    @endforelse
+</div>
+
+{{-- ODS a los que contribuye el plan --}}
+<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;margin-top:1rem;">
+    <div style="padding:0.75rem 1rem;border-bottom:1px solid #E2E8F0;">
+        <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">ODS a los que contribuye ({{ $plan->ods->count() }})</h3>
+    </div>
+    @forelse($plan->ods as $od)
+        <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;">
+            ODS {{ $od->numero }}: {{ $od->nombre }}
+        </div>
+    @empty
+        <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">Este plan no tiene ODS seleccionados aún.</p>
+    @endforelse
+</div>
+
 @endsection

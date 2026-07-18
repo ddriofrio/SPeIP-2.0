@@ -51,7 +51,7 @@ class OdsTest extends TestCase
         $this->actingAs($this->operativo)
             ->post(route('planificacion.ods.store'), [
                 'numero' => 1,
-                'meta_codigo' => '1.1',
+                'metas_seleccionadas' => ['1.1'],
                 'descripcion' => 'Descripción de prueba',
             ])
             ->assertRedirect(route('planificacion.ods.index'));
@@ -60,6 +60,10 @@ class OdsTest extends TestCase
             'user_id' => $this->operativo->id,
             'numero' => 1,
             'nombre' => Ods::catalogo()[1],
+        ]);
+
+        $this->assertDatabaseHas('ods_meta', [
+            'codigo' => '1.1',
         ]);
     }
 
