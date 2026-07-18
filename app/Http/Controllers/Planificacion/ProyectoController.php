@@ -61,7 +61,7 @@ class ProyectoController extends Controller
     public function show(Proyecto $proyecto)
     {
         $this->authorize('view', $proyecto);
-        $proyecto->load('oei.opnd.plan');
+        $proyecto->load('oei.opnd.plan', 'metas');
 
         return view('planificacion.proyecto.show', compact('proyecto'));
     }

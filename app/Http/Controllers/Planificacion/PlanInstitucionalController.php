@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\PlanInstitucionalRequest;
+use App\Models\Ods;
 use App\Models\PlanInstitucional;
 use App\Models\User;
 use App\Services\Planificacion\PlanInstitucionalService;
@@ -38,7 +39,11 @@ class PlanInstitucionalController extends Controller
     // ── CREATE ────────────────────────────────────────────────────────────────
     public function create()
     {
-        return view('planificacion.plan.create');
+        /** @var User $user */
+        $user = Auth::user();
+        $misOds = Ods::where('user_id', $user->id)->where('estado', true)->orderBy('numero')->get();
+
+        return view('planificacion.plan.create', compact('misOds'));
     }
 
     // ── STORE ─────────────────────────────────────────────────────────────────
@@ -56,6 +61,8 @@ class PlanInstitucionalController extends Controller
     // ── SHOW ──────────────────────────────────────────────────────────────────
     public function show(PlanInstitucional $plan)
     {
+        $plan->load('opnds', 'ods');
+
         return view('planificacion.plan.show', compact('plan'));
     }
 
@@ -64,7 +71,12 @@ class PlanInstitucionalController extends Controller
     {
         $this->authorize('update', $plan);
 
-        return view('planificacion.plan.edit', compact('plan'));
+        /** @var User $user */
+        $user = Auth::user();
+        $misOds = Ods::where('user_id', $user->id)->where('estado', true)->orderBy('numero')->get();
+        $odsSeleccionados = $plan->ods()->pluck('ods_entidad.id')->all();
+
+        return view('planificacion.plan.edit', compact('plan', 'misOds', 'odsSeleccionados'));
     }
 
     // ── UPDATE ────────────────────────────────────────────────────────────────

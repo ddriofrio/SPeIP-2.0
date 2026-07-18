@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\OpndRequest;
+use App\Models\Ods;
 use App\Models\Opnd;
 use App\Models\PlanInstitucional;
 use App\Models\User;
@@ -61,7 +62,15 @@ class OpndController extends Controller
         $this->authorize('view', $opnd);
         $opnd->load('plan', 'oeis');
 
-        return view('planificacion.opnd.show', compact('opnd'));
+        /** @var User $user */
+        $user = Auth::user();
+        $numerosOds = array_column($opnd->odsDelCatalogo(), 'numero');
+        $odsRegistrados = Ods::where('user_id', $user->id)
+            ->whereIn('numero', $numerosOds)
+            ->get()
+            ->keyBy('numero');
+
+        return view('planificacion.opnd.show', compact('opnd', 'odsRegistrados'));
     }
 
     // ── EDIT ──────────────────────────────────────────────────────────────────

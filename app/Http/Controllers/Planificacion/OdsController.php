@@ -21,7 +21,7 @@ class OdsController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $query = Ods::where('user_id', $user->id);
+        $query = Ods::where('user_id', $user->id)->withCount('metasSeleccionadas');
 
         OdsFilter::aplicar($query, $request);
 
@@ -52,6 +52,7 @@ class OdsController extends Controller
     public function show(Ods $od)
     {
         $this->authorize('view', $od);
+        $od->load('metasSeleccionadas');
 
         return view('planificacion.ods.show', compact('od'));
     }
@@ -61,8 +62,9 @@ class OdsController extends Controller
         $this->authorize('update', $od);
         $catalogo = Ods::catalogo();
         $metasOds = MetasOds::todas();
+        $metasSeleccionadas = $od->metasSeleccionadas()->pluck('codigo')->all();
 
-        return view('planificacion.ods.edit', compact('od', 'catalogo', 'metasOds'));
+        return view('planificacion.ods.edit', compact('od', 'catalogo', 'metasOds', 'metasSeleccionadas'));
     }
 
     public function update(OdsRequest $request, Ods $od)
