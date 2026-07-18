@@ -79,17 +79,6 @@ class Opnd extends Model
         ];
     }
 
-    /** Los ODS (número + nombre del catálogo) relacionados con este OPND. */
-    public function odsDelCatalogo(): array
-    {
-        $numeros = static::odsRelacionados()[$this->numero] ?? [];
-        $catalogo = Ods::catalogo();
-
-        return collect($numeros)
-            ->map(fn ($numero) => ['numero' => $numero, 'nombre' => $catalogo[$numero] ?? "ODS {$numero}"])
-            ->all();
-    }
-
     public function plan()
     {
         return $this->belongsTo(PlanInstitucional::class, 'plan_id');
