@@ -278,14 +278,22 @@ class PlanificacionEntidadesSeeder extends Seeder
 
             // ── ODS a los que contribuye el plan ──
             $odsIds = collect($d['ods'])->map(function (int $numero) use ($user, $catalogoOds) {
-                $od = Ods::updateOrCreate(
-                    ['user_id' => $user->id, 'nombre' => $catalogoOds[$numero]],
-                    [
-                        'numero' => $numero,
-                        'descripcion' => "Objetivo de Desarrollo Sostenible #{$numero}: {$catalogoOds[$numero]}.",
-                        'estado' => true,
-                    ]
-                );
+                // compat: some model classes may not expose updateOrCreate statically
+                $attributes = ['user_id' => $user->id, 'nombre' => $catalogoOds[$numero]];
+                $values = [
+                    'numero' => $numero,
+                    'descripcion' => "Objetivo de Desarrollo Sostenible #{$numero}: {$catalogoOds[$numero]}.",
+                    'estado' => true,
+                ];
+
+                $od = Ods::where($attributes)->first();
+                if (! $od) {
+                    $od = new Ods(array_merge($attributes, $values));
+                    $od->save();
+                } else {
+                    $od->fill($values);
+                    $od->save();
+                }
 
                 return $od->id;
             })->all();
