@@ -88,6 +88,38 @@ class PlanInstitucionalTest extends TestCase
             ->assertStatus(200);
     }
 
+    // ── 3b. No puede ver el plan de otra entidad (IDOR) ─────────────────────────
+    public function test_operativo_no_puede_ver_plan_de_otra_entidad(): void
+    {
+        $otraEntidad = Entidad::create([
+            'ruc' => '1760003770019',
+            'razon_social' => 'Otra Entidad Test',
+            'tipo_entidad' => 'GAD',
+            'correo_institucional' => 'info@otra.gob.ec',
+            'estado' => true,
+        ]);
+
+        $otroOperativo = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'operativo')->first()->id,
+            'entidad_id' => $otraEntidad->id,
+            'must_change_password' => false,
+        ]);
+        $otraEntidad->usuarios()->attach($otroOperativo->id, ['estado' => true]);
+
+        $planAjeno = PlanInstitucional::create([
+            'entidad_id' => $otraEntidad->id,
+            'user_id' => $otroOperativo->id,
+            'nombre' => 'Plan de otra entidad',
+            'anio_inicio' => 2025,
+            'anio_fin' => 2029,
+            'estado' => true,
+        ]);
+
+        $this->actingAs($this->operativo)
+            ->get(route('planificacion.plan.show', $planAjeno))
+            ->assertStatus(403);
+    }
+
     // ── 4. Editar ───────────────────────────────────────────────────────────────
     public function test_operativo_puede_editar_su_plan(): void
     {

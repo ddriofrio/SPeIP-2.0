@@ -61,6 +61,8 @@ class PlanInstitucionalController extends Controller
     // ── SHOW ──────────────────────────────────────────────────────────────────
     public function show(PlanInstitucional $plan)
     {
+        $this->authorize('view', $plan);
+
         $plan->load('opnds', 'ods');
 
         return view('planificacion.plan.show', compact('plan'));
