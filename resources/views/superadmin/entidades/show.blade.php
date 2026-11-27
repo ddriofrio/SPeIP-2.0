@@ -121,7 +121,7 @@
                         <td style="padding:0.5rem 0.75rem;color:#64748B;">{{ $u->email }}</td>
                         <td style="padding:0.5rem 0.75rem;">
                             <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.7rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:100px;">
-                                {{ ucfirst($u->rol->nombre_rol) }}
+                                {{ ucwords(str_replace('_', ' ', $u->rol->nombre_rol)) }}
                             </span>
                         </td>
                     </tr>

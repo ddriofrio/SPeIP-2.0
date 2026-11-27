@@ -39,7 +39,7 @@
                     <option value="">-- Todos --</option>
                     @foreach($roles as $rol)
                         <option value="{{ $rol->id }}" {{ request('rol_id') == $rol->id ? 'selected' : '' }}>
-                            {{ ucfirst($rol->nombre_rol) }}
+                            {{ ucwords(str_replace('_', ' ', $rol->nombre_rol)) }}
                         </option>
                     @endforeach
                 </select>
@@ -106,7 +106,7 @@
                     <td style="padding:0.65rem 1rem;color:#64748B;">{{ $usuario->email }}</td>
                     <td style="padding:0.65rem 1rem;">
                         <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
-                            {{ ucfirst($usuario->rol->nombre_rol) }}
+                            {{ ucwords(str_replace('_', ' ', $usuario->rol->nombre_rol)) }}
                         </span>
                     </td>
                     <td style="padding:0.65rem 1rem;">

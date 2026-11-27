@@ -23,6 +23,8 @@ class UsuarioTest extends TestCase
         Rol::create(['nombre_rol' => 'administrador', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'operativo', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'auditor', 'descripcion' => 'Test']);
+        Rol::create(['nombre_rol' => 'revisor_institucional', 'descripcion' => 'Test']);
+        Rol::create(['nombre_rol' => 'auditor_interno', 'descripcion' => 'Test']);
 
         $this->entidad = Entidad::create([
             'ruc' => '1760003770001',
@@ -66,6 +68,69 @@ class UsuarioTest extends TestCase
             'email' => 'juan.perez@test.gob.ec',
             'entidad_id' => $this->entidad->id,
         ]);
+    }
+
+    public function test_administrador_puede_crear_revisor_de_su_entidad(): void
+    {
+        $rol = Rol::where('nombre_rol', 'revisor_institucional')->firstOrFail();
+
+        $this->actingAs($this->administrador)
+            ->post(route('admin.usuarios.store'), [
+                'cedula' => '1712345679',
+                'nombres' => 'Rosa',
+                'apellidos' => 'Revisora',
+                'email' => 'rosa.revisora@test.gob.ec',
+                'cargo' => 'Revisora institucional',
+                'rol_id' => $rol->id,
+            ])
+            ->assertRedirect(route('admin.usuarios.index'));
+
+        $this->assertDatabaseHas('users', [
+            'cedula' => '1712345679',
+            'rol_id' => $rol->id,
+            'entidad_id' => $this->entidad->id,
+        ]);
+    }
+
+    public function test_administrador_puede_crear_auditor_interno_de_su_entidad(): void
+    {
+        $rol = Rol::where('nombre_rol', 'auditor_interno')->firstOrFail();
+
+        $this->actingAs($this->administrador)
+            ->post(route('admin.usuarios.store'), [
+                'cedula' => '1712345680',
+                'nombres' => 'Luis',
+                'apellidos' => 'Auditor',
+                'email' => 'luis.auditor@test.gob.ec',
+                'cargo' => 'Auditor interno',
+                'rol_id' => $rol->id,
+            ])
+            ->assertRedirect(route('admin.usuarios.index'));
+
+        $this->assertDatabaseHas('users', [
+            'cedula' => '1712345680',
+            'rol_id' => $rol->id,
+            'entidad_id' => $this->entidad->id,
+        ]);
+    }
+
+    public function test_administrador_no_puede_asignar_rol_superadministrador(): void
+    {
+        $rolSuperAdmin = Rol::where('nombre_rol', 'super_administrador')->firstOrFail();
+
+        $this->actingAs($this->administrador)
+            ->from(route('admin.usuarios.create'))
+            ->post(route('admin.usuarios.store'), [
+                'cedula' => '1712345681',
+                'nombres' => 'Persona',
+                'apellidos' => 'No autorizada',
+                'email' => 'persona.noautorizada@test.gob.ec',
+                'cargo' => 'Prueba',
+                'rol_id' => $rolSuperAdmin->id,
+            ])
+            ->assertSessionHasErrors('rol_id');
+
+        $this->assertDatabaseMissing('users', ['cedula' => '1712345681']);
     }
 
     public function test_administrador_puede_ver_detalle_usuario(): void

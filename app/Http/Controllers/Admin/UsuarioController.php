@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Auth;
 
 class UsuarioController extends Controller
 {
+    private const ROLES_INSTITUCIONALES = ['operativo', 'revisor_institucional', 'auditor_interno'];
+
     public function __construct(private readonly UsuarioService $usuarios) {}
 
     // ── INDEX con filtros ──────────────────────────────────────
@@ -26,7 +28,7 @@ class UsuarioController extends Controller
         $entidad = Entidad::findOrFail($auth->entidad_id);
 
         $query = $entidad->usuarios()
-            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', [...self::ROLES_INSTITUCIONALES, 'auditor']))
             ->with('rol');
 
         UsuarioFilter::aplicar($query, $request);
@@ -36,7 +38,7 @@ class UsuarioController extends Controller
             ? $query->withTrashed()->orderBy('apellidos')->paginate(15)
             : $query->orderBy('apellidos')->paginate(15);
 
-        $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
+        $roles = Rol::whereIn('nombre_rol', [...self::ROLES_INSTITUCIONALES, 'auditor'])->get();
 
         return view('admin.usuarios.index', compact('usuarios', 'entidad', 'roles'));
     }
@@ -47,7 +49,7 @@ class UsuarioController extends Controller
         /** @var User $auth */
         $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
-        $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
+        $roles = Rol::whereIn('nombre_rol', self::ROLES_INSTITUCIONALES)->get();
 
         return view('admin.usuarios.create', compact('roles', 'entidad'));
     }
@@ -82,7 +84,11 @@ class UsuarioController extends Controller
         /** @var User $auth */
         $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
-        $roles = Rol::whereIn('nombre_rol', ['operativo', 'auditor'])->get();
+        $rolesPermitidos = self::ROLES_INSTITUCIONALES;
+        if ($user->rol?->nombre_rol === 'auditor') {
+            $rolesPermitidos[] = 'auditor';
+        }
+        $roles = Rol::whereIn('nombre_rol', $rolesPermitidos)->get();
 
         return view('admin.usuarios.edit', compact('user', 'roles', 'entidad'));
     }

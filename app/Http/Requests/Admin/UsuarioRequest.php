@@ -20,6 +20,10 @@ class UsuarioRequest extends FormRequest
     {
         $usuario = $this->route('user');
         $entidad = Entidad::findOrFail($this->user()->entidad_id);
+        $rolesPermitidos = ['operativo', 'revisor_institucional', 'auditor_interno'];
+        if ($usuario?->rol?->nombre_rol === 'auditor') {
+            $rolesPermitidos[] = 'auditor';
+        }
 
         return [
             'cedula' => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($usuario?->id)],
@@ -33,7 +37,10 @@ class UsuarioRequest extends FormRequest
             ],
             'cargo' => ['required', 'string', 'max:150'],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'rol_id' => ['required', 'exists:roles,id'],
+            'rol_id' => [
+                'required',
+                Rule::exists('roles', 'id')->where(fn ($query) => $query->whereIn('nombre_rol', $rolesPermitidos)),
+            ],
         ];
     }
 }

@@ -82,7 +82,17 @@ class User extends Authenticatable
 
     public function esAuditor(): bool
     {
-        return $this->rol->nombre_rol === 'auditor';
+        return in_array($this->rol->nombre_rol, ['auditor', 'auditor_interno'], true);
+    }
+
+    public function esRevisorInstitucional(): bool
+    {
+        return $this->rol->nombre_rol === 'revisor_institucional';
+    }
+
+    public function esAuditorInterno(): bool
+    {
+        return $this->rol->nombre_rol === 'auditor_interno';
     }
 
     public function puedeHacer(string $accion): bool

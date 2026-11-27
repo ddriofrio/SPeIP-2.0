@@ -39,7 +39,7 @@
                     <option value="">-- Seleccione --</option>
                     @foreach($roles as $rol)
                         <option value="{{ $rol->id }}" {{ old('rol_id') == $rol->id ? 'selected' : '' }}>
-                            {{ ucfirst($rol->nombre_rol) }}
+                            {{ ucwords(str_replace('_', ' ', $rol->nombre_rol)) }}
                         </option>
                     @endforeach
                 </select>

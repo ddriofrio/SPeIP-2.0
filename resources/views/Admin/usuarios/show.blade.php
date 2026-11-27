@@ -5,7 +5,7 @@
 <div class="mb-4">
     <a href="{{ route('admin.usuarios.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
     <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">{{ $user->nombre_completo }}</h2>
-    <p style="font-size:0.75rem;color:#718096;">{{ ucfirst($user->rol->nombre_rol) }} · {{ $user->entidad->razon_social ?? '—' }}</p>
+    <p style="font-size:0.75rem;color:#718096;">{{ ucwords(str_replace('_', ' ', $user->rol->nombre_rol)) }} · {{ $user->entidad->razon_social ?? '—' }}</p>
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
@@ -44,7 +44,7 @@
         <div>
             <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Rol</p>
             <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
-                {{ ucfirst($user->rol->nombre_rol) }}
+                {{ ucwords(str_replace('_', ' ', $user->rol->nombre_rol)) }}
             </span>
         </div>
 

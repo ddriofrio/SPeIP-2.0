@@ -4,6 +4,8 @@ namespace Tests\Unit;
 
 use App\Models\Rol;
 use App\Models\User;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,6 +20,8 @@ class RolTest extends TestCase
         Rol::create(['nombre_rol' => 'administrador',       'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'operativo',           'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'auditor',             'descripcion' => 'Test']);
+        Rol::create(['nombre_rol' => 'revisor_institucional', 'descripcion' => 'Test']);
+        Rol::create(['nombre_rol' => 'auditor_interno',       'descripcion' => 'Test']);
     }
 
     // ── 1. Helper esSuperAdmin funciona ───────────────────────────────────────
@@ -72,5 +76,36 @@ class RolTest extends TestCase
         $user = User::factory()->create(['rol_id' => $rol->id]);
 
         $this->assertEquals('auditor', $user->rol->nombre_rol);
+    }
+
+    public function test_revisor_institucional_helper_identifies_role(): void
+    {
+        $rol = Rol::where('nombre_rol', 'revisor_institucional')->first();
+        $user = User::factory()->create(['rol_id' => $rol->id]);
+
+        $this->assertTrue($user->esRevisorInstitucional());
+        $this->assertFalse($user->esAuditorInterno());
+    }
+
+    public function test_auditor_interno_helper_keeps_legacy_auditor_compatibility(): void
+    {
+        $rol = Rol::where('nombre_rol', 'auditor_interno')->first();
+        $user = User::factory()->create(['rol_id' => $rol->id]);
+
+        $this->assertTrue($user->esAuditor());
+        $this->assertTrue($user->esAuditorInterno());
+    }
+
+    public function test_new_role_permissions_are_seeded_with_limited_actions(): void
+    {
+        $this->seed([RolSeeder::class, PermisoSeeder::class]);
+
+        $revisor = Rol::where('nombre_rol', 'revisor_institucional')->firstOrFail();
+        $auditorInterno = Rol::where('nombre_rol', 'auditor_interno')->firstOrFail();
+
+        $this->assertTrue($revisor->tienePermiso('seguimientos.aprobar'));
+        $this->assertFalse($revisor->tienePermiso('auditorias.informes.gestionar'));
+        $this->assertTrue($auditorInterno->tienePermiso('bitacora.ver'));
+        $this->assertFalse($auditorInterno->tienePermiso('seguimientos.aprobar'));
     }
 }

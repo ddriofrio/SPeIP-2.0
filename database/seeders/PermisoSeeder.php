@@ -27,6 +27,15 @@ class PermisoSeeder extends Seeder
             ['nombre_permiso' => 'Editar proyectos',      'accion' => 'proyectos.editar'],
             ['nombre_permiso' => 'Ver ODS',               'accion' => 'ods.ver'],
             ['nombre_permiso' => 'Ver OPND',              'accion' => 'opnd.ver'],
+            ['nombre_permiso' => 'Ver OEI',                'accion' => 'oei.ver'],
+            ['nombre_permiso' => 'Ver metas',              'accion' => 'metas.ver'],
+            ['nombre_permiso' => 'Ver indicadores',        'accion' => 'indicadores.ver'],
+            ['nombre_permiso' => 'Registrar seguimientos', 'accion' => 'seguimientos.registrar'],
+            ['nombre_permiso' => 'Ver seguimientos',       'accion' => 'seguimientos.ver'],
+            ['nombre_permiso' => 'Observar seguimientos',  'accion' => 'seguimientos.observar'],
+            ['nombre_permiso' => 'Aprobar seguimientos',   'accion' => 'seguimientos.aprobar'],
+            ['nombre_permiso' => 'Consultar bitácora',     'accion' => 'bitacora.ver'],
+            ['nombre_permiso' => 'Gestionar informes de auditoría', 'accion' => 'auditorias.informes.gestionar'],
         ];
 
         foreach ($permisos as $p) {
@@ -37,6 +46,8 @@ class PermisoSeeder extends Seeder
         $administrador = Rol::where('nombre_rol', 'administrador')->first();
         $operativo = Rol::where('nombre_rol', 'operativo')->first();
         $auditor = Rol::where('nombre_rol', 'auditor')->first();
+        $revisor = Rol::where('nombre_rol', 'revisor_institucional')->first();
+        $auditorInterno = Rol::where('nombre_rol', 'auditor_interno')->first();
 
         $todos = Permiso::pluck('id')->toArray();
         $soloVer = Permiso::where('accion', 'like', '%.ver')->pluck('id')->toArray();
@@ -49,12 +60,22 @@ class PermisoSeeder extends Seeder
         $operativoIds = Permiso::whereIn('accion', [
             'planes.ver', 'planes.crear', 'planes.editar',
             'proyectos.ver', 'proyectos.crear', 'proyectos.editar',
-            'ods.ver', 'opnd.ver',
+            'ods.ver', 'opnd.ver', 'oei.ver', 'metas.ver', 'indicadores.ver',
+            'seguimientos.registrar',
+        ])->pluck('id')->toArray();
+        $revisorIds = Permiso::whereIn('accion', [
+            'planes.ver', 'proyectos.ver', 'ods.ver', 'opnd.ver', 'oei.ver', 'metas.ver', 'indicadores.ver',
+            'seguimientos.ver', 'seguimientos.observar', 'seguimientos.aprobar',
+        ])->pluck('id')->toArray();
+        $auditorInternoIds = Permiso::whereIn('accion', [
+            'bitacora.ver', 'auditorias.informes.gestionar',
         ])->pluck('id')->toArray();
 
         $superAdmin->permisos()->sync($todos);
         $administrador->permisos()->sync($adminIds);
         $operativo->permisos()->sync($operativoIds);
         $auditor->permisos()->sync($soloVer);
+        $revisor->permisos()->sync($revisorIds);
+        $auditorInterno->permisos()->sync($auditorInternoIds);
     }
 }

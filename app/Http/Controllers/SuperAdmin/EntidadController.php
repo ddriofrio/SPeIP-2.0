@@ -51,7 +51,7 @@ class EntidadController extends Controller
         $entidad->load(['usuarios.rol']);
         $administrador = $entidad->administrador;
         $usuarios = $entidad->usuariosActivos()
-            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor']))
+            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', ['operativo', 'auditor', 'revisor_institucional', 'auditor_interno']))
             ->get();
 
         return view('superadmin.entidades.show', compact('entidad', 'administrador', 'usuarios'));

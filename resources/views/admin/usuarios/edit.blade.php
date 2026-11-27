@@ -27,7 +27,7 @@
                     class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#1A3A5C]">
                     @foreach($roles as $rol)
                         <option value="{{ $rol->id }}" {{ $user->rol_id == $rol->id ? 'selected' : '' }}>
-                            {{ ucfirst($rol->nombre_rol) }}
+                            {{ ucwords(str_replace('_', ' ', $rol->nombre_rol)) }}
                         </option>
                     @endforeach
                 </select>
