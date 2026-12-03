@@ -84,8 +84,8 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::get('reportes/descargar', [AdminReporteController::class, 'descargar'])->name('reportes.descargar');
         });
 
-    // ── PLANIFICACIÓN (Operativo) ─────────────────────────────
-    Route::middleware('role:super_administrador,administrador,operativo')
+    // ── PLANIFICACIÓN (consulta por entidad; escritura solo operativo) ──
+    Route::middleware('role:super_administrador,administrador,operativo,revisor_institucional,auditor,auditor_interno')
         ->prefix('planificacion')
         ->name('planificacion.')
         ->group(function () {
@@ -157,18 +157,29 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::post('metas/{meta}/valor', [MetaController::class, 'actualizarValor'])->name('meta.actualizarValor')->middleware('role:operativo');
             Route::delete('metas/{meta}', [MetaController::class, 'destroy'])->name('meta.destroy')->middleware('role:operativo');
 
-            // SEGUIMIENTO REGISTRADO POR EL USUARIO OPERATIVO
-            Route::get('seguimientos', [SeguimientoPlanificacionController::class, 'index'])
-                ->name('seguimiento.index')->middleware('role:operativo');
-            Route::get('seguimientos/crear', [SeguimientoPlanificacionController::class, 'create'])
-                ->name('seguimiento.create')->middleware('role:operativo');
-            Route::post('seguimientos', [SeguimientoPlanificacionController::class, 'store'])
-                ->name('seguimiento.store')->middleware('role:operativo');
-            Route::get('seguimientos/{seguimiento}', [SeguimientoPlanificacionController::class, 'show'])
-                ->name('seguimiento.show')->middleware('role:operativo');
-
             // REPORTES
             Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index')->middleware('role:operativo');
             Route::get('reportes/descargar', [ReporteController::class, 'descargar'])->name('reportes.descargar')->middleware('role:operativo');
+        });
+
+    // Seguimientos: consulta para administración, auditoría y revisión; CRUD del revisor institucional.
+    Route::middleware('role:super_administrador,administrador,operativo,auditor,auditor_interno,revisor_institucional')
+        ->prefix('planificacion')
+        ->name('planificacion.')
+        ->group(function () {
+            Route::get('seguimientos', [SeguimientoPlanificacionController::class, 'index'])->name('seguimiento.index');
+            Route::get('seguimientos/crear', [SeguimientoPlanificacionController::class, 'create'])
+                ->name('seguimiento.create')->middleware('role:revisor_institucional');
+            Route::post('seguimientos', [SeguimientoPlanificacionController::class, 'store'])
+                ->name('seguimiento.store')->middleware('role:revisor_institucional');
+            Route::get('seguimientos/{seguimiento}/editar', [SeguimientoPlanificacionController::class, 'edit'])
+                ->name('seguimiento.edit')->middleware('role:revisor_institucional');
+            Route::put('seguimientos/{seguimiento}', [SeguimientoPlanificacionController::class, 'update'])
+                ->name('seguimiento.update')->middleware('role:revisor_institucional');
+            Route::delete('seguimientos/{seguimiento}', [SeguimientoPlanificacionController::class, 'destroy'])
+                ->name('seguimiento.destroy')->middleware('role:revisor_institucional');
+            Route::get('seguimientos/{seguimiento}/imagenes/{indice}', [SeguimientoPlanificacionController::class, 'imagen'])
+                ->whereNumber('indice')->name('seguimiento.imagen');
+            Route::get('seguimientos/{seguimiento}', [SeguimientoPlanificacionController::class, 'show'])->name('seguimiento.show');
         });
 });

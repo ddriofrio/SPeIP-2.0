@@ -25,6 +25,7 @@ class SeguimientoPlanificacion extends Model
         'estado_informe',
         'fecha_seguimiento',
         'observaciones',
+        'imagenes',
     ];
 
     protected function casts(): array
@@ -34,6 +35,7 @@ class SeguimientoPlanificacion extends Model
             'avance_fisico' => 'decimal:2',
             'estado_informe' => EstadoSeguimiento::class,
             'fecha_seguimiento' => 'date',
+            'imagenes' => 'array',
         ];
     }
 

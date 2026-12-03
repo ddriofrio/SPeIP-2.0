@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Planificacion;
 
+use App\Enums\EstadoSeguimiento;
 use App\Enums\TipoModuloSeguimiento;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -10,7 +11,7 @@ class SeguimientoPlanificacionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->esOperativo() ?? false;
+        return $this->user()?->esRevisorInstitucional() ?? false;
     }
 
     public function rules(): array
@@ -23,7 +24,7 @@ class SeguimientoPlanificacionRequest extends FormRequest
             'proyecto_id' => [
                 'required',
                 'integer',
-                Rule::exists('proyectos', 'id')->where('user_id', $this->user()->id),
+                Rule::exists('proyectos', 'id'),
             ],
             'meta_id' => [
                 'nullable',
@@ -40,8 +41,11 @@ class SeguimientoPlanificacionRequest extends FormRequest
                 Rule::exists('indicadores', 'id')->where('meta_id', $metaId),
             ],
             'avance_fisico' => ['required', 'numeric', 'min:0', 'max:100'],
+            'estado_informe' => ['nullable', Rule::enum(EstadoSeguimiento::class)],
             'fecha_seguimiento' => ['required', 'date', 'before_or_equal:today'],
             'observaciones' => ['nullable', 'string', 'max:5000'],
+            'imagenes' => ['nullable', 'array', 'max:5'],
+            'imagenes.*' => ['image', 'mimes:jpeg,png,webp', 'max:5120'],
         ];
     }
 }

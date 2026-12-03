@@ -24,6 +24,9 @@ class DatabaseSeeder extends Seeder
             // Meta → Indicador + ODS) específica para cada una de esas 4
             // entidades, con contenido real del sector de cada ministerio.
             PlanificacionEntidadesSeeder::class,
+
+            // 6. Historial demostrativo para proyecto, meta e indicador.
+            SeguimientosPlanificacionSeeder::class,
         ]);
     }
 }

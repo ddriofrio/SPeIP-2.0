@@ -32,6 +32,14 @@ class PlanificacionVisibilityService
             return $this->porEntidad($query, (int) $user->entidad_id, $relacionEntidad, $entidadDirecta);
         }
 
+        if ($user->esRevisorInstitucional() || $user->esAuditor()) {
+            if ($user->entidad_id === null) {
+                return $query->whereRaw('1 = 0');
+            }
+
+            return $this->porEntidad($query, (int) $user->entidad_id, $relacionEntidad, $entidadDirecta);
+        }
+
         if ($relacionPropietario !== null) {
             return $query->whereHas($relacionPropietario, fn (Builder $owner) => $owner->where('user_id', $user->id));
         }

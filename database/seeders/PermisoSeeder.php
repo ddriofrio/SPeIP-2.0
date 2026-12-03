@@ -34,6 +34,8 @@ class PermisoSeeder extends Seeder
             ['nombre_permiso' => 'Ver seguimientos',       'accion' => 'seguimientos.ver'],
             ['nombre_permiso' => 'Observar seguimientos',  'accion' => 'seguimientos.observar'],
             ['nombre_permiso' => 'Aprobar seguimientos',   'accion' => 'seguimientos.aprobar'],
+            ['nombre_permiso' => 'Editar seguimientos',    'accion' => 'seguimientos.editar'],
+            ['nombre_permiso' => 'Eliminar seguimientos',  'accion' => 'seguimientos.eliminar'],
             ['nombre_permiso' => 'Consultar bitácora',     'accion' => 'bitacora.ver'],
             ['nombre_permiso' => 'Gestionar informes de auditoría', 'accion' => 'auditorias.informes.gestionar'],
         ];
@@ -55,20 +57,22 @@ class PermisoSeeder extends Seeder
             'usuarios.ver', 'usuarios.crear', 'usuarios.editar', 'usuarios.inhabilitar',
             'planes.ver', 'planes.crear', 'planes.editar',
             'proyectos.ver', 'proyectos.crear', 'proyectos.editar',
-            'ods.ver', 'opnd.ver',
+            'ods.ver', 'opnd.ver', 'oei.ver', 'metas.ver', 'indicadores.ver',
+            'seguimientos.ver',
         ])->pluck('id')->toArray();
         $operativoIds = Permiso::whereIn('accion', [
             'planes.ver', 'planes.crear', 'planes.editar',
             'proyectos.ver', 'proyectos.crear', 'proyectos.editar',
             'ods.ver', 'opnd.ver', 'oei.ver', 'metas.ver', 'indicadores.ver',
-            'seguimientos.registrar',
         ])->pluck('id')->toArray();
         $revisorIds = Permiso::whereIn('accion', [
             'planes.ver', 'proyectos.ver', 'ods.ver', 'opnd.ver', 'oei.ver', 'metas.ver', 'indicadores.ver',
-            'seguimientos.ver', 'seguimientos.observar', 'seguimientos.aprobar',
+            'seguimientos.registrar', 'seguimientos.ver', 'seguimientos.observar', 'seguimientos.aprobar',
+            'seguimientos.editar', 'seguimientos.eliminar',
         ])->pluck('id')->toArray();
         $auditorInternoIds = Permiso::whereIn('accion', [
-            'bitacora.ver', 'auditorias.informes.gestionar',
+            'planes.ver', 'proyectos.ver', 'ods.ver', 'opnd.ver', 'oei.ver', 'metas.ver', 'indicadores.ver',
+            'bitacora.ver', 'auditorias.informes.gestionar', 'seguimientos.ver',
         ])->pluck('id')->toArray();
 
         $superAdmin->permisos()->sync($todos);

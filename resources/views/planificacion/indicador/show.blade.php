@@ -41,12 +41,6 @@
 
     <div style="margin-top:1.25rem;display:flex;gap:0.75rem;">
         @if(auth()->user()->esOperativo())
-            <a href="{{ route('planificacion.seguimiento.create', ['tipo_modulo' => 'indicador', 'proyecto_id' => $indicador->meta->proyecto_id, 'meta_id' => $indicador->meta_id, 'indicador_id' => $indicador->id]) }}"
-               style="background:#1A3A5C;color:white;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
-                Registrar avance
-            </a>
-        @endif
-        @if(auth()->user()->esOperativo())
 <a href="{{ route('planificacion.indicador.edit', $indicador) }}"
            style="background:#C8922A;color:white;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
             Editar

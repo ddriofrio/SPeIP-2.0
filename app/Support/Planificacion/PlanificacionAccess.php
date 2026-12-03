@@ -13,7 +13,11 @@ class PlanificacionAccess
         }
 
         if ($user->esAdministrador()) {
-            return $user->entidad_id !== null && $user->entidad_id === $entidadId;
+            return $user->entidad_id !== null && (int) $user->entidad_id === $entidadId;
+        }
+
+        if ($user->esRevisorInstitucional() || $user->esAuditor()) {
+            return $user->entidad_id !== null && (int) $user->entidad_id === $entidadId;
         }
 
         return $user->esOperativo() && $propietarioId === $user->id;
