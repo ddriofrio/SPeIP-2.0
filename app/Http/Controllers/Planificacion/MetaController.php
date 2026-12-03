@@ -5,31 +5,41 @@ namespace App\Http\Controllers\Planificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\MetaRequest;
 use App\Models\Meta;
+use App\Models\Entidad;
 use App\Models\Proyecto;
 use App\Models\User;
 use App\Services\Planificacion\MetaService;
+use App\Services\Planificacion\PlanificacionVisibilityService;
 use App\Support\Filters\MetaFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class MetaController extends Controller
 {
-    public function __construct(private readonly MetaService $metas) {}
+    public function __construct(
+        private readonly MetaService $metas,
+        private readonly PlanificacionVisibilityService $visibilidad,
+    ) {}
 
     public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $query = Meta::whereHas('proyecto', fn ($q) => $q->where('user_id', $user->id))
-            ->with('proyecto', 'oei', 'indicador');
+        $query = $this->visibilidad->filtrar(
+            Meta::with('proyecto', 'oei', 'indicador'), $user, $request,
+            'proyecto.oei.opnd.plan', 'proyecto',
+        );
 
         MetaFilter::aplicar($query, $request);
 
         $metas = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
-        $proyectos = Proyecto::where('user_id', $user->id)->get();
+        $proyectos = $this->visibilidad->filtrar(
+            Proyecto::query(), $user, $request, 'oei.opnd.plan',
+        )->get();
+        $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
-        return view('planificacion.meta.index', compact('metas', 'proyectos'));
+        return view('planificacion.meta.index', compact('metas', 'proyectos', 'entidades'));
     }
 
     public function create()

@@ -120,6 +120,152 @@ class PlanInstitucionalTest extends TestCase
             ->assertStatus(403);
     }
 
+    public function test_administrador_ve_planes_de_su_entidad_creados_por_otros_operativos(): void
+    {
+        $administrador = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'administrador')->first()->id,
+            'entidad_id' => $this->entidad->id,
+            'must_change_password' => false,
+        ]);
+        $this->entidad->usuarios()->attach($administrador->id, ['estado' => true]);
+
+        PlanInstitucional::create([
+            'entidad_id' => $this->entidad->id,
+            'user_id' => $this->operativo->id,
+            'nombre' => 'Plan de otro operativo',
+            'anio_inicio' => 2025,
+            'anio_fin' => 2029,
+            'estado' => true,
+        ]);
+
+        $this->actingAs($administrador)
+            ->get(route('planificacion.plan.index'))
+            ->assertOk()
+            ->assertSee('Plan de otro operativo');
+    }
+
+    public function test_administrador_no_puede_filtrar_hacia_otra_entidad(): void
+    {
+        $otraEntidad = Entidad::create([
+            'ruc' => '1760003770019',
+            'razon_social' => 'Entidad Ajena',
+            'tipo_entidad' => 'GAD',
+            'correo_institucional' => 'info@ajena.gob.ec',
+            'estado' => true,
+        ]);
+        $administrador = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'administrador')->first()->id,
+            'entidad_id' => $this->entidad->id,
+            'must_change_password' => false,
+        ]);
+        $this->entidad->usuarios()->attach($administrador->id, ['estado' => true]);
+        $otroOperativo = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'operativo')->first()->id,
+            'entidad_id' => $otraEntidad->id,
+            'must_change_password' => false,
+        ]);
+
+        PlanInstitucional::create([
+            'entidad_id' => $otraEntidad->id,
+            'user_id' => $otroOperativo->id,
+            'nombre' => 'Plan privado de otra entidad',
+            'anio_inicio' => 2025,
+            'anio_fin' => 2029,
+            'estado' => true,
+        ]);
+
+        $this->actingAs($administrador)
+            ->get(route('planificacion.plan.index', ['entidad_id' => $otraEntidad->id]))
+            ->assertOk()
+            ->assertDontSee('Plan privado de otra entidad');
+    }
+
+    public function test_superadministrador_ve_todas_las_entidades_y_puede_filtrar(): void
+    {
+        $otraEntidad = Entidad::create([
+            'ruc' => '1760003770019',
+            'razon_social' => 'Entidad Dos',
+            'tipo_entidad' => 'GAD',
+            'correo_institucional' => 'info@dos.gob.ec',
+            'estado' => true,
+        ]);
+        $otroOperativo = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'operativo')->first()->id,
+            'entidad_id' => $otraEntidad->id,
+            'must_change_password' => false,
+        ]);
+        $planGlobal = PlanInstitucional::create([
+            'entidad_id' => $this->entidad->id,
+            'user_id' => $this->operativo->id,
+            'nombre' => 'Plan entidad uno',
+            'anio_inicio' => 2025,
+            'anio_fin' => 2029,
+            'estado' => true,
+        ]);
+        PlanInstitucional::create([
+            'entidad_id' => $otraEntidad->id,
+            'user_id' => $otroOperativo->id,
+            'nombre' => 'Plan entidad dos',
+            'anio_inicio' => 2025,
+            'anio_fin' => 2029,
+            'estado' => true,
+        ]);
+        $superadmin = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'super_administrador')->first()->id,
+            'entidad_id' => null,
+            'must_change_password' => false,
+        ]);
+
+        $this->actingAs($superadmin)
+            ->get(route('planificacion.plan.index'))
+            ->assertOk()
+            ->assertSee('Plan entidad uno')
+            ->assertSee('Plan entidad dos');
+
+        $this->get(route('planificacion.plan.index', ['entidad_id' => $this->entidad->id]))
+            ->assertOk()
+            ->assertSee('Plan entidad uno')
+            ->assertDontSee('Plan entidad dos');
+
+        $this->get(route('planificacion.plan.show', $planGlobal))->assertOk();
+    }
+
+    public function test_administrador_y_superadministrador_solo_tienen_consulta_de_planificacion(): void
+    {
+        $plan = PlanInstitucional::create([
+            'entidad_id' => $this->entidad->id,
+            'user_id' => $this->operativo->id,
+            'nombre' => 'Plan solo lectura',
+            'anio_inicio' => 2025,
+            'anio_fin' => 2029,
+            'estado' => true,
+        ]);
+        $administrador = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'administrador')->first()->id,
+            'entidad_id' => $this->entidad->id,
+            'must_change_password' => false,
+        ]);
+        $superadmin = User::factory()->create([
+            'rol_id' => Rol::where('nombre_rol', 'super_administrador')->first()->id,
+            'entidad_id' => null,
+            'must_change_password' => false,
+        ]);
+
+        foreach ([$administrador, $superadmin] as $usuario) {
+            $this->actingAs($usuario)
+                ->get(route('planificacion.plan.index'))->assertOk();
+            $this->get(route('planificacion.plan.create'))->assertForbidden();
+            $this->get(route('planificacion.plan.edit', $plan))->assertForbidden();
+            $this->put(route('planificacion.plan.update', $plan), [
+                'nombre' => 'Cambio no permitido',
+                'anio_inicio' => 2025,
+                'anio_fin' => 2029,
+            ])->assertForbidden();
+        }
+
+        $this->assertDatabaseHas('planes_institucionales', ['id' => $plan->id, 'nombre' => 'Plan solo lectura']);
+    }
+
     // ── 4. Editar ───────────────────────────────────────────────────────────────
     public function test_operativo_puede_editar_su_plan(): void
     {

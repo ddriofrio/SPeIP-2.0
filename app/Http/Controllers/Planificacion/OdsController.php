@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Planificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\OdsRequest;
 use App\Models\Ods;
+use App\Models\Entidad;
 use App\Models\User;
 use App\Services\Planificacion\OdsService;
+use App\Services\Planificacion\PlanificacionVisibilityService;
 use App\Support\Catalogos\MetasOds;
 use App\Support\Filters\OdsFilter;
 use Illuminate\Http\Request;
@@ -14,20 +16,24 @@ use Illuminate\Support\Facades\Auth;
 
 class OdsController extends Controller
 {
-    public function __construct(private readonly OdsService $odsService) {}
+    public function __construct(
+        private readonly OdsService $odsService,
+        private readonly PlanificacionVisibilityService $visibilidad,
+    ) {}
 
     public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $query = Ods::where('user_id', $user->id)->withCount('metasSeleccionadas');
+        $query = $this->visibilidad->filtrar(Ods::withCount('metasSeleccionadas'), $user, $request, 'user');
 
         OdsFilter::aplicar($query, $request);
 
         $ods = $query->orderBy('numero')->paginate(15)->withQueryString();
+        $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
-        return view('planificacion.ods.index', compact('ods'));
+        return view('planificacion.ods.index', compact('ods', 'entidades'));
     }
 
     public function create()

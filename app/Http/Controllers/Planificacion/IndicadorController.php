@@ -5,31 +5,39 @@ namespace App\Http\Controllers\Planificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\IndicadorRequest;
 use App\Models\Indicador;
+use App\Models\Entidad;
 use App\Models\Meta;
 use App\Models\User;
 use App\Services\Planificacion\IndicadorService;
+use App\Services\Planificacion\PlanificacionVisibilityService;
 use App\Support\Filters\IndicadorFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class IndicadorController extends Controller
 {
-    public function __construct(private readonly IndicadorService $indicadores) {}
+    public function __construct(
+        private readonly IndicadorService $indicadores,
+        private readonly PlanificacionVisibilityService $visibilidad,
+    ) {}
 
     public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $query = Indicador::whereHas('meta.oei', fn ($q) => $q->where('user_id', $user->id))
-            ->with('meta.oei');
+        $query = $this->visibilidad->filtrar(
+            Indicador::with('meta.proyecto.oei.opnd.plan'), $user, $request,
+            'meta.proyecto.oei.opnd.plan', 'meta.oei',
+        );
 
         IndicadorFilter::aplicar($query, $request);
 
         $indicadores = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
         $tipos = Indicador::tipos();
+        $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
-        return view('planificacion.indicador.index', compact('indicadores', 'tipos'));
+        return view('planificacion.indicador.index', compact('indicadores', 'tipos', 'entidades'));
     }
 
     public function create(Request $request)

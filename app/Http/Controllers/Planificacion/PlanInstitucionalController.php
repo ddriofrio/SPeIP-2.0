@@ -4,17 +4,22 @@ namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\PlanInstitucionalRequest;
+use App\Models\Entidad;
 use App\Models\Ods;
 use App\Models\PlanInstitucional;
 use App\Models\User;
 use App\Services\Planificacion\PlanInstitucionalService;
+use App\Services\Planificacion\PlanificacionVisibilityService;
 use App\Support\Filters\PlanInstitucionalFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PlanInstitucionalController extends Controller
 {
-    public function __construct(private readonly PlanInstitucionalService $planes) {}
+    public function __construct(
+        private readonly PlanInstitucionalService $planes,
+        private readonly PlanificacionVisibilityService $visibilidad,
+    ) {}
 
     // ── INDEX ─────────────────────────────────────────────────────────────────
     public function index(Request $request)
@@ -22,18 +27,17 @@ class PlanInstitucionalController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        // Obtener entidad del usuario via pivot
-        $entidad = $user->entidades()->first();
-
-        $query = PlanInstitucional::withTrashed()
-            ->where('user_id', $user->id)
-            ->when($entidad, fn ($q) => $q->where('entidad_id', $entidad->id));
+        $query = $this->visibilidad->filtrar(
+            PlanInstitucional::withTrashed(), $user, $request, entidadDirecta: true,
+        );
 
         PlanInstitucionalFilter::aplicar($query, $request);
 
         $planes = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
-        return view('planificacion.plan.index', compact('planes'));
+        $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
+
+        return view('planificacion.plan.index', compact('planes', 'entidades'));
     }
 
     // ── CREATE ────────────────────────────────────────────────────────────────

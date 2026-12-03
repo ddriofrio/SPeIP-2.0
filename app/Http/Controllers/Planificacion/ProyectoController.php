@@ -5,16 +5,21 @@ namespace App\Http\Controllers\Planificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\ProyectoRequest;
 use App\Models\Oei;
+use App\Models\Entidad;
 use App\Models\Proyecto;
 use App\Models\User;
 use App\Services\Planificacion\ProyectoService;
+use App\Services\Planificacion\PlanificacionVisibilityService;
 use App\Support\Filters\ProyectoFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ProyectoController extends Controller
 {
-    public function __construct(private readonly ProyectoService $proyectos) {}
+    public function __construct(
+        private readonly ProyectoService $proyectos,
+        private readonly PlanificacionVisibilityService $visibilidad,
+    ) {}
 
     public function index(Request $request)
     {
@@ -26,15 +31,16 @@ class ProyectoController extends Controller
             ? Proyecto::withTrashed()
             : Proyecto::query();
 
-        $query->where('user_id', $user->id)->with('oei.opnd.plan');
+        $query = $this->visibilidad->filtrar($query->with('oei.opnd.plan'), $user, $request, 'oei.opnd.plan');
 
         ProyectoFilter::aplicar($query, $request);
 
         $proyectos = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
         $tipos = Proyecto::tipos();
+        $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
-        return view('planificacion.proyecto.index', compact('proyectos', 'tipos'));
+        return view('planificacion.proyecto.index', compact('proyectos', 'tipos', 'entidades'));
     }
 
     public function create()

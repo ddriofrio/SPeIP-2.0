@@ -5,29 +5,35 @@ namespace App\Http\Controllers\Planificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\OeiRequest;
 use App\Models\Oei;
+use App\Models\Entidad;
 use App\Models\Opnd;
 use App\Models\User;
 use App\Services\Planificacion\OeiService;
+use App\Services\Planificacion\PlanificacionVisibilityService;
 use App\Support\Filters\OeiFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class OeiController extends Controller
 {
-    public function __construct(private readonly OeiService $oeis) {}
+    public function __construct(
+        private readonly OeiService $oeis,
+        private readonly PlanificacionVisibilityService $visibilidad,
+    ) {}
 
     public function index(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $query = Oei::where('user_id', $user->id)->with(['opnd.plan']);
+        $query = $this->visibilidad->filtrar(Oei::with(['opnd.plan']), $user, $request, 'opnd.plan');
 
         OeiFilter::aplicar($query, $request);
 
         $oeis = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
-        return view('planificacion.oei.index', compact('oeis'));
+        return view('planificacion.oei.index', compact('oeis', 'entidades'));
     }
 
     public function create()

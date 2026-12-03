@@ -6,6 +6,7 @@
 {{-- BARRA DE BÚSQUEDA CON SELECTOR DE CRITERIO --}}
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1.25rem;">
     <form method="GET" action="{{ route('planificacion.proyecto.index') }}">
+        @include('planificacion.partials.filtro_entidad')
         <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
 
             <div style="min-width:200px;">

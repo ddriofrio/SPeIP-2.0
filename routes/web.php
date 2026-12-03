@@ -84,80 +84,80 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
         });
 
     // ── PLANIFICACIÓN (Operativo) ─────────────────────────────
-    Route::middleware('role:operativo')
+    Route::middleware('role:super_administrador,administrador,operativo')
         ->prefix('planificacion')
         ->name('planificacion.')
         ->group(function () {
 
             // Plan Institucional
             Route::get('planes', [PlanInstitucionalController::class, 'index'])->name('plan.index');
-            Route::get('planes/crear', [PlanInstitucionalController::class, 'create'])->name('plan.create');
-            Route::post('planes', [PlanInstitucionalController::class, 'store'])->name('plan.store');
+            Route::get('planes/crear', [PlanInstitucionalController::class, 'create'])->name('plan.create')->middleware('role:operativo');
+            Route::post('planes', [PlanInstitucionalController::class, 'store'])->name('plan.store')->middleware('role:operativo');
             Route::get('planes/{plan}', [PlanInstitucionalController::class, 'show'])->name('plan.show');
-            Route::get('planes/{plan}/editar', [PlanInstitucionalController::class, 'edit'])->name('plan.edit');
-            Route::put('planes/{plan}', [PlanInstitucionalController::class, 'update'])->name('plan.update');
-            Route::get('planes/{plan}/inhabilitar', [PlanInstitucionalController::class, 'inhabilitarForm'])->name('plan.inhabilitarForm');
-            Route::delete('planes/{plan}', [PlanInstitucionalController::class, 'inhabilitar'])->name('plan.inhabilitar');
+            Route::get('planes/{plan}/editar', [PlanInstitucionalController::class, 'edit'])->name('plan.edit')->middleware('role:operativo');
+            Route::put('planes/{plan}', [PlanInstitucionalController::class, 'update'])->name('plan.update')->middleware('role:operativo');
+            Route::get('planes/{plan}/inhabilitar', [PlanInstitucionalController::class, 'inhabilitarForm'])->name('plan.inhabilitarForm')->middleware('role:operativo');
+            Route::delete('planes/{plan}', [PlanInstitucionalController::class, 'inhabilitar'])->name('plan.inhabilitar')->middleware('role:operativo');
 
             // OPND
             Route::get('opnd', [OpndController::class, 'index'])->name('opnd.index');
-            Route::get('opnd/crear', [OpndController::class, 'create'])->name('opnd.create');
-            Route::post('opnd', [OpndController::class, 'store'])->name('opnd.store');
-            Route::get('opnd/por-eje/{eje}', [OpndController::class, 'porEje'])->name('opnd.porEje');
+            Route::get('opnd/crear', [OpndController::class, 'create'])->name('opnd.create')->middleware('role:operativo');
+            Route::post('opnd', [OpndController::class, 'store'])->name('opnd.store')->middleware('role:operativo');
+            Route::get('opnd/por-eje/{eje}', [OpndController::class, 'porEje'])->name('opnd.porEje')->middleware('role:operativo');
             Route::get('opnd/{opnd}', [OpndController::class, 'show'])->name('opnd.show');
-            Route::get('opnd/{opnd}/editar', [OpndController::class, 'edit'])->name('opnd.edit');
-            Route::put('opnd/{opnd}', [OpndController::class, 'update'])->name('opnd.update');
-            Route::delete('opnd/{opnd}', [OpndController::class, 'destroy'])->name('opnd.destroy');
+            Route::get('opnd/{opnd}/editar', [OpndController::class, 'edit'])->name('opnd.edit')->middleware('role:operativo');
+            Route::put('opnd/{opnd}', [OpndController::class, 'update'])->name('opnd.update')->middleware('role:operativo');
+            Route::delete('opnd/{opnd}', [OpndController::class, 'destroy'])->name('opnd.destroy')->middleware('role:operativo');
 
             // Proyecto
             Route::get('proyectos', [ProyectoController::class, 'index'])->name('proyecto.index');
-            Route::get('proyectos/crear', [ProyectoController::class, 'create'])->name('proyecto.create');
-            Route::post('proyectos', [ProyectoController::class, 'store'])->name('proyecto.store');
+            Route::get('proyectos/crear', [ProyectoController::class, 'create'])->name('proyecto.create')->middleware('role:operativo');
+            Route::post('proyectos', [ProyectoController::class, 'store'])->name('proyecto.store')->middleware('role:operativo');
             Route::get('proyectos/{proyecto}', [ProyectoController::class, 'show'])->name('proyecto.show');
-            Route::get('proyectos/{proyecto}/editar', [ProyectoController::class, 'edit'])->name('proyecto.edit');
-            Route::put('proyectos/{proyecto}', [ProyectoController::class, 'update'])->name('proyecto.update');
-            Route::get('proyectos/{proyecto}/inhabilitar', [ProyectoController::class, 'inhabilitarForm'])->name('proyecto.inhabilitarForm');
-            Route::delete('proyectos/{proyecto}', [ProyectoController::class, 'inhabilitar'])->name('proyecto.inhabilitar');
+            Route::get('proyectos/{proyecto}/editar', [ProyectoController::class, 'edit'])->name('proyecto.edit')->middleware('role:operativo');
+            Route::put('proyectos/{proyecto}', [ProyectoController::class, 'update'])->name('proyecto.update')->middleware('role:operativo');
+            Route::get('proyectos/{proyecto}/inhabilitar', [ProyectoController::class, 'inhabilitarForm'])->name('proyecto.inhabilitarForm')->middleware('role:operativo');
+            Route::delete('proyectos/{proyecto}', [ProyectoController::class, 'inhabilitar'])->name('proyecto.inhabilitar')->middleware('role:operativo');
 
             // OEI
             Route::get('oei', [OeiController::class, 'index'])->name('oei.index');
-            Route::get('oei/crear', [OeiController::class, 'create'])->name('oei.create');
-            Route::post('oei', [OeiController::class, 'store'])->name('oei.store');
+            Route::get('oei/crear', [OeiController::class, 'create'])->name('oei.create')->middleware('role:operativo');
+            Route::post('oei', [OeiController::class, 'store'])->name('oei.store')->middleware('role:operativo');
             Route::get('oei/{oei}', [OeiController::class, 'show'])->name('oei.show');
-            Route::get('oei/{oei}/editar', [OeiController::class, 'edit'])->name('oei.edit');
-            Route::put('oei/{oei}', [OeiController::class, 'update'])->name('oei.update');
-            Route::delete('oei/{oei}', [OeiController::class, 'destroy'])->name('oei.destroy');
+            Route::get('oei/{oei}/editar', [OeiController::class, 'edit'])->name('oei.edit')->middleware('role:operativo');
+            Route::put('oei/{oei}', [OeiController::class, 'update'])->name('oei.update')->middleware('role:operativo');
+            Route::delete('oei/{oei}', [OeiController::class, 'destroy'])->name('oei.destroy')->middleware('role:operativo');
 
             // ODS
             Route::get('ods', [OdsController::class, 'index'])->name('ods.index');
-            Route::get('ods/crear', [OdsController::class, 'create'])->name('ods.create');
-            Route::post('ods', [OdsController::class, 'store'])->name('ods.store');
+            Route::get('ods/crear', [OdsController::class, 'create'])->name('ods.create')->middleware('role:operativo');
+            Route::post('ods', [OdsController::class, 'store'])->name('ods.store')->middleware('role:operativo');
             Route::get('ods/{od}', [OdsController::class, 'show'])->name('ods.show');
-            Route::get('ods/{od}/editar', [OdsController::class, 'edit'])->name('ods.edit');
-            Route::put('ods/{od}', [OdsController::class, 'update'])->name('ods.update');
-            Route::delete('ods/{od}', [OdsController::class, 'destroy'])->name('ods.destroy');
+            Route::get('ods/{od}/editar', [OdsController::class, 'edit'])->name('ods.edit')->middleware('role:operativo');
+            Route::put('ods/{od}', [OdsController::class, 'update'])->name('ods.update')->middleware('role:operativo');
+            Route::delete('ods/{od}', [OdsController::class, 'destroy'])->name('ods.destroy')->middleware('role:operativo');
 
             // INDICADOR
             Route::get('indicadores', [IndicadorController::class, 'index'])->name('indicador.index');
-            Route::get('indicadores/crear', [IndicadorController::class, 'create'])->name('indicador.create');
-            Route::post('indicadores', [IndicadorController::class, 'store'])->name('indicador.store');
+            Route::get('indicadores/crear', [IndicadorController::class, 'create'])->name('indicador.create')->middleware('role:operativo');
+            Route::post('indicadores', [IndicadorController::class, 'store'])->name('indicador.store')->middleware('role:operativo');
             Route::get('indicadores/{indicador}', [IndicadorController::class, 'show'])->name('indicador.show');
-            Route::get('indicadores/{indicador}/editar', [IndicadorController::class, 'edit'])->name('indicador.edit');
-            Route::put('indicadores/{indicador}', [IndicadorController::class, 'update'])->name('indicador.update');
-            Route::delete('indicadores/{indicador}', [IndicadorController::class, 'destroy'])->name('indicador.destroy');
+            Route::get('indicadores/{indicador}/editar', [IndicadorController::class, 'edit'])->name('indicador.edit')->middleware('role:operativo');
+            Route::put('indicadores/{indicador}', [IndicadorController::class, 'update'])->name('indicador.update')->middleware('role:operativo');
+            Route::delete('indicadores/{indicador}', [IndicadorController::class, 'destroy'])->name('indicador.destroy')->middleware('role:operativo');
 
             // META
             Route::get('metas', [MetaController::class, 'index'])->name('meta.index');
-            Route::get('metas/crear', [MetaController::class, 'create'])->name('meta.create');
-            Route::post('metas', [MetaController::class, 'store'])->name('meta.store');
+            Route::get('metas/crear', [MetaController::class, 'create'])->name('meta.create')->middleware('role:operativo');
+            Route::post('metas', [MetaController::class, 'store'])->name('meta.store')->middleware('role:operativo');
             Route::get('metas/{meta}', [MetaController::class, 'show'])->name('meta.show');
-            Route::get('metas/{meta}/editar', [MetaController::class, 'edit'])->name('meta.edit');
-            Route::put('metas/{meta}', [MetaController::class, 'update'])->name('meta.update');
-            Route::post('metas/{meta}/valor', [MetaController::class, 'actualizarValor'])->name('meta.actualizarValor');
-            Route::delete('metas/{meta}', [MetaController::class, 'destroy'])->name('meta.destroy');
+            Route::get('metas/{meta}/editar', [MetaController::class, 'edit'])->name('meta.edit')->middleware('role:operativo');
+            Route::put('metas/{meta}', [MetaController::class, 'update'])->name('meta.update')->middleware('role:operativo');
+            Route::post('metas/{meta}/valor', [MetaController::class, 'actualizarValor'])->name('meta.actualizarValor')->middleware('role:operativo');
+            Route::delete('metas/{meta}', [MetaController::class, 'destroy'])->name('meta.destroy')->middleware('role:operativo');
 
             // REPORTES
-            Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
-            Route::get('reportes/descargar', [ReporteController::class, 'descargar'])->name('reportes.descargar');
+            Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index')->middleware('role:operativo');
+            Route::get('reportes/descargar', [ReporteController::class, 'descargar'])->name('reportes.descargar')->middleware('role:operativo');
         });
 });

@@ -258,7 +258,9 @@
                 </svg>
                 <span class="label-text">Reportes</span>
             </a>
-            @elseif(auth()->user()->esOperativo())
+            @endif
+
+            @if(auth()->user()->esSuperAdmin() || auth()->user()->esAdministrador() || auth()->user()->esOperativo())
             <div class="nav-section">Planificación</div>
 
             <a href="{{ route('planificacion.plan.index') }}"
@@ -324,15 +326,17 @@
                 <span class="label-text">Indicadores</span>
             </a>
 
-            <div class="nav-section">Reportes</div>
+            @if(auth()->user()->esOperativo())
+                <div class="nav-section">Reportes</div>
 
-            <a href="{{ route('planificacion.reportes.index') }}"
-                class="nav-item {{ request()->routeIs('planificacion.reportes*') ? 'active' : '' }}">
-                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2z" />
-                </svg>
-                <span class="label-text">Reportes</span>
-            </a>
+                <a href="{{ route('planificacion.reportes.index') }}"
+                    class="nav-item {{ request()->routeIs('planificacion.reportes*') ? 'active' : '' }}">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="label-text">Reportes</span>
+                </a>
+            @endif
 
             @endif
             @endauth

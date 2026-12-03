@@ -6,6 +6,7 @@
 {{-- BARRA DE BÚSQUEDA CON SELECTOR DE CRITERIO --}}
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1.25rem;">
     <form method="GET" action="{{ route('planificacion.plan.index') }}">
+        @include('planificacion.partials.filtro_entidad')
         <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
 
             <div style="min-width:200px;">
@@ -59,7 +60,11 @@
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
     <div>
         <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">
-            {{ auth()->user()->entidades()->first()->razon_social ?? '' }}
+            @if(auth()->user()->esSuperAdmin())
+                {{ $entidades->firstWhere('id', request('entidad_id'))?->razon_social ?? 'Todas las entidades' }}
+            @else
+                {{ auth()->user()->entidades()->first()->razon_social ?? 'Mi entidad' }}
+            @endif
         </h2>
         <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $planes->total() }} plan(es) encontrado(s)</p>
     </div>

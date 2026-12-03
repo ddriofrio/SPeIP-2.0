@@ -5,16 +5,21 @@ namespace App\Http\Controllers\Planificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\OpndRequest;
 use App\Models\Opnd;
+use App\Models\Entidad;
 use App\Models\PlanInstitucional;
 use App\Models\User;
 use App\Services\Planificacion\OpndService;
+use App\Services\Planificacion\PlanificacionVisibilityService;
 use App\Support\Filters\OpndFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class OpndController extends Controller
 {
-    public function __construct(private readonly OpndService $opnds) {}
+    public function __construct(
+        private readonly OpndService $opnds,
+        private readonly PlanificacionVisibilityService $visibilidad,
+    ) {}
 
     // ── INDEX ─────────────────────────────────────────────────────────────────
     public function index(Request $request)
@@ -22,14 +27,15 @@ class OpndController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $query = Opnd::where('user_id', $user->id)->with('plan');
+        $query = $this->visibilidad->filtrar(Opnd::with('plan'), $user, $request, 'plan');
 
         OpndFilter::aplicar($query, $request);
 
         $opnds = $query->orderBy('numero')->paginate(15)->withQueryString();
         $ejes = Opnd::ejes();
+        $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
-        return view('planificacion.opnd.index', compact('opnds', 'ejes'));
+        return view('planificacion.opnd.index', compact('opnds', 'ejes', 'entidades'));
     }
 
     // ── CREATE ────────────────────────────────────────────────────────────────
