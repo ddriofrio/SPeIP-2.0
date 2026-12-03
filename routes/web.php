@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ReporteController as AdminReporteController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Auditoria\BitacoraController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Planificacion\IndicadorController;
 use App\Http\Controllers\Planificacion\MetaController;
@@ -32,7 +33,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // ── Rutas protegidas ──────────────────────────────────────────────────────────
-Route::middleware(['auth', 'must.change.password'])->group(function () {
+Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function () {
 
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
 
@@ -62,6 +63,13 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             // REPORTES (Entidades + Usuarios de todo el sistema)
             Route::get('reportes', [SuperAdminReporteController::class, 'index'])->name('reportes.index');
             Route::get('reportes/descargar', [SuperAdminReporteController::class, 'descargar'])->name('reportes.descargar');
+        });
+
+    Route::middleware('role:super_administrador,auditor_interno')
+        ->prefix('auditoria')
+        ->name('auditoria.')
+        ->group(function () {
+            Route::get('bitacora', [BitacoraController::class, 'index'])->name('bitacora.index');
         });
 
     // ── ADMINISTRADOR DE ENTIDAD ──────────────────────────────

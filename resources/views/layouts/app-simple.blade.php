@@ -368,6 +368,16 @@
                     <span class="label-text">{{ auth()->user()->esOperativo() ? 'Estado de seguimientos' : 'Seguimientos' }}</span>
                 </a>
             @endif
+            @if(auth()->user()->esSuperAdmin() || auth()->user()->esAuditorInterno())
+                <div class="nav-section">Auditoría</div>
+                <a href="{{ route('auditoria.bitacora.index') }}"
+                    class="nav-item {{ request()->routeIs('auditoria.bitacora*') ? 'active' : '' }}">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="label-text">Bitácora del sistema</span>
+                </a>
+            @endif
             @endauth
         </nav>
 

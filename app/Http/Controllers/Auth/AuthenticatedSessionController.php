@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Services\Auditoria\BitacoraService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,8 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
+    public function __construct(private readonly BitacoraService $bitacora) {}
+
     public function create(): View
     {
         return view('auth.login');
@@ -25,6 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         /** @var User $user */
         $user = Auth::user();
+        $this->bitacora->registrar($user, $request, 200, 'inicio de sesión');
 
         // Si debe cambiar contraseña → forzar antes de entrar
         if ($user->must_change_password) {
@@ -42,6 +46,10 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        if ($user = $request->user()) {
+            $this->bitacora->registrar($user, $request, 200, 'cierre de sesión');
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CheckMustChangePassword;
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\RegistrarBitacora;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'must.change.password' => CheckMustChangePassword::class,
             'role' => CheckRole::class,
+            'bitacora' => RegistrarBitacora::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
