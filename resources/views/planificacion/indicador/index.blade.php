@@ -75,10 +75,12 @@
         <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">Indicadores</h2>
         <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $indicadores->total() }} indicador(es) encontrado(s)</p>
     </div>
-    <a href="{{ route('planificacion.indicador.create') }}"
+    @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.indicador.create') }}"
        style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
         + Nuevo Indicador
     </a>
+@endif
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
@@ -104,19 +106,25 @@
                     <td style="padding:0.65rem 1rem;">
                         <div style="display:flex;gap:0.75rem;">
                             <a href="{{ route('planificacion.indicador.show', $indicador) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
-                            <a href="{{ route('planificacion.indicador.edit', $indicador) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
-                            <form method="POST" action="{{ route('planificacion.indicador.destroy', $indicador) }}"
+                            @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.indicador.edit', $indicador) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
+@endif
+                            @if(auth()->user()->esOperativo())
+<form method="POST" action="{{ route('planificacion.indicador.destroy', $indicador) }}"
                                   onsubmit="return confirm('¿Eliminar este indicador?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" style="font-size:0.75rem;color:#DC2626;background:none;border:none;cursor:pointer;padding:0;">Eliminar</button>
                             </form>
+@endif
                         </div>
                     </td>
                 </tr>
             @empty
                 <tr>
                     <td colspan="6" style="padding:2rem;text-align:center;color:#718096;">
-                        No se encontraron indicadores. <a href="{{ route('planificacion.indicador.create') }}" style="color:#1A3A5C;font-weight:600;">Agregar el primero</a>
+                        No se encontraron indicadores. @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.indicador.create') }}" style="color:#1A3A5C;font-weight:600;">Agregar el primero</a>
+@endif
                     </td>
                 </tr>
             @endforelse

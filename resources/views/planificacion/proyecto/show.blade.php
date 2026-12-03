@@ -64,14 +64,18 @@
     </div>
 
     <div style="margin-top:1.25rem;display:flex;gap:0.75rem;">
-        <a href="{{ route('planificacion.proyecto.edit', $proyecto) }}"
+        @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.proyecto.edit', $proyecto) }}"
            style="background:#C8922A;color:white;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
             Editar
         </a>
-        <a href="{{ route('planificacion.proyecto.inhabilitarForm', $proyecto) }}"
+@endif
+        @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.proyecto.inhabilitarForm', $proyecto) }}"
            style="background:#FEF2F2;color:#DC2626;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
             Inhabilitar
         </a>
+@endif
     </div>
 </div>
 

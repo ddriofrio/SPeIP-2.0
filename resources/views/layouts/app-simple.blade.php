@@ -22,7 +22,8 @@
 
         .sidebar {
             width: 240px;
-            min-height: 100vh;
+            height: 100vh;
+            height: 100dvh;
             background: #1A3A5C;
             display: flex;
             flex-direction: column;
@@ -61,6 +62,20 @@
         .sidebar-nav {
             padding: 1rem 0;
             flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
         }
 
         .nav-section {
@@ -111,6 +126,7 @@
         .sidebar-footer {
             padding: 1rem 1.25rem;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
         }
 
         .sidebar-footer .user-name {
@@ -120,13 +136,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            text-decoration: none;
             display: block;
-            cursor: pointer;
-        }
-
-        .sidebar-footer .user-name:hover {
-            text-decoration: underline;
         }
 
         .sidebar-footer .user-role {
@@ -138,20 +148,29 @@
         }
 
         .btn-logout {
-            display: inline-block;
+            display: block;
+            width: 100%;
             margin-top: 0.6rem;
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.5);
-            background: none;
-            border: none;
+            padding: 0.65rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
             cursor: pointer;
-            text-decoration: underline;
-            padding: 0;
             font-family: inherit;
+            text-align: left;
+            transition: background 0.15s ease;
         }
 
         .btn-logout:hover {
-            color: white;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-logout:focus-visible {
+            outline: 2px solid #C8922A;
+            outline-offset: 2px;
         }
 
         .main-wrap {
@@ -344,10 +363,9 @@
 
         <div class="sidebar-footer">
             @auth
-            {{-- Clic en el nombre lleva a cambiar contraseña --}}
-            <a href="{{ route('password.change') }}" class="user-name">
+            <div class="user-name">
                 {{ auth()->user()->nombre_completo }}
-            </a>
+            </div>
             <div class="user-role">{{ str_replace('_', ' ', auth()->user()->rol->nombre_rol) }}</div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -362,9 +380,9 @@
             <span class="topbar-title">@yield('title', 'Panel')</span>
             <div class="topbar-right">
                 @auth
-                <a href="{{ route('password.change') }}" style="color:#64748B;text-decoration:none;">
+                <span style="color:#64748B;">
                     {{ auth()->user()->nombre_completo }}
-                </a>
+                </span>
                 <span class="badge-role">{{ str_replace('_', ' ', auth()->user()->rol->nombre_rol) }}</span>
                 @endauth
             </div>

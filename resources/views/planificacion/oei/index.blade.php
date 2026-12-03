@@ -61,10 +61,12 @@
         <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;"> {{ auth()->user()->entidades()->first()->razon_social ?? '' }}</h2>
         <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $oeis->total() }} OEI encontrado(s)</p>
     </div>
-    <a href="{{ route('planificacion.oei.create') }}"
+    @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.oei.create') }}"
         style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
         + Nuevo OEI
     </a>
+@endif
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
@@ -98,19 +100,25 @@
                 <td style="padding:0.65rem 1rem;">
                     <div style="display:flex;gap:0.75rem;">
                         <a href="{{ route('planificacion.oei.show', $oei) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
-                        <a href="{{ route('planificacion.oei.edit', $oei) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
-                        <form method="POST" action="{{ route('planificacion.oei.destroy', $oei) }}"
+                        @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.oei.edit', $oei) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
+@endif
+                        @if(auth()->user()->esOperativo())
+<form method="POST" action="{{ route('planificacion.oei.destroy', $oei) }}"
                             onsubmit="return confirm('¿Eliminar este OEI?');">
                             @csrf @method('DELETE')
                             <button type="submit" style="font-size:0.75rem;color:#DC2626;background:none;border:none;cursor:pointer;padding:0;">Eliminar</button>
                         </form>
+@endif
                     </div>
                 </td>
             </tr>
             @empty
             <tr>
                 <td colspan="5" style="padding:2rem;text-align:center;color:#718096;">
-                    No se encontraron OEI. <a href="{{ route('planificacion.oei.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+                    No se encontraron OEI. @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.oei.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+@endif
                 </td>
             </tr>
             @endforelse

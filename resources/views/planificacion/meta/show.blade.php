@@ -42,11 +42,14 @@
     @endif
 
     <div style="margin-top:1.25rem;display:flex;gap:0.75rem;">
-        <a href="{{ route('planificacion.meta.edit', $meta) }}"
+        @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.meta.edit', $meta) }}"
            style="background:#C8922A;color:white;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
             Editar
         </a>
-        <form method="POST" action="{{ route('planificacion.meta.destroy', $meta) }}"
+@endif
+        @if(auth()->user()->esOperativo())
+<form method="POST" action="{{ route('planificacion.meta.destroy', $meta) }}"
               onsubmit="return confirm('¿Eliminar esta meta?');">
             @csrf @method('DELETE')
             <button type="submit"
@@ -54,23 +57,26 @@
                 Eliminar
             </button>
         </form>
+@endif
     </div>
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;margin-bottom:1.25rem;">
     <h3 style="font-size:0.95rem;font-weight:700;color:#1A3A5C;margin-bottom:0.75rem;">Actualizar valor actual (seguimiento)</h3>
-    <form method="POST" action="{{ route('planificacion.meta.actualizarValor', $meta) }}" style="display:flex;gap:0.75rem;align-items:flex-end;">
-        @csrf
-        <div style="flex:1;">
-            <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Nuevo valor actual</label>
-            <input type="number" step="0.01" name="valor_actual" value="{{ $meta->valor_actual }}"
-                style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
-        </div>
-        <button type="submit"
-            style="background:#1A3A5C;color:white;font-weight:700;font-size:0.85rem;padding:0.6rem 1.25rem;border:none;border-radius:10px;cursor:pointer;">
-            Actualizar
-        </button>
-    </form>
+    @if(auth()->user()->esOperativo())
+        <form method="POST" action="{{ route('planificacion.meta.actualizarValor', $meta) }}" style="display:flex;gap:0.75rem;align-items:flex-end;">
+            @csrf
+            <div style="flex:1;">
+                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Nuevo valor actual</label>
+                <input type="number" step="0.01" name="valor_actual" value="{{ $meta->valor_actual }}"
+                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
+            </div>
+            <button type="submit"
+                style="background:#1A3A5C;color:white;font-weight:700;font-size:0.85rem;padding:0.6rem 1.25rem;border:none;border-radius:10px;cursor:pointer;">
+                Actualizar
+            </button>
+        </form>
+    @endif
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
@@ -86,7 +92,9 @@
     @else
         <p style="font-size:0.85rem;color:#718096;">
             Esta meta todavía no tiene un indicador asociado.
-            <a href="{{ route('planificacion.indicador.create', ['meta_id' => $meta->id]) }}" style="color:#1A3A5C;font-weight:600;">Registrar indicador</a>
+            @if(auth()->user()->esOperativo())
+                <a href="{{ route('planificacion.indicador.create', ['meta_id' => $meta->id]) }}" style="color:#1A3A5C;font-weight:600;">Registrar indicador</a>
+            @endif
         </p>
     @endif
 </div>

@@ -68,10 +68,12 @@
         </h2>
         <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $planes->total() }} plan(es) encontrado(s)</p>
     </div>
-    <a href="{{ route('planificacion.plan.create') }}"
+    @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.plan.create') }}"
         style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
         + Nuevo plan
     </a>
+@endif
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
@@ -100,8 +102,12 @@
                     @if(!$plan->trashed())
                     <div style="display:flex;gap:0.75rem;">
                         <a href="{{ route('planificacion.plan.show', $plan) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
-                        <a href="{{ route('planificacion.plan.edit', $plan) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
-                        <a href="{{ route('planificacion.plan.inhabilitarForm', $plan) }}" style="font-size:0.75rem;color:#DC2626;text-decoration:none;">Inhabilitar</a>
+                        @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.plan.edit', $plan) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
+@endif
+                        @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.plan.inhabilitarForm', $plan) }}" style="font-size:0.75rem;color:#DC2626;text-decoration:none;">Inhabilitar</a>
+@endif
                     </div>
                     @else
                     <span style="font-size:0.75rem;color:#CBD5E1;">—</span>
@@ -111,7 +117,9 @@
             @empty
             <tr>
                 <td colspan="4" style="padding:2rem;text-align:center;color:#718096;">
-                    No se encontraron planes. <a href="{{ route('planificacion.plan.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+                    No se encontraron planes. @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.plan.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+@endif
                 </td>
             </tr>
             @endforelse

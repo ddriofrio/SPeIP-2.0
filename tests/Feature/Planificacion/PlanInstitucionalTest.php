@@ -252,8 +252,15 @@ class PlanInstitucionalTest extends TestCase
         ]);
 
         foreach ([$administrador, $superadmin] as $usuario) {
-            $this->actingAs($usuario)
-                ->get(route('planificacion.plan.index'))->assertOk();
+            $this->actingAs($usuario);
+            $this->get(route('planificacion.plan.index'))
+                ->assertOk()
+                ->assertDontSee(route('planificacion.plan.create'))
+                ->assertDontSee(route('planificacion.plan.edit', $plan));
+            $this->get(route('planificacion.plan.show', $plan))
+                ->assertOk()
+                ->assertDontSee(route('planificacion.plan.edit', $plan))
+                ->assertDontSee(route('planificacion.plan.inhabilitarForm', $plan));
             $this->get(route('planificacion.plan.create'))->assertForbidden();
             $this->get(route('planificacion.plan.edit', $plan))->assertForbidden();
             $this->put(route('planificacion.plan.update', $plan), [

@@ -28,11 +28,14 @@
     </div>
 
     <div style="margin-top:1.25rem;display:flex;gap:0.75rem;">
-        <a href="{{ route('planificacion.oei.edit', $oei) }}"
+        @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.oei.edit', $oei) }}"
            style="background:#C8922A;color:white;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
             Editar
         </a>
-        <form method="POST" action="{{ route('planificacion.oei.destroy', $oei) }}"
+@endif
+        @if(auth()->user()->esOperativo())
+<form method="POST" action="{{ route('planificacion.oei.destroy', $oei) }}"
               onsubmit="return confirm('¿Eliminar este OEI?');">
             @csrf @method('DELETE')
             <button type="submit"
@@ -40,6 +43,7 @@
                 Eliminar
             </button>
         </form>
+@endif
     </div>
 </div>
 

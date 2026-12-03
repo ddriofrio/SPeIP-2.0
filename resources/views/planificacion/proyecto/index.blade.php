@@ -77,10 +77,12 @@
         <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;"> {{ auth()->user()->entidades()->first()->razon_social ?? '' }}</h2>
         <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $proyectos->total() }} proyecto(s) encontrado(s)</p>
     </div>
-    <a href="{{ route('planificacion.proyecto.create') }}"
+    @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.proyecto.create') }}"
        style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
         + Nuevo proyecto
     </a>
+@endif
 </div>
 
 <div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
@@ -129,8 +131,12 @@
                         @unless($proyecto->trashed())
                             <div style="display:flex;gap:0.75rem;">
                                 <a href="{{ route('planificacion.proyecto.show', $proyecto) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
-                                <a href="{{ route('planificacion.proyecto.edit', $proyecto) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
-                                <a href="{{ route('planificacion.proyecto.inhabilitarForm', $proyecto) }}" style="font-size:0.75rem;color:#DC2626;text-decoration:none;">Inhabilitar</a>
+                                @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.proyecto.edit', $proyecto) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
+@endif
+                                @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.proyecto.inhabilitarForm', $proyecto) }}" style="font-size:0.75rem;color:#DC2626;text-decoration:none;">Inhabilitar</a>
+@endif
                             </div>
                         @endunless
                     </td>
@@ -138,7 +144,9 @@
             @empty
                 <tr>
                     <td colspan="7" style="padding:2rem;text-align:center;color:#718096;">
-                        No se encontraron proyectos. <a href="{{ route('planificacion.proyecto.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+                        No se encontraron proyectos. @if(auth()->user()->esOperativo())
+<a href="{{ route('planificacion.proyecto.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+@endif
                     </td>
                 </tr>
             @endforelse
