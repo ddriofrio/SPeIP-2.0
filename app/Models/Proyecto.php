@@ -75,4 +75,9 @@ class Proyecto extends Model
     {
         return $this->hasMany(Meta::class);
     }
+
+    public function seguimientos()
+    {
+        return $this->hasMany(SeguimientoPlanificacion::class);
+    }
 }

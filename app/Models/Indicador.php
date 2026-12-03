@@ -37,4 +37,9 @@ class Indicador extends Model
     {
         return $this->belongsTo(Meta::class);
     }
+
+    public function seguimientos()
+    {
+        return $this->hasMany(SeguimientoPlanificacion::class);
+    }
 }

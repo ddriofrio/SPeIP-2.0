@@ -40,4 +40,9 @@ class Meta extends Model
     {
         return $this->hasOne(Indicador::class);
     }
+
+    public function seguimientos()
+    {
+        return $this->hasMany(SeguimientoPlanificacion::class);
+    }
 }
