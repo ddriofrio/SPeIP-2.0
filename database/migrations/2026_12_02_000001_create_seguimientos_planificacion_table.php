@@ -23,9 +23,9 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['proyecto_id', 'tipo_modulo', 'fecha_seguimiento']);
-            $table->index(['meta_id', 'fecha_seguimiento']);
-            $table->index(['indicador_id', 'fecha_seguimiento']);
+            $table->index(['proyecto_id', 'tipo_modulo', 'fecha_seguimiento'], 'seg_proy_tipo_fecha_idx');
+            $table->index(['meta_id', 'fecha_seguimiento'], 'seg_meta_fecha_idx');
+            $table->index(['indicador_id', 'fecha_seguimiento'], 'seg_ind_fecha_idx');
         });
     }
 
