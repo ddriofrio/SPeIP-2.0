@@ -27,6 +27,9 @@ class DatabaseSeeder extends Seeder
 
             // 6. Historial demostrativo para proyecto, meta e indicador.
             SeguimientosPlanificacionSeeder::class,
+
+            // 7. Eventos demostrativos para auditoría, filtrables por entidad.
+            BitacoraSeeder::class,
         ]);
     }
 }

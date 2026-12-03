@@ -4,6 +4,7 @@ namespace Tests\Feature\Auditoria;
 
 use App\Models\Bitacora;
 use App\Models\User;
+use Database\Seeders\BitacoraSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -93,5 +94,32 @@ class BitacoraTest extends TestCase
         $this->actingAs($operativo)
             ->get(route('auditoria.bitacora.index'))
             ->assertForbidden();
+    }
+
+    public function test_seeder_crea_eventos_de_ejemplo_y_no_los_duplica_al_repetirse(): void
+    {
+        $this->seed();
+
+        $totalInicial = Bitacora::query()
+            ->where('user_agent', 'like', 'SPeIP-SEED: bitacora%')
+            ->count();
+
+        $this->assertGreaterThan(0, $totalInicial);
+        $this->assertDatabaseHas('bitacora', [
+            'modulo' => 'autenticacion',
+            'accion' => 'inicio de sesión',
+            'ruta' => 'login',
+        ]);
+        $this->assertDatabaseHas('bitacora', [
+            'modulo' => 'seguimiento',
+            'accion' => 'consultar',
+            'ruta' => 'planificacion.seguimiento.index',
+        ]);
+
+        $this->seed(BitacoraSeeder::class);
+
+        $this->assertSame($totalInicial, Bitacora::query()
+            ->where('user_agent', 'like', 'SPeIP-SEED: bitacora%')
+            ->count());
     }
 }
