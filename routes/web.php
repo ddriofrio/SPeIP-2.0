@@ -11,6 +11,7 @@ use App\Http\Controllers\Planificacion\OpndController;
 use App\Http\Controllers\Planificacion\PlanInstitucionalController;
 use App\Http\Controllers\Planificacion\ProyectoController;
 use App\Http\Controllers\Planificacion\ReporteController;
+use App\Http\Controllers\Planificacion\SeguimientoPlanificacionController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
 use App\Http\Controllers\SuperAdmin\ReporteController as SuperAdminReporteController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
@@ -155,6 +156,16 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
             Route::put('metas/{meta}', [MetaController::class, 'update'])->name('meta.update')->middleware('role:operativo');
             Route::post('metas/{meta}/valor', [MetaController::class, 'actualizarValor'])->name('meta.actualizarValor')->middleware('role:operativo');
             Route::delete('metas/{meta}', [MetaController::class, 'destroy'])->name('meta.destroy')->middleware('role:operativo');
+
+            // SEGUIMIENTO REGISTRADO POR EL USUARIO OPERATIVO
+            Route::get('seguimientos', [SeguimientoPlanificacionController::class, 'index'])
+                ->name('seguimiento.index')->middleware('role:operativo');
+            Route::get('seguimientos/crear', [SeguimientoPlanificacionController::class, 'create'])
+                ->name('seguimiento.create')->middleware('role:operativo');
+            Route::post('seguimientos', [SeguimientoPlanificacionController::class, 'store'])
+                ->name('seguimiento.store')->middleware('role:operativo');
+            Route::get('seguimientos/{seguimiento}', [SeguimientoPlanificacionController::class, 'show'])
+                ->name('seguimiento.show')->middleware('role:operativo');
 
             // REPORTES
             Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index')->middleware('role:operativo');

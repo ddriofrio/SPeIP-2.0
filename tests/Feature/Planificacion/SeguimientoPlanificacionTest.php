@@ -21,6 +21,104 @@ class SeguimientoPlanificacionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_operativo_registra_y_consulta_el_historial_de_un_indicador(): void
+    {
+        [$usuario, $proyecto, $meta, $indicador] = $this->datosOperativosSembrados();
+
+        $this->actingAs($usuario)
+            ->get(route('planificacion.proyecto.show', $proyecto))
+            ->assertOk()
+            ->assertSee('Registrar avance');
+
+        $this->get(route('planificacion.seguimiento.create', [
+            'tipo_modulo' => 'indicador',
+            'proyecto_id' => $proyecto->id,
+            'meta_id' => $meta->id,
+            'indicador_id' => $indicador->id,
+        ]))->assertOk()->assertSee('Avance físico (%)');
+
+        $response = $this->post(route('planificacion.seguimiento.store'), [
+            'tipo_modulo' => 'indicador',
+            'proyecto_id' => $proyecto->id,
+            'meta_id' => $meta->id,
+            'indicador_id' => $indicador->id,
+            'avance_fisico' => 72.5,
+            'fecha_seguimiento' => today()->toDateString(),
+            'observaciones' => 'Avance reportado por el operativo.',
+        ]);
+
+        $seguimiento = SeguimientoPlanificacion::where('user_id', $usuario->id)->firstOrFail();
+        $response->assertRedirect(route('planificacion.seguimiento.show', $seguimiento));
+        $this->assertDatabaseHas('seguimientos_planificacion', [
+            'id' => $seguimiento->id,
+            'tipo_modulo' => 'indicador',
+            'proyecto_id' => $proyecto->id,
+            'meta_id' => $meta->id,
+            'indicador_id' => $indicador->id,
+            'avance_fisico' => 72.5,
+            'estado_informe' => 'sin_revisar',
+        ]);
+
+        $this->get(route('planificacion.seguimiento.index'))->assertOk()->assertSee('72.50%');
+        $this->get(route('planificacion.seguimiento.show', $seguimiento))
+            ->assertOk()
+            ->assertSee('Avance reportado por el operativo.');
+    }
+
+    public function test_operativo_no_registra_avances_fuera_de_rango_ni_en_proyectos_ajenos(): void
+    {
+        [$usuario, $proyecto] = $this->datosOperativosSembrados();
+        $this->actingAs($usuario);
+
+        $base = [
+            'tipo_modulo' => 'proyecto',
+            'proyecto_id' => $proyecto->id,
+            'avance_fisico' => 110,
+            'fecha_seguimiento' => today()->toDateString(),
+        ];
+
+        $this->post(route('planificacion.seguimiento.store'), $base)->assertSessionHasErrors('avance_fisico');
+
+        $proyectoAjeno = Proyecto::where('user_id', '!=', $usuario->id)->firstOrFail();
+        $base['proyecto_id'] = $proyectoAjeno->id;
+        $base['avance_fisico'] = 50;
+
+        $this->post(route('planificacion.seguimiento.store'), $base)->assertSessionHasErrors('proyecto_id');
+        $this->assertDatabaseCount('seguimientos_planificacion', 0);
+    }
+
+    public function test_operativo_no_consulta_seguimientos_de_otro_usuario(): void
+    {
+        [$usuario, $proyecto] = $this->datosOperativosSembrados();
+        $seguimiento = SeguimientoPlanificacion::create([
+            'tipo_modulo' => TipoModuloSeguimiento::Proyecto,
+            'proyecto_id' => $proyecto->id,
+            'user_id' => $usuario->id,
+            'avance_fisico' => 40,
+            'fecha_seguimiento' => today()->toDateString(),
+        ]);
+        $otroOperativo = User::where('username', 'operativo.msp')->firstOrFail();
+        $otroOperativo->forceFill(['must_change_password' => false])->save();
+
+        $this->actingAs($otroOperativo)
+            ->get(route('planificacion.seguimiento.show', $seguimiento))
+            ->assertForbidden();
+    }
+
+    /** @return array{User, Proyecto, Meta, Indicador} */
+    private function datosOperativosSembrados(): array
+    {
+        $this->seed();
+
+        $usuario = User::where('username', 'operativo.mef')->firstOrFail();
+        $usuario->forceFill(['must_change_password' => false])->save();
+        $proyecto = Proyecto::where('user_id', $usuario->id)->firstOrFail();
+        $meta = Meta::where('proyecto_id', $proyecto->id)->firstOrFail();
+        $indicador = $meta->indicador()->firstOrFail();
+
+        return [$usuario, $proyecto, $meta, $indicador];
+    }
+
     public function test_persiste_un_avance_de_meta_con_su_historial_y_relaciones(): void
     {
         $rol = Rol::create(['nombre_rol' => 'operativo', 'descripcion' => 'Gestiona la planificación']);
