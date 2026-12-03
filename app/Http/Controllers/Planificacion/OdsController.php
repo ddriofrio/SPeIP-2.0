@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\OdsRequest;
-use App\Models\Ods;
 use App\Models\Entidad;
+use App\Models\Ods;
 use App\Models\User;
 use App\Services\Planificacion\OdsService;
 use App\Services\Planificacion\PlanificacionVisibilityService;

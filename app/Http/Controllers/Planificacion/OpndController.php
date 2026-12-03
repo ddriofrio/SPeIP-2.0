@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\OpndRequest;
-use App\Models\Opnd;
 use App\Models\Entidad;
+use App\Models\Opnd;
 use App\Models\PlanInstitucional;
 use App\Models\User;
 use App\Services\Planificacion\OpndService;

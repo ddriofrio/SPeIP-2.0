@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Planificacion;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planificacion\OeiRequest;
-use App\Models\Oei;
 use App\Models\Entidad;
+use App\Models\Oei;
 use App\Models\Opnd;
 use App\Models\User;
 use App\Services\Planificacion\OeiService;
