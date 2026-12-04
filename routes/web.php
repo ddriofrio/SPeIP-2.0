@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ReporteController as AdminReporteController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auditoria\BitacoraController;
 use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Planificacion\IndicadorController;
 use App\Http\Controllers\Planificacion\MetaController;
 use App\Http\Controllers\Planificacion\OdsController;
@@ -35,7 +36,7 @@ Route::middleware('auth')->group(function () {
 // ── Rutas protegidas ──────────────────────────────────────────────────────────
 Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function () {
 
-    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // ── SUPERADMIN ────────────────────────────────────────────
     Route::middleware('role:super_administrador')
