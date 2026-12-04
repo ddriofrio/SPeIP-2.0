@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Models\Bitacora;
 use App\Models\Entidad;
 use App\Models\Indicador;
 use App\Models\Meta;
@@ -13,19 +14,68 @@ use Illuminate\Support\Facades\DB;
 
 class ResumenDashboardService
 {
+    private const MODULOS_BITACORA = [
+        'plan' => 'Planes institucionales',
+        'opnd' => 'Objetivos nacionales (OPND)',
+        'oei' => 'Objetivos estratégicos (OEI)',
+        'proyecto' => 'Proyectos',
+        'meta' => 'Metas',
+        'indicador' => 'Indicadores',
+        'seguimiento' => 'Seguimientos',
+        'autenticacion' => 'Accesos',
+        'superadmin' => 'Administración nacional',
+        'admin' => 'Administración institucional',
+        'sistema' => 'Sistema',
+    ];
+
     /**
      * Calcula indicadores según el alcance del actor: global para superadmin,
      * limitado a su entidad para cualquier otro rol.
      *
      * @return array<string, int|float|string|array<string, int>>
      */
-    public function para(User $usuario): array
+    public function para(User $usuario, array $filtros = []): array
     {
-        $esNacional = $usuario->esSuperAdmin();
-        $entidadId = $usuario->entidad_id;
-        $nombreAlcance = $esNacional ? 'Todas las entidades' : ($usuario->entidad?->razon_social ?? 'Mi entidad');
+        $esSuperAdmin = $usuario->esSuperAdmin();
+        $entidadId = $esSuperAdmin
+            ? (isset($filtros['entidad_id']) ? (int) $filtros['entidad_id'] : null)
+            : $usuario->entidad_id;
+        $tipoEntidad = $esSuperAdmin ? ($filtros['tipo_entidad'] ?? null) : null;
+        $modulo = $esSuperAdmin ? ($filtros['modulo'] ?? null) : null;
+        $esNacional = $esSuperAdmin && $entidadId === null && $tipoEntidad === null;
+        $entidadSeleccionada = $entidadId ? Entidad::find($entidadId) : null;
+        $nombreAlcance = $entidadSeleccionada?->razon_social
+            ?? ($tipoEntidad ?? 'Todas las entidades');
 
-        return $this->resumen($esNacional, $entidadId, $nombreAlcance);
+        $resumen = $this->resumen($esNacional, $entidadId, $nombreAlcance, true, $tipoEntidad, $modulo);
+
+        if (! $esSuperAdmin) {
+            return $resumen;
+        }
+
+        $resumen['es_superadmin'] = true;
+        $resumen['filtros'] = [
+            'entidad_id' => $entidadId,
+            'tipo_entidad' => $tipoEntidad,
+            'modulo' => $modulo,
+        ];
+        $resumen['entidades_filtro'] = Entidad::query()
+            ->where('estado', true)
+            ->when($tipoEntidad, fn ($query) => $query->where('tipo_entidad', $tipoEntidad))
+            ->orderBy('razon_social')
+            ->get(['id', 'razon_social']);
+        $resumen['tipos_entidad_filtro'] = Entidad::query()
+            ->where('estado', true)
+            ->select('tipo_entidad')
+            ->distinct()
+            ->orderBy('tipo_entidad')
+            ->pluck('tipo_entidad');
+        $resumen['modulos_filtro'] = self::MODULOS_BITACORA;
+        $resumen['actividad_por_modulo'] = $this->actividadPorModulo($entidadId, $tipoEntidad, $modulo);
+        $resumen['actividad_reciente'] = $this->actividadReciente($entidadId, $tipoEntidad, $modulo);
+        $resumen['proyectos_recientes'] = $this->proyectosRecientes($entidadId, $tipoEntidad);
+
+        return $resumen;
     }
 
     /** @return array<string, int|float> */
@@ -45,19 +95,32 @@ class ResumenDashboardService
     /**
      * @return array<string, int|float|string|array<string, int>>
      */
-    private function resumen(bool $esNacional, ?int $entidadId, string $nombreAlcance, bool $datosPrivados = true): array
-    {
-        $proyectos = $this->limitar(Proyecto::query(), $esNacional, $entidadId, 'user');
-        $metas = $this->limitar(Meta::query(), $esNacional, $entidadId, 'proyecto.user');
-        $indicadores = $this->limitar(Indicador::query(), $esNacional, $entidadId, 'meta.proyecto.user');
+    private function resumen(
+        bool $esNacional,
+        ?int $entidadId,
+        string $nombreAlcance,
+        bool $datosPrivados = true,
+        ?string $tipoEntidad = null,
+        ?string $modulo = null,
+    ): array {
+        $proyectos = $this->limitar(Proyecto::query(), $esNacional, $entidadId, 'user', $tipoEntidad);
+        $metas = $this->limitar(Meta::query(), $esNacional, $entidadId, 'proyecto.user', $tipoEntidad);
+        $indicadores = $this->limitar(Indicador::query(), $esNacional, $entidadId, 'meta.proyecto.user', $tipoEntidad);
 
-        $entidades = Entidad::query()->when(! $esNacional, fn ($query) => $query->whereKey($entidadId ?? 0));
+        $entidades = Entidad::query()
+            ->when(! $esNacional, fn ($query) => $query->when($entidadId, fn ($query) => $query->whereKey($entidadId)))
+            ->when($tipoEntidad, fn ($query) => $query->where('tipo_entidad', $tipoEntidad));
         $usuariosActivos = User::query()->where('estado', true)
-            ->when(! $esNacional, fn ($query) => $query->where('entidad_id', $entidadId ?? 0));
+            ->when($entidadId, fn ($query) => $query->where('entidad_id', $entidadId))
+            ->when($tipoEntidad, fn ($query) => $query->whereHas('entidad', fn ($query) => $query->where('tipo_entidad', $tipoEntidad)))
+            ->when(! $esNacional && ! $entidadId && ! $tipoEntidad, fn ($query) => $query->where('entidad_id', 0));
         $estadosSeguimiento = [];
         $porcentajeMetas = null;
         if ($datosPrivados) {
-            $seguimientos = $this->limitar(SeguimientoPlanificacion::query(), $esNacional, $entidadId, 'proyecto.user');
+            $seguimientos = $this->limitar(SeguimientoPlanificacion::query(), $esNacional, $entidadId, 'proyecto.user', $tipoEntidad);
+            if (in_array($modulo, ['proyecto', 'meta', 'indicador'], true)) {
+                $seguimientos->where('tipo_modulo', $modulo);
+            }
             $porcentajeMetas = $metas->get(['linea_base', 'valor_actual', 'valor_esperado'])
                 ->map(fn (Meta $meta) => $this->progresoMeta($meta))
                 ->average();
@@ -72,7 +135,8 @@ class ResumenDashboardService
             ->join('ods_entidad', 'ods_entidad.id', '=', 'plan_ods.ods_id')
             ->whereNull('planes_institucionales.deleted_at')
             ->whereNull('ods_entidad.deleted_at')
-            ->when(! $esNacional, fn ($query) => $query->where('planes_institucionales.entidad_id', $entidadId ?? 0))
+            ->when($entidadId, fn ($query) => $query->where('planes_institucionales.entidad_id', $entidadId))
+            ->when($tipoEntidad, fn ($query) => $query->join('entidades', 'entidades.id', '=', 'planes_institucionales.entidad_id')->where('entidades.tipo_entidad', $tipoEntidad))
             ->count();
 
         return [
@@ -90,13 +154,58 @@ class ResumenDashboardService
         ];
     }
 
-    private function limitar(Builder $consulta, bool $esNacional, ?int $entidadId, string $relacion): Builder
+    private function limitar(Builder $consulta, bool $esNacional, ?int $entidadId, string $relacion, ?string $tipoEntidad = null): Builder
     {
-        if ($esNacional) {
+        if ($esNacional && ! $tipoEntidad) {
             return $consulta;
         }
 
-        return $consulta->whereHas($relacion, fn (Builder $usuario) => $usuario->where('entidad_id', $entidadId ?? 0));
+        return $consulta->whereHas($relacion, function (Builder $usuario) use ($entidadId, $tipoEntidad): void {
+            $usuario->when($entidadId, fn ($query) => $query->where('entidad_id', $entidadId))
+                ->when($tipoEntidad, fn ($query) => $query->whereHas('entidad', fn ($entidad) => $entidad->where('tipo_entidad', $tipoEntidad)))
+                ->when(! $entidadId && ! $tipoEntidad, fn ($query) => $query->where('entidad_id', 0));
+        });
+    }
+
+    private function actividadPorModulo(?int $entidadId, ?string $tipoEntidad, ?string $modulo): array
+    {
+        return Bitacora::query()
+            ->select('modulo', DB::raw('count(*) as total'))
+            ->when($entidadId, fn ($query) => $query->where('entidad_id', $entidadId))
+            ->when($tipoEntidad, fn ($query) => $query->whereHas('entidad', fn ($entidad) => $entidad->where('tipo_entidad', $tipoEntidad)))
+            ->when($modulo, fn ($query) => $query->where('modulo', $modulo))
+            ->groupBy('modulo')
+            ->orderByDesc('total')
+            ->get()
+            ->map(fn (Bitacora $evento) => [
+                'modulo' => $evento->modulo,
+                'nombre' => self::MODULOS_BITACORA[$evento->modulo] ?? ucfirst($evento->modulo),
+                'total' => (int) $evento->total,
+            ])
+            ->all();
+    }
+
+    private function actividadReciente(?int $entidadId, ?string $tipoEntidad, ?string $modulo)
+    {
+        return Bitacora::query()
+            ->with(['usuario:id,nombres,apellidos', 'entidad:id,razon_social'])
+            ->when($entidadId, fn ($query) => $query->where('entidad_id', $entidadId))
+            ->when($tipoEntidad, fn ($query) => $query->whereHas('entidad', fn ($entidad) => $entidad->where('tipo_entidad', $tipoEntidad)))
+            ->when($modulo, fn ($query) => $query->where('modulo', $modulo))
+            ->latest()
+            ->limit(6)
+            ->get();
+    }
+
+    private function proyectosRecientes(?int $entidadId, ?string $tipoEntidad)
+    {
+        return Proyecto::query()
+            ->with(['user.entidad:id,razon_social'])
+            ->when($entidadId, fn ($query) => $query->whereHas('user', fn ($user) => $user->where('entidad_id', $entidadId)))
+            ->when($tipoEntidad, fn ($query) => $query->whereHas('user.entidad', fn ($entidad) => $entidad->where('tipo_entidad', $tipoEntidad)))
+            ->latest()
+            ->limit(5)
+            ->get(['id', 'user_id', 'nombre', 'estado', 'monto_total', 'created_at']);
     }
 
     private function progresoMeta(Meta $meta): float

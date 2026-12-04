@@ -30,7 +30,7 @@ class ChangePasswordController extends Controller
         ]);
 
         return match ($user->rol->nombre_rol) {
-            'super_administrador' => redirect()->route('superadmin.entidades.index')
+            'super_administrador' => redirect()->route('dashboard')
                 ->with('success', 'Contraseña actualizada. Bienvenido.'),
             'administrador' => redirect()->route('admin.usuarios.index')
                 ->with('success', 'Contraseña actualizada. Bienvenido.'),

@@ -237,6 +237,16 @@
         <nav class="sidebar-nav">
             @auth
             @if(auth()->user()->esSuperAdmin())
+            <a href="{{ route('dashboard') }}"
+                class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                <span class="label-text">Dashboard</span>
+            </a>
             <div class="nav-section">Gestión</div>
             <a href="{{ route('superadmin.entidades.index') }}"
                 class="nav-item {{ request()->routeIs('superadmin.entidades*') ? 'active' : '' }}">

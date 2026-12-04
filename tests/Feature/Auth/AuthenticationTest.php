@@ -89,8 +89,8 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect('/cambiar-contrasena');
     }
 
-    // ── 6. SuperAdmin es redirigido a entidades tras login ────────────────────
-    public function test_superadmin_redirects_to_entidades_after_login(): void
+    // ── 6. SuperAdmin es redirigido al dashboard tras login ───────────────────
+    public function test_superadmin_redirects_to_dashboard_after_login(): void
     {
         $rol = Rol::where('nombre_rol', 'super_administrador')->first();
         $user = User::factory()->create([
@@ -103,7 +103,7 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('superadmin.entidades.index'));
+        $response->assertRedirect(route('dashboard'));
     }
 
     // ── 7. Administrador es redirigido a usuarios tras login ──────────────────
@@ -162,6 +162,7 @@ class AuthenticationTest extends TestCase
             'password_confirmation' => 'NuevaPassword123!',
         ]);
 
+        $response->assertRedirect(route('dashboard'));
         $this->assertFalse($user->fresh()->must_change_password);
     }
 
