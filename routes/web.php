@@ -17,10 +17,11 @@ use App\Http\Controllers\Planificacion\SeguimientoPlanificacionController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
 use App\Http\Controllers\SuperAdmin\ReporteController as SuperAdminReporteController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
 // ── Página de bienvenida ──────────────────────────────────────────────────────
-Route::get('/', fn () => view('welcome'));
+Route::get('/', WelcomeController::class)->name('welcome');
 
 // ── Auth generado por Breeze ──────────────────────────────────────────────────
 require __DIR__.'/auth.php';

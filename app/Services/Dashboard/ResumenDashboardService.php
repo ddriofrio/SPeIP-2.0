@@ -5,7 +5,6 @@ namespace App\Services\Dashboard;
 use App\Models\Entidad;
 use App\Models\Indicador;
 use App\Models\Meta;
-use App\Models\PlanInstitucional;
 use App\Models\Proyecto;
 use App\Models\SeguimientoPlanificacion;
 use App\Models\User;
@@ -24,24 +23,48 @@ class ResumenDashboardService
     {
         $esNacional = $usuario->esSuperAdmin();
         $entidadId = $usuario->entidad_id;
+        $nombreAlcance = $esNacional ? 'Todas las entidades' : ($usuario->entidad?->razon_social ?? 'Mi entidad');
 
+        return $this->resumen($esNacional, $entidadId, $nombreAlcance);
+    }
+
+    /** @return array<string, int|float> */
+    public function publico(): array
+    {
+        $resumen = $this->resumen(true, null, 'Ecuador', false);
+
+        return [
+            'instituciones_activas' => Entidad::query()->where('estado', true)->count(),
+            'usuarios_activos' => $resumen['usuarios_activos'],
+            'proyectos_registrados' => $resumen['total_proyectos'],
+            'metas_registradas' => $resumen['total_metas'],
+            'alineaciones_ods' => $resumen['alineaciones_ods'],
+        ];
+    }
+
+    /**
+     * @return array<string, int|float|string|array<string, int>>
+     */
+    private function resumen(bool $esNacional, ?int $entidadId, string $nombreAlcance, bool $datosPrivados = true): array
+    {
         $proyectos = $this->limitar(Proyecto::query(), $esNacional, $entidadId, 'user');
         $metas = $this->limitar(Meta::query(), $esNacional, $entidadId, 'proyecto.user');
         $indicadores = $this->limitar(Indicador::query(), $esNacional, $entidadId, 'meta.proyecto.user');
-        $seguimientos = $this->limitar(SeguimientoPlanificacion::query(), $esNacional, $entidadId, 'proyecto.user');
 
         $entidades = Entidad::query()->when(! $esNacional, fn ($query) => $query->whereKey($entidadId ?? 0));
         $usuariosActivos = User::query()->where('estado', true)
             ->when(! $esNacional, fn ($query) => $query->where('entidad_id', $entidadId ?? 0));
-        $planes = PlanInstitucional::query()->when(! $esNacional, fn ($query) => $query->where('entidad_id', $entidadId ?? 0));
-
-        $porcentajeMetas = $metas->get(['linea_base', 'valor_actual', 'valor_esperado'])
-            ->map(fn (Meta $meta) => $this->progresoMeta($meta))
-            ->average();
-
         $estadosSeguimiento = [];
-        foreach (['sin_revisar', 'en_revision', 'observado', 'aprobado'] as $estado) {
-            $estadosSeguimiento[$estado] = (clone $seguimientos)->where('estado_informe', $estado)->count();
+        $porcentajeMetas = null;
+        if ($datosPrivados) {
+            $seguimientos = $this->limitar(SeguimientoPlanificacion::query(), $esNacional, $entidadId, 'proyecto.user');
+            $porcentajeMetas = $metas->get(['linea_base', 'valor_actual', 'valor_esperado'])
+                ->map(fn (Meta $meta) => $this->progresoMeta($meta))
+                ->average();
+
+            foreach (['sin_revisar', 'en_revision', 'observado', 'aprobado'] as $estado) {
+                $estadosSeguimiento[$estado] = (clone $seguimientos)->where('estado_informe', $estado)->count();
+            }
         }
 
         $alineacionesOds = DB::table('plan_ods')
@@ -54,13 +77,13 @@ class ResumenDashboardService
 
         return [
             'es_nacional' => $esNacional,
-            'entidad_nombre' => $esNacional ? 'Todas las entidades' : ($usuario->entidad?->razon_social ?? 'Mi entidad'),
+            'entidad_nombre' => $nombreAlcance,
             'total_entidades' => $entidades->count(),
             'usuarios_activos' => $usuariosActivos->count(),
             'total_proyectos' => (clone $proyectos)->count(),
             'proyectos_activos' => (clone $proyectos)->where('estado', true)->count(),
             'total_metas' => (clone $metas)->count(),
-            'cumplimiento_metas' => round((float) ($porcentajeMetas ?? 0), 1),
+            'cumplimiento_metas' => $porcentajeMetas === null ? 0 : round((float) $porcentajeMetas, 1),
             'total_indicadores' => (clone $indicadores)->count(),
             'alineaciones_ods' => $alineacionesOds,
             'seguimientos_por_estado' => $estadosSeguimiento,
