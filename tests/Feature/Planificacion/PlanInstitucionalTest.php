@@ -122,6 +122,7 @@ class PlanInstitucionalTest extends TestCase
 
     public function test_administrador_ve_planes_de_su_entidad_creados_por_otros_operativos(): void
     {
+        /** @var User $administrador */
         $administrador = User::factory()->create([
             'rol_id' => Rol::where('nombre_rol', 'administrador')->first()->id,
             'entidad_id' => $this->entidad->id,
@@ -153,6 +154,7 @@ class PlanInstitucionalTest extends TestCase
             'correo_institucional' => 'info@ajena.gob.ec',
             'estado' => true,
         ]);
+        /** @var User $administrador */
         $administrador = User::factory()->create([
             'rol_id' => Rol::where('nombre_rol', 'administrador')->first()->id,
             'entidad_id' => $this->entidad->id,
@@ -210,6 +212,7 @@ class PlanInstitucionalTest extends TestCase
             'anio_fin' => 2029,
             'estado' => true,
         ]);
+        /** @var User $superadmin */
         $superadmin = User::factory()->create([
             'rol_id' => Rol::where('nombre_rol', 'super_administrador')->first()->id,
             'entidad_id' => null,
@@ -240,11 +243,13 @@ class PlanInstitucionalTest extends TestCase
             'anio_fin' => 2029,
             'estado' => true,
         ]);
+        /** @var User $administrador */
         $administrador = User::factory()->create([
             'rol_id' => Rol::where('nombre_rol', 'administrador')->first()->id,
             'entidad_id' => $this->entidad->id,
             'must_change_password' => false,
         ]);
+        /** @var User $superadmin */
         $superadmin = User::factory()->create([
             'rol_id' => Rol::where('nombre_rol', 'super_administrador')->first()->id,
             'entidad_id' => null,

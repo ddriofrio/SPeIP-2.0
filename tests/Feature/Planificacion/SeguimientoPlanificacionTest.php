@@ -106,7 +106,7 @@ class SeguimientoPlanificacionTest extends TestCase
             'user_id' => $revisor->id,
         ]);
         $this->assertCount(1, $seguimiento->imagenes);
-        Storage::disk('local')->assertExists($seguimiento->imagenes[0]);
+        $this->assertTrue(Storage::disk('local')->exists($seguimiento->imagenes[0]));
 
         $this->get(route('planificacion.seguimiento.index'))->assertOk()->assertSee('72.50%');
         $this->get(route('planificacion.seguimiento.show', $seguimiento))
