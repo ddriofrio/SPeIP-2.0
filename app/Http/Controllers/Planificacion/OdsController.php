@@ -30,7 +30,7 @@ class OdsController extends Controller
 
         OdsFilter::aplicar($query, $request);
 
-        $ods = $query->orderBy('numero')->paginate(15)->withQueryString();
+        $ods = $query->orderBy('numero')->paginate(10)->withQueryString();
         $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
         return view('planificacion.ods.index', compact('ods', 'entidades'));

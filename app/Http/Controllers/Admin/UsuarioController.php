@@ -35,8 +35,8 @@ class UsuarioController extends Controller
 
         $criterio = $request->input('criterio', 'nombre');
         $usuarios = ($criterio === 'estado' && $request->estado === 'inhabilitado')
-            ? $query->withTrashed()->orderBy('apellidos')->paginate(15)
-            : $query->orderBy('apellidos')->paginate(15);
+            ? $query->withTrashed()->orderBy('apellidos')->paginate(10)
+            : $query->orderBy('apellidos')->paginate(10);
 
         $roles = Rol::whereIn('nombre_rol', [...self::ROLES_INSTITUCIONALES, 'auditor'])->get();
 

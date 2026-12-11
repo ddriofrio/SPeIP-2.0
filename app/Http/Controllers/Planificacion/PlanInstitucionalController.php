@@ -33,7 +33,7 @@ class PlanInstitucionalController extends Controller
 
         PlanInstitucionalFilter::aplicar($query, $request);
 
-        $planes = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $planes = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
 
         $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 

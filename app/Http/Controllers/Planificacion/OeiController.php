@@ -30,7 +30,7 @@ class OeiController extends Controller
 
         OeiFilter::aplicar($query, $request);
 
-        $oeis = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $oeis = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
         $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
         return view('planificacion.oei.index', compact('oeis', 'entidades'));

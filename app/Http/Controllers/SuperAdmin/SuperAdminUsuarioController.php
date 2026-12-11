@@ -21,7 +21,7 @@ class SuperAdminUsuarioController extends Controller
 
         UsuarioFilter::aplicar($query, $request);
 
-        $usuarios = $query->orderBy('apellidos')->paginate(20);
+        $usuarios = $query->orderBy('apellidos')->paginate(10);
         $entidades = Entidad::orderBy('razon_social')->get();
 
         return view('superadmin.usuarios.index', compact('usuarios', 'entidades'));

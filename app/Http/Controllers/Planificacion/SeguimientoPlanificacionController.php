@@ -32,7 +32,7 @@ class SeguimientoPlanificacionController extends Controller
             ->with(['proyecto.user.entidad', 'proyecto.oei.opnd.plan.entidad', 'meta', 'indicador', 'usuario'])
             ->orderByDesc('fecha_seguimiento')
             ->orderByDesc('id')
-            ->paginate(15)
+            ->paginate(10)
             ->withQueryString();
 
         $proyectos = $this->proyectosVisibles($usuario);

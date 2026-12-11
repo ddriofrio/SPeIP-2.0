@@ -33,7 +33,7 @@ class IndicadorController extends Controller
 
         IndicadorFilter::aplicar($query, $request);
 
-        $indicadores = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $indicadores = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
         $tipos = Indicador::tipos();
         $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 

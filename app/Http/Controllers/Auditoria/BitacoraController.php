@@ -56,7 +56,7 @@ class BitacoraController extends Controller
             });
         }
 
-        $eventos = $consulta->orderByDesc('created_at')->orderByDesc('id')->paginate(25)->withQueryString();
+        $eventos = $consulta->orderByDesc('created_at')->orderByDesc('id')->paginate(10)->withQueryString();
         $usuarios = User::query()
             ->when(! $usuario->esSuperAdmin(), fn ($query) => $query->where('entidad_id', $usuario->entidad_id))
             ->orderBy('apellidos')

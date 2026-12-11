@@ -22,7 +22,7 @@ class EntidadController extends Controller
                 fn ($r) => $r->where('nombre_rol', 'administrador')
             )])
             ->orderBy('razon_social')
-            ->paginate(15);
+            ->paginate(10);
 
         return view('superadmin.entidades.index', compact('entidades'));
     }

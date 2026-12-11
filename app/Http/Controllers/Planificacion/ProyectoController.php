@@ -35,7 +35,7 @@ class ProyectoController extends Controller
 
         ProyectoFilter::aplicar($query, $request);
 
-        $proyectos = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $proyectos = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
 
         $tipos = Proyecto::tipos();
         $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();

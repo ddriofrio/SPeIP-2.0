@@ -33,7 +33,7 @@ class MetaController extends Controller
 
         MetaFilter::aplicar($query, $request);
 
-        $metas = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $metas = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
         $proyectos = $this->visibilidad->filtrar(
             Proyecto::query(), $user, $request, 'oei.opnd.plan',
         )->get();

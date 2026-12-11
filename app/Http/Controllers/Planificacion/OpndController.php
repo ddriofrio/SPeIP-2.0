@@ -31,7 +31,7 @@ class OpndController extends Controller
 
         OpndFilter::aplicar($query, $request);
 
-        $opnds = $query->orderBy('numero')->paginate(15)->withQueryString();
+        $opnds = $query->orderBy('numero')->paginate(10)->withQueryString();
         $ejes = Opnd::ejes();
         $entidades = $user->esSuperAdmin() ? Entidad::orderBy('razon_social')->get() : collect();
 
