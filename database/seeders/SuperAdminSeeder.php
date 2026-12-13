@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Rol;
 use App\Models\User;
+use App\Services\PasswordService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -23,7 +24,7 @@ class SuperAdminSeeder extends Seeder
                 'email' => 'superadmin@snp.ec',
                 'telefono' => null,
                 'cargo' => 'Administrador SNP',
-                'password' => Hash::make('Admin@2025!'),
+                'password' => Hash::make(PasswordService::SUPERADMIN_TEMPORAL),
                 'estado' => true,
                 'must_change_password' => true,
                 'rol_id' => $rol->id,
