@@ -6,224 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SPeIP – @yield('title', 'Sistema')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            display: flex;
-            min-height: 100vh;
-            font-family: 'Inter', sans-serif;
-            background: #F1F5F9;
-        }
-
-        .sidebar {
-            width: 240px;
-            height: 100vh;
-            height: 100dvh;
-            background: #1A3A5C;
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 50;
-        }
-
-        .sidebar-brand {
-            padding: 1.5rem 1.25rem 1rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .sidebar-brand .logo {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: white;
-            letter-spacing: -0.03em;
-        }
-
-        .sidebar-brand .logo span {
-            color: #C8922A;
-        }
-
-        .sidebar-brand .sub {
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.45);
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            margin-top: 2px;
-        }
-
-        .sidebar-nav {
-            padding: 1rem 0;
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
-        }
-
-        .sidebar-nav::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .sidebar-nav::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.28);
-            border-radius: 999px;
-        }
-
-        .nav-section {
-            padding: 0.5rem 1.25rem 0.25rem;
-            font-size: 0.6rem;
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.35);
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-        }
-
-        .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            padding: 0.6rem 1.25rem;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.85rem;
-            font-weight: 500;
-            text-decoration: none;
-            transition: all 0.15s;
-            border-left: 3px solid transparent;
-        }
-
-        .nav-item:hover {
-            background: rgba(255, 255, 255, 0.07);
-            color: white;
-        }
-
-        .nav-item.active {
-            background: rgba(200, 146, 42, 0.15);
-            color: white;
-            border-left-color: #C8922A;
-        }
-
-        .nav-item svg {
-            width: 16px;
-            height: 16px;
-            flex-shrink: 0;
-        }
-
-        .nav-item span.label-text {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .sidebar-footer {
-            padding: 1rem 1.25rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            flex-shrink: 0;
-        }
-
-        .sidebar-footer .user-name {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: white;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: block;
-        }
-
-        .sidebar-footer .user-role {
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.45);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-top: 2px;
-        }
-
-        .btn-logout {
-            display: block;
-            width: 100%;
-            margin-top: 0.6rem;
-            padding: 0.65rem 0.75rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: white;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: inherit;
-            text-align: left;
-            transition: background 0.15s ease;
-        }
-
-        .btn-logout:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .btn-logout:focus-visible {
-            outline: 2px solid #C8922A;
-            outline-offset: 2px;
-        }
-
-        .main-wrap {
-            margin-left: 240px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        .topbar {
-            background: white;
-            border-bottom: 1px solid #E2E8F0;
-            padding: 0 1.5rem;
-            height: 56px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 40;
-        }
-
-        .topbar-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #1A3A5C;
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            font-size: 0.8rem;
-            color: #64748B;
-        }
-
-        .topbar-right .badge-role {
-            background: #EAF4F8;
-            color: #1A3A5C;
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            padding: 0.2rem 0.6rem;
-            border-radius: 100px;
-        }
-
-        .page-content {
-            padding: 1.5rem;
-            flex: 1;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/app-simple.css') }}?v={{ filemtime(resource_path('views/layouts/app-simple.blade.php')) }}-{{ filemtime(public_path('css/app-simple.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/components.css') }}?v={{ filemtime(public_path('css/components.css')) }}">
+    @stack('styles')
 </head>
 
 <body>
@@ -289,7 +74,7 @@
             </a>
             @endif
 
-            @if(auth()->user()->esSuperAdmin() || auth()->user()->esAdministrador() || auth()->user()->esOperativo() || auth()->user()->esRevisorInstitucional() || auth()->user()->esAuditor())
+            @if(auth()->user()->esSuperAdmin() || auth()->user()->esAdministrador() || auth()->user()->esOperativo() || auth()->user()->esRevisorInstitucional() || auth()->user()->esAuditorInterno())
             <div class="nav-section">Planificación</div>
 
             <a href="{{ route('planificacion.plan.index') }}"
@@ -368,7 +153,7 @@
             @endif
 
             @endif
-            @if(auth()->user()->esSuperAdmin() || auth()->user()->esAdministrador() || auth()->user()->esAuditor() || auth()->user()->esRevisorInstitucional() || auth()->user()->esOperativo())
+            @if(auth()->user()->esSuperAdmin() || auth()->user()->esAdministrador() || auth()->user()->esAuditorInterno() || auth()->user()->esRevisorInstitucional() || auth()->user()->esOperativo())
                 <div class="nav-section">Seguimiento</div>
                 <a href="{{ route('planificacion.seguimiento.index') }}"
                     class="nav-item {{ request()->routeIs('planificacion.seguimiento*') ? 'active' : '' }}">
@@ -410,7 +195,7 @@
             <span class="topbar-title">@yield('title', 'Panel')</span>
             <div class="topbar-right">
                 @auth
-                <span style="color:#64748B;">
+                <span class="topbar-user-name">
                     {{ auth()->user()->nombre_completo }}
                 </span>
                 <span class="badge-role">{{ str_replace('_', ' ', auth()->user()->rol->nombre_rol) }}</span>
@@ -419,7 +204,19 @@
         </header>
 
         <main class="page-content">
-            @include('partials.flash')
+            @if (session('success'))
+                <div class="flash-message flash-message--success">
+                    <span>✓</span>
+                    <p>{{ session('success') }}</p>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="flash-message flash-message--error">
+                    <span>!</span>
+                    <p>{{ session('error') }}</p>
+                </div>
+            @endif
             @yield('content')
         </main>
     </div>

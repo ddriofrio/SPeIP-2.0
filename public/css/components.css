@@ -1,0 +1,430 @@
+/* ── Acciones reutilizadas en formularios y reportes ── */
+
+.form-button-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+.form-button-row--compact {
+    margin-top: 1.25rem;
+}
+.button-primary, .button-secondary, .report-download-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.button-primary {
+    padding: 0.6rem 1.5rem;
+    border: 0;
+    background: #1A3A5C;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+.button-secondary {
+    background: #FFFFFF;
+    padding: 0.6rem 1rem;
+    border: 1px solid #D1D5DB;
+    color: #64748B;
+}
+.button-primary--compact {
+    font-size: 0.8rem;
+    padding: 0.55rem 1.5rem;
+    white-space: nowrap;
+}
+
+.button-filter-reset {
+    align-items: center;
+    background: #F1F5F9;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    color: #64748B;
+    display: inline-flex;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.report-download-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+.report-download-button {
+    padding: 0.6rem 1.2rem;
+    border: 1.5px solid currentColor;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.report-download-button.pdf {
+    color: #DC2626;
+}
+.report-download-button.excel {
+    color: #166534;
+}
+/* ── Encabezados de páginas y módulos ── */
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.page-heading.compact {
+    margin-bottom: 0.75rem;
+}
+.page-heading h1, .page-heading h2 {
+    color: #1A3A5C;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+.page-title {
+    color: #1A3A5C;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+}
+
+.page-heading p {
+    margin-top: 2px;
+    color: #718096;
+    font-size: 0.75rem;
+}
+
+.pagination-spacing {
+    margin-top: 1rem;
+}
+
+@media (max-width: 640px) {
+    .page-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+/* ── Formularios y filtros ── */
+.form-label, .section-label {
+    display: block;
+    color: #1A3A5C;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+}
+
+.section-label {
+    color: #718096;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+.form-control, .form-select {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    outline: none;
+    padding: 0.55rem 0.75rem;
+}
+.form-control {
+    background: #FFFFFF;
+}
+.form-select {
+    background: #FFFFFF;
+    padding: 0.5rem 0.75rem;
+}
+.form-control--compact {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+}
+.form-control--standard {
+    background: #FFFFFF;
+    font-size: 0.875rem;
+    padding: 0.55rem 0.75rem;
+}
+
+.form-select--large {
+    font-size: 0.9rem;
+    padding: 0.6rem 0.75rem;
+}
+.form-error {
+    color: #EF4444;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.form-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr 1fr;
+}
+
+.filter-field {
+    flex: 1;
+    min-width: 200px;
+}
+
+.field-min-medium {
+    min-width: 200px;
+}
+.filter-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding-bottom: 1px;
+}
+.filter-field--hidden {
+    display: none;
+}
+/* ── Paneles, tablas y texto auxiliar ── */
+.surface-panel {
+    background: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.07);
+    padding: 1.5rem;
+}
+
+.surface-panel--narrow {
+    max-width: 640px;
+}
+.surface-panel--600 {
+    max-width: 600px;
+}
+.filter-panel {
+    background: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.07);
+    margin-bottom: 1.25rem;
+    padding: 1.25rem;
+}
+.surface-table {
+    background: #FFFFFF;
+    border-radius: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.surface-table table {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    width: 100%;
+}
+.table-base {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    width: 100%;
+}
+.table-heading-cell {
+    font-weight: 600;
+    padding: 0.75rem 1rem;
+    text-align: left;
+}
+
+.table-cell-padding {
+    padding: 0.65rem 1rem;
+}
+.table-cell-primary {
+    color: #1A3A5C;
+    font-weight: 500;
+    padding: 0.65rem 1rem;
+}
+.table-cell-muted-padded {
+    color: #64748B;
+    padding: 0.65rem 1rem;
+}
+.table-cell-secondary {
+    color: #64748B;
+    font-size: 0.8rem;
+    padding: 0.65rem 1rem;
+}
+
+.table-head-row {
+    background: #1A3A5C;
+    color: #FFFFFF;
+}
+
+.text-primary-title {
+    color: #1A3A5C;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.empty-state {
+    color: #718096;
+    padding: 2rem;
+    text-align: center;
+}
+
+.text-muted-small {
+    color: #718096;
+    font-size: 0.75rem;
+}
+
+.back-link {
+    color: #718096;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.identifier-text {
+    color: #1A3A5C;
+    font-family: monospace;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.table-cell-code {
+    font-family: monospace;
+}
+
+.spacing-bottom-section {
+    margin-bottom: 1.25rem;
+}
+
+.status-badge-success {
+    background: #F0FDF4;
+    border-radius: 100px;
+    color: #166534;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+}
+.status-badge-success--regular {
+    background: #F0FDF4;
+    border-radius: 100px;
+    color: #166534;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+}
+.status-badge-neutral {
+    background: #F1F5F9;
+    border-radius: 100px;
+    color: #64748B;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+}
+
+.section-label--form {
+    color: #1A3A5C;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+}
+
+.text-muted-caption {
+    color: #718096;
+    font-size: 0.75rem;
+    margin-top: 1rem;
+}
+.text-primary-small {
+    color: #1A3A5C;
+    font-size: 0.8rem;
+    margin: 0;
+}
+.text-muted-small-offset {
+    color: #718096;
+    font-size: 0.7rem;
+    margin-top: 0.25rem;
+}
+.text-muted-small-offset--help {
+    color: #94A3B8;
+    font-size: 0.7rem;
+    margin-top: 0.3rem;
+}
+
+/* ── Mensajes globales y menús ── */
+.flash-message {
+    align-items: center;
+    border-radius: 8px;
+    display: flex;
+    font-size: 0.85rem;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+}
+.flash-message p {
+    margin: 0;
+}
+.flash-message--success {
+    background: #F0FDF4;
+    border: 1px solid #86EFAC;
+    color: #166534;
+}
+.flash-message--error {
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    color: #991B1B;
+}
+.dropdown-menu {
+    display: none;
+}
+
+/* ── Estados y avisos ── */
+.status-badge-danger {
+    background: #FEF2F2;
+    border-radius: 100px;
+    color: #991B1B;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+}
+
+.notice-info {
+    align-items: center;
+    background: #EAF4F8;
+    border: 1px solid #B8D9E8;
+    border-radius: 10px;
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+}
+
+/* ── Ajustes adaptables de componentes compartidos ── */
+@media (max-width: 640px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .surface-panel,
+    .filter-panel {
+        padding: 1.15rem;
+    }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+    .surface-panel,
+    .filter-panel {
+        padding: 1.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .surface-panel,
+    .filter-panel {
+        padding: 1rem;
+    }
+
+    .filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .filter-actions > * {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}

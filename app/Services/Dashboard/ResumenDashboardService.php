@@ -47,7 +47,7 @@ class ResumenDashboardService
         $nombreAlcance = $entidadSeleccionada?->razon_social
             ?? ($tipoEntidad ?? 'Todas las entidades');
 
-        $resumen = $this->resumen($esNacional, $entidadId, $nombreAlcance, true, $tipoEntidad, $modulo);
+        $resumen = $this->resumen($esNacional, $entidadId, $nombreAlcance, $tipoEntidad, $modulo);
 
         if (! $esSuperAdmin) {
             return $resumen;
@@ -78,20 +78,6 @@ class ResumenDashboardService
         return $resumen;
     }
 
-    /** @return array<string, int|float> */
-    public function publico(): array
-    {
-        $resumen = $this->resumen(true, null, 'Ecuador', false);
-
-        return [
-            'instituciones_activas' => Entidad::query()->where('estado', true)->count(),
-            'usuarios_activos' => $resumen['usuarios_activos'],
-            'proyectos_registrados' => $resumen['total_proyectos'],
-            'metas_registradas' => $resumen['total_metas'],
-            'alineaciones_ods' => $resumen['alineaciones_ods'],
-        ];
-    }
-
     /**
      * @return array<string, int|float|string|array<string, int>>
      */
@@ -99,7 +85,6 @@ class ResumenDashboardService
         bool $esNacional,
         ?int $entidadId,
         string $nombreAlcance,
-        bool $datosPrivados = true,
         ?string $tipoEntidad = null,
         ?string $modulo = null,
     ): array {
@@ -114,20 +99,17 @@ class ResumenDashboardService
             ->when($entidadId, fn ($query) => $query->where('entidad_id', $entidadId))
             ->when($tipoEntidad, fn ($query) => $query->whereHas('entidad', fn ($query) => $query->where('tipo_entidad', $tipoEntidad)))
             ->when(! $esNacional && ! $entidadId && ! $tipoEntidad, fn ($query) => $query->where('entidad_id', 0));
-        $estadosSeguimiento = [];
-        $porcentajeMetas = null;
-        if ($datosPrivados) {
-            $seguimientos = $this->limitar(SeguimientoPlanificacion::query(), $esNacional, $entidadId, 'proyecto.user', $tipoEntidad);
-            if (in_array($modulo, ['proyecto', 'meta', 'indicador'], true)) {
-                $seguimientos->where('tipo_modulo', $modulo);
-            }
-            $porcentajeMetas = $metas->get(['linea_base', 'valor_actual', 'valor_esperado'])
-                ->map(fn (Meta $meta) => $this->progresoMeta($meta))
-                ->average();
+        $seguimientos = $this->limitar(SeguimientoPlanificacion::query(), $esNacional, $entidadId, 'proyecto.user', $tipoEntidad);
+        if (in_array($modulo, ['proyecto', 'meta', 'indicador'], true)) {
+            $seguimientos->where('tipo_modulo', $modulo);
+        }
+        $porcentajeMetas = $metas->get(['linea_base', 'valor_actual', 'valor_esperado'])
+            ->map(fn (Meta $meta) => $this->progresoMeta($meta))
+            ->average();
 
-            foreach (['sin_revisar', 'en_revision', 'observado', 'aprobado'] as $estado) {
-                $estadosSeguimiento[$estado] = (clone $seguimientos)->where('estado_informe', $estado)->count();
-            }
+        $estadosSeguimiento = [];
+        foreach (['sin_revisar', 'en_revision', 'observado', 'aprobado'] as $estado) {
+            $estadosSeguimiento[$estado] = (clone $seguimientos)->where('estado_informe', $estado)->count();
         }
 
         $alineacionesOds = DB::table('plan_ods')
