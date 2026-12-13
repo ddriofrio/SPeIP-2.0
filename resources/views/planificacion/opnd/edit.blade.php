@@ -1,24 +1,27 @@
 @extends('layouts.app-simple')
 @section('title', 'Editar Objetivo OPND')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/opnd.css') }}?v={{ filemtime(public_path('css/modules/opnd.css')) }}">
+@endpush
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('planificacion.opnd.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">Editar Objetivo del Plan Nacional</h2>
+    <a href="{{ route('planificacion.opnd.index') }}" class="opnd-edit__style-001">← Volver</a>
+    <h2 class="opnd-edit__style-002">Editar Objetivo del Plan Nacional</h2>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
+<div class="opnd-edit__style-003">
     <form method="POST" action="{{ route('planificacion.opnd.update', $opnd) }}">
         @csrf @method('PUT')
 
         <input type="hidden" name="numero" id="numero_hidden" value="{{ $opnd->numero }}">
 
-        <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="opnd-edit__style-004">
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Plan institucional</label>
+                <label class="opnd-edit__style-005">Plan institucional</label>
                 <select name="plan_id"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
+                     class="opnd-edit__style-006">
                     @foreach($planes as $plan)
                         <option value="{{ $plan->id }}" {{ $opnd->plan_id == $plan->id ? 'selected' : '' }}>
                             {{ $plan->nombre }} ({{ $plan->anio_inicio }}-{{ $plan->anio_fin }})
@@ -28,9 +31,9 @@
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Eje estratégico</label>
+                <label class="opnd-edit__style-005">Eje estratégico</label>
                 <select name="eje" id="selector_eje" onchange="cargarObjetivos()"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
+                     class="opnd-edit__style-006">
                     @foreach($ejes as $eje)
                         <option value="{{ $eje }}" {{ $opnd->eje === $eje ? 'selected' : '' }}>{{ $eje }}</option>
                     @endforeach
@@ -38,9 +41,9 @@
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Objetivo del Plan Nacional</label>
+                <label class="opnd-edit__style-005">Objetivo del Plan Nacional</label>
                 <select name="nombre" id="selector_nombre" onchange="actualizarNumero()"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
+                     class="opnd-edit__style-006">
                     <option value="{{ $opnd->nombre }}" data-numero="{{ $opnd->numero }}" selected>
                         Objetivo {{ $opnd->numero }}: {{ $opnd->nombre }}
                     </option>
@@ -48,20 +51,20 @@
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción adaptada a tu entidad</label>
+                <label class="opnd-edit__style-005">Descripción adaptada a tu entidad</label>
                 <textarea name="descripcion" rows="3"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('descripcion', $opnd->descripcion) }}</textarea>
+                     class="opnd-edit__style-007">{{ old('descripcion', $opnd->descripcion) }}</textarea>
             </div>
 
         </div>
 
-        <div style="margin-top:1.5rem;display:flex;gap:0.75rem;">
+        <div class="opnd-edit__style-008">
             <button type="submit"
-                style="background:#1A3A5C;color:white;font-weight:700;font-size:0.875rem;padding:0.6rem 1.5rem;border:none;border-radius:10px;cursor:pointer;">
+                 class="opnd-edit__style-009">
                 Guardar cambios
             </button>
             <a href="{{ route('planificacion.opnd.index') }}"
-               style="font-size:0.875rem;color:#64748B;padding:0.6rem 1rem;border:1px solid #d1d5db;border-radius:10px;text-decoration:none;">
+                class="opnd-edit__style-010">
                 Cancelar
             </a>
         </div>
