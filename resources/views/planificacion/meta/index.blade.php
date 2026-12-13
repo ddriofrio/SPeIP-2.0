@@ -1,41 +1,58 @@
 @extends('layouts.app-simple')
 @section('title', 'Metas')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/meta.css') }}?v={{ filemtime(public_path('css/modules/meta.css')) }}">
+@endpush
 
 @section('content')
 
 {{-- BARRA DE BÚSQUEDA CON SELECTOR DE CRITERIO --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1.25rem;">
+<div class="meta-index__style-001">
     <form method="GET" action="{{ route('planificacion.meta.index') }}">
-        @include('planificacion.partials.filtro_entidad')
-        <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
+        @if(isset($entidades) && $entidades->isNotEmpty())
+            <div class="meta-index__entity-filter">
+                <label for="entidad_id" class="meta-index__entity-filter-label">
+                    Filtrar por entidad
+                </label>
+                <select id="entidad_id" name="entidad_id" class="meta-index__entity-filter-select" onchange="this.form.submit()">
+                    <option value="">Todas las entidades</option>
+                    @foreach($entidades as $entidad)
+                        <option value="{{ $entidad->id }}" {{ request('entidad_id') == $entidad->id ? 'selected' : '' }}>
+                            {{ $entidad->razon_social }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+        <div class="meta-index__style-002">
 
-            <div style="min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div class="meta-index__style-003">
+                <label class="meta-index__style-004">
                     Buscar por
                 </label>
                 <select name="criterio" id="criterio" onchange="actualizarCampo()"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="meta-index__style-005">
                     <option value="nombre" {{ request('criterio', 'nombre') === 'nombre' ? 'selected' : '' }}>Nombre de la meta</option>
                     <option value="proyecto" {{ request('criterio') === 'proyecto' ? 'selected' : '' }}>Proyecto</option>
                     <option value="indicador" {{ request('criterio') === 'indicador' ? 'selected' : '' }}>Tiene indicador</option>
                 </select>
             </div>
 
-            <div id="campo-texto" style="flex:1;min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-texto" class="meta-index__style-006">
+                <label class="meta-index__style-004">
                     Valor a buscar
                 </label>
                 <input type="text" name="valor" value="{{ request('valor') }}"
                     placeholder="Escribe parte del nombre de la meta..."
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;box-sizing:border-box;">
+                     class="meta-index__style-007">
             </div>
 
-            <div id="campo-proyecto" style="flex:1;min-width:200px;display:none;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-proyecto" class="meta-index__style-008">
+                <label class="meta-index__style-004">
                     Selecciona el proyecto
                 </label>
                 <select name="proyecto_id"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="meta-index__style-005">
                     <option value="">-- Todos --</option>
                     @foreach($proyectos as $proyecto)
                         <option value="{{ $proyecto->id }}" {{ request('proyecto_id') == $proyecto->id ? 'selected' : '' }}>{{ $proyecto->nombre }}</option>
@@ -43,25 +60,25 @@
                 </select>
             </div>
 
-            <div id="campo-indicador" style="flex:1;min-width:200px;display:none;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-indicador" class="meta-index__style-008">
+                <label class="meta-index__style-004">
                     Selecciona
                 </label>
                 <select name="indicador"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="meta-index__style-005">
                     <option value="">-- Todas --</option>
                     <option value="con" {{ request('indicador') === 'con' ? 'selected' : '' }}>Con indicador</option>
                     <option value="sin" {{ request('indicador') === 'sin' ? 'selected' : '' }}>Sin indicador</option>
                 </select>
             </div>
 
-            <div style="display:flex;gap:0.5rem;padding-bottom:1px;">
+            <div class="meta-index__style-009">
                 <button type="submit"
-                    style="background:#1A3A5C;color:white;font-weight:700;font-size:0.8rem;padding:0.55rem 1.5rem;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;">
+                     class="meta-index__style-010">
                     Buscar
                 </button>
                 <a href="{{ route('planificacion.meta.index') }}"
-                    style="background:#F1F5F9;color:#64748B;font-weight:600;font-size:0.8rem;padding:0.55rem 1rem;border:1px solid #d1d5db;border-radius:8px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;">
+                     class="meta-index__style-011">
                     Limpiar
                 </a>
             </div>
@@ -70,60 +87,60 @@
     </form>
 </div>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+<div class="meta-index__style-012">
     <div>
-        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">Metas</h2>
-        <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $metas->total() }} meta(s) encontrada(s)</p>
+        <h2 class="meta-index__style-013">Metas</h2>
+        <p class="meta-index__style-014">{{ $metas->total() }} meta(s) encontrada(s)</p>
     </div>
     @if(auth()->user()->esOperativo())
 <a href="{{ route('planificacion.meta.create') }}"
-       style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
+        class="meta-index__style-015">
         + Nueva Meta
     </a>
 @endif
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
-    <table style="width:100%;font-size:0.85rem;border-collapse:collapse;">
+<div class="meta-index__style-016">
+    <table class="meta-index__style-017">
         <thead>
-            <tr style="background:#1A3A5C;color:white;">
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Nombre</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Proyecto</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">OEI</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Línea base</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Valor actual</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Valor esperado</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Indicador</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Acciones</th>
+            <tr class="meta-index__style-018">
+                <th class="meta-index__style-019">Nombre</th>
+                <th class="meta-index__style-019">Proyecto</th>
+                <th class="meta-index__style-019">OEI</th>
+                <th class="meta-index__style-019">Línea base</th>
+                <th class="meta-index__style-019">Valor actual</th>
+                <th class="meta-index__style-019">Valor esperado</th>
+                <th class="meta-index__style-019">Indicador</th>
+                <th class="meta-index__style-019">Acciones</th>
             </tr>
         </thead>
         <tbody>
             @forelse($metas as $meta)
-                <tr style="border-bottom:1px solid #F1F5F9;">
-                    <td style="padding:0.65rem 1rem;font-weight:600;color:#1A3A5C;">{{ $meta->nombre_meta }}</td>
-                    <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">{{ $meta->proyecto->nombre }}</td>
-                    <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">{{ $meta->oei->nombre }}</td>
-                    <td style="padding:0.65rem 1rem;color:#64748B;">{{ $meta->linea_base }}</td>
-                    <td style="padding:0.65rem 1rem;font-weight:700;color:#1A3A5C;">{{ $meta->valor_actual }}</td>
-                    <td style="padding:0.65rem 1rem;font-weight:700;color:#166534;">{{ $meta->valor_esperado }}</td>
-                    <td style="padding:0.65rem 1rem;">
+                <tr class="meta-index__style-020">
+                    <td class="meta-index__style-021">{{ $meta->nombre_meta }}</td>
+                    <td class="meta-index__style-022">{{ $meta->proyecto->nombre }}</td>
+                    <td class="meta-index__style-022">{{ $meta->oei->nombre }}</td>
+                    <td class="meta-index__style-023">{{ $meta->linea_base }}</td>
+                    <td class="meta-index__style-024">{{ $meta->valor_actual }}</td>
+                    <td class="meta-index__style-025">{{ $meta->valor_esperado }}</td>
+                    <td class="meta-index__style-026">
                         @if($meta->indicador)
-                            <span style="background:#F0FDF4;color:#166534;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Registrado</span>
+                            <span class="meta-index__style-027">Registrado</span>
                         @else
-                            <span style="background:#FFF7ED;color:#C2410C;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Sin indicador</span>
+                            <span class="meta-index__style-028">Sin indicador</span>
                         @endif
                     </td>
-                    <td style="padding:0.65rem 1rem;">
-                        <div style="display:flex;gap:0.75rem;">
-                            <a href="{{ route('planificacion.meta.show', $meta) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
+                    <td class="meta-index__style-026">
+                        <div class="meta-index__style-029">
+                            <a href="{{ route('planificacion.meta.show', $meta) }}" class="meta-index__style-030">Ver</a>
                             @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.meta.edit', $meta) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
+<a href="{{ route('planificacion.meta.edit', $meta) }}" class="meta-index__style-031">Editar</a>
 @endif
                             @if(auth()->user()->esOperativo())
 <form method="POST" action="{{ route('planificacion.meta.destroy', $meta) }}"
                                   onsubmit="return confirm('¿Eliminar esta meta?');">
                                 @csrf @method('DELETE')
-                                <button type="submit" style="font-size:0.75rem;color:#DC2626;background:none;border:none;cursor:pointer;padding:0;">Eliminar</button>
+                                <button type="submit" class="meta-index__style-032">Eliminar</button>
                             </form>
 @endif
                         </div>
@@ -131,9 +148,9 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" style="padding:2rem;text-align:center;color:#718096;">
+                    <td colspan="8" class="meta-index__style-033">
                         No se encontraron metas. @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.meta.create') }}" style="color:#1A3A5C;font-weight:600;">Agregar la primera</a>
+<a href="{{ route('planificacion.meta.create') }}" class="meta-index__style-034">Agregar la primera</a>
 @endif
                     </td>
                 </tr>
@@ -142,7 +159,7 @@
     </table>
 </div>
 
-<div style="margin-top:1rem;">{{ $metas->links() }}</div>
+<div class="meta-index__style-035">{{ $metas->links() }}</div>
 
 <script>
     function actualizarCampo() {
