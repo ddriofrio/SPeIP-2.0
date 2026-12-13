@@ -1,20 +1,37 @@
 @extends('layouts.app-simple')
 @section('title', 'Proyectos')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/proyecto.css') }}?v={{ filemtime(public_path('css/modules/proyecto.css')) }}">
+@endpush
 
 @section('content')
 
 {{-- BARRA DE BÚSQUEDA CON SELECTOR DE CRITERIO --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1.25rem;">
+<div class="proyecto-index__style-001">
     <form method="GET" action="{{ route('planificacion.proyecto.index') }}">
-        @include('planificacion.partials.filtro_entidad')
-        <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
+        @if(isset($entidades) && $entidades->isNotEmpty())
+            <div class="proyecto-index__entity-filter">
+                <label for="entidad_id" class="proyecto-index__entity-filter-label">
+                    Filtrar por entidad
+                </label>
+                <select id="entidad_id" name="entidad_id" class="proyecto-index__entity-filter-select" onchange="this.form.submit()">
+                    <option value="">Todas las entidades</option>
+                    @foreach($entidades as $entidad)
+                        <option value="{{ $entidad->id }}" {{ request('entidad_id') == $entidad->id ? 'selected' : '' }}>
+                            {{ $entidad->razon_social }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+        <div class="proyecto-index__style-002">
 
-            <div style="min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div class="proyecto-index__style-003">
+                <label class="proyecto-index__style-004">
                     Buscar por
                 </label>
                 <select name="criterio" id="criterio" onchange="actualizarCampo()"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="proyecto-index__style-005">
                     <option value="nombre" {{ request('criterio', 'nombre') === 'nombre' ? 'selected' : '' }}>Nombre</option>
                     <option value="cup" {{ request('criterio') === 'cup' ? 'selected' : '' }}>CUP</option>
                     <option value="tipo" {{ request('criterio') === 'tipo' ? 'selected' : '' }}>Tipo de proyecto</option>
@@ -22,21 +39,21 @@
                 </select>
             </div>
 
-            <div id="campo-texto" style="flex:1;min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-texto" class="proyecto-index__style-006">
+                <label class="proyecto-index__style-004">
                     Valor a buscar
                 </label>
                 <input type="text" name="valor" value="{{ request('valor') }}"
                     placeholder="Escribe aquí..."
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;box-sizing:border-box;">
+                     class="proyecto-index__style-007">
             </div>
 
-            <div id="campo-tipo" style="flex:1;min-width:200px;display:none;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-tipo" class="proyecto-index__style-008">
+                <label class="proyecto-index__style-004">
                     Selecciona el tipo
                 </label>
                 <select name="tipo_proyecto"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="proyecto-index__style-005">
                     <option value="">-- Todos --</option>
                     @foreach($tipos as $valor => $etiqueta)
                         <option value="{{ $valor }}" {{ request('tipo_proyecto') === $valor ? 'selected' : '' }}>{{ $valor }} — {{ $etiqueta }}</option>
@@ -44,12 +61,12 @@
                 </select>
             </div>
 
-            <div id="campo-estado" style="flex:1;min-width:200px;display:none;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-estado" class="proyecto-index__style-008">
+                <label class="proyecto-index__style-004">
                     Selecciona el estado
                 </label>
                 <select name="estado"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="proyecto-index__style-005">
                     <option value="">-- Todos --</option>
                     <option value="activo" {{ request('estado') === 'activo' ? 'selected' : '' }}>Activo</option>
                     <option value="inactivo" {{ request('estado') === 'inactivo' ? 'selected' : '' }}>Inactivo</option>
@@ -57,13 +74,13 @@
                 </select>
             </div>
 
-            <div style="display:flex;gap:0.5rem;padding-bottom:1px;">
+            <div class="proyecto-index__style-009">
                 <button type="submit"
-                    style="background:#1A3A5C;color:white;font-weight:700;font-size:0.8rem;padding:0.55rem 1.5rem;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;">
+                     class="proyecto-index__style-010">
                     Buscar
                 </button>
                 <a href="{{ route('planificacion.proyecto.index') }}"
-                    style="background:#F1F5F9;color:#64748B;font-weight:600;font-size:0.8rem;padding:0.55rem 1rem;border:1px solid #d1d5db;border-radius:8px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;">
+                     class="proyecto-index__style-011">
                     Limpiar
                 </a>
             </div>
@@ -72,70 +89,70 @@
     </form>
 </div>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+<div class="proyecto-index__style-012">
     <div>
-        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;"> {{ auth()->user()->entidades()->first()->razon_social ?? '' }}</h2>
-        <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $proyectos->total() }} proyecto(s) encontrado(s)</p>
+        <h2 class="proyecto-index__style-013"> {{ auth()->user()->entidades()->first()->razon_social ?? '' }}</h2>
+        <p class="proyecto-index__style-014">{{ $proyectos->total() }} proyecto(s) encontrado(s)</p>
     </div>
     @if(auth()->user()->esOperativo())
 <a href="{{ route('planificacion.proyecto.create') }}"
-       style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
+        class="proyecto-index__style-015">
         + Nuevo proyecto
     </a>
 @endif
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
-    <table style="width:100%;font-size:0.85rem;border-collapse:collapse;">
+<div class="proyecto-index__style-016">
+    <table class="proyecto-index__style-017">
         <thead>
-            <tr style="background:#1A3A5C;color:white;">
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">CUP</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Nombre</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Tipo</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">OEI</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Monto</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Estado</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Acciones</th>
+            <tr class="proyecto-index__style-018">
+                <th class="proyecto-index__style-019">CUP</th>
+                <th class="proyecto-index__style-019">Nombre</th>
+                <th class="proyecto-index__style-019">Tipo</th>
+                <th class="proyecto-index__style-019">OEI</th>
+                <th class="proyecto-index__style-019">Monto</th>
+                <th class="proyecto-index__style-019">Estado</th>
+                <th class="proyecto-index__style-019">Acciones</th>
             </tr>
         </thead>
         <tbody>
             @forelse($proyectos as $proyecto)
-                <tr style="border-bottom:1px solid #F1F5F9;@if($proyecto->trashed()) opacity:0.5; @endif">
-                    <td style="padding:0.65rem 1rem;font-family:monospace;font-size:0.8rem;color:#C8922A;font-weight:700;">
+                <tr class="proyecto-index__row {{ $proyecto->trashed() ? 'proyecto-index__row--disabled' : '' }} proyecto-index__style-020" >
+                    <td class="proyecto-index__style-021">
                         {{ $proyecto->cup }}
                     </td>
-                    <td style="padding:0.65rem 1rem;font-weight:500;color:#1A3A5C;">
+                    <td class="proyecto-index__style-022">
                         {{ Str::limit($proyecto->nombre, 40) }}
                     </td>
-                    <td style="padding:0.65rem 1rem;">
-                        <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
+                    <td class="proyecto-index__style-023">
+                        <span class="proyecto-index__style-024">
                             {{ $proyecto->tipo_proyecto }}
                         </span>
                     </td>
-                    <td style="padding:0.65rem 1rem;color:#64748B;font-size:0.8rem;">
+                    <td class="proyecto-index__style-025">
                         {{ Str::limit($proyecto->oei->nombre ?? '—', 30) }}
                     </td>
-                    <td style="padding:0.65rem 1rem;color:#374151;font-size:0.8rem;">
+                    <td class="proyecto-index__style-026">
                         ${{ number_format($proyecto->monto_total, 2) }}
                     </td>
-                    <td style="padding:0.65rem 1rem;">
+                    <td class="proyecto-index__style-023">
                         @if($proyecto->trashed())
-                            <span style="background:#FEF2F2;color:#991B1B;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inhabilitado</span>
+                            <span class="proyecto-index__style-027">Inhabilitado</span>
                         @elseif($proyecto->estado)
-                            <span style="background:#F0FDF4;color:#166534;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Activo</span>
+                            <span class="proyecto-index__style-028">Activo</span>
                         @else
-                            <span style="background:#F1F5F9;color:#64748B;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inactivo</span>
+                            <span class="proyecto-index__style-029">Inactivo</span>
                         @endif
                     </td>
-                    <td style="padding:0.65rem 1rem;">
+                    <td class="proyecto-index__style-023">
                         @unless($proyecto->trashed())
-                            <div style="display:flex;gap:0.75rem;">
-                                <a href="{{ route('planificacion.proyecto.show', $proyecto) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
+                            <div class="proyecto-index__style-030">
+                                <a href="{{ route('planificacion.proyecto.show', $proyecto) }}" class="proyecto-index__style-031">Ver</a>
                                 @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.proyecto.edit', $proyecto) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
+<a href="{{ route('planificacion.proyecto.edit', $proyecto) }}" class="proyecto-index__style-032">Editar</a>
 @endif
                                 @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.proyecto.inhabilitarForm', $proyecto) }}" style="font-size:0.75rem;color:#DC2626;text-decoration:none;">Inhabilitar</a>
+<a href="{{ route('planificacion.proyecto.inhabilitarForm', $proyecto) }}" class="proyecto-index__style-033">Inhabilitar</a>
 @endif
                             </div>
                         @endunless
@@ -143,9 +160,9 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="padding:2rem;text-align:center;color:#718096;">
+                    <td colspan="7" class="proyecto-index__style-034">
                         No se encontraron proyectos. @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.proyecto.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+<a href="{{ route('planificacion.proyecto.create') }}" class="proyecto-index__style-035">Crear el primero</a>
 @endif
                     </td>
                 </tr>
@@ -154,7 +171,7 @@
     </table>
 </div>
 
-<div style="margin-top:1rem;">{{ $proyectos->links() }}</div>
+<div class="proyecto-index__style-036">{{ $proyectos->links() }}</div>
 
 <script>
     function actualizarCampo() {

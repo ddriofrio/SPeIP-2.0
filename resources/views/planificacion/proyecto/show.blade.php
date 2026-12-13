@@ -1,78 +1,81 @@
 @extends('layouts.app-simple')
 @section('title', 'Detalle Proyecto')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/proyecto.css') }}?v={{ filemtime(public_path('css/modules/proyecto.css')) }}">
+@endpush
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('planificacion.proyecto.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">{{ $proyecto->cup }}</h2>
-    <p style="font-size:0.75rem;color:#718096;">{{ $proyecto->nombre }}</p>
+    <a href="{{ route('planificacion.proyecto.index') }}" class="proyecto-show__style-001">← Volver</a>
+    <h2 class="proyecto-show__style-002">{{ $proyecto->cup }}</h2>
+    <p class="proyecto-show__style-003">{{ $proyecto->nombre }}</p>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:700px;margin-bottom:1rem;">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+<div class="proyecto-show__style-004">
+    <div class="proyecto-show__style-005">
 
-        <div style="grid-column:span 2;">
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">OEI vinculado</p>
-            <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">{{ $proyecto->oei->nombre ?? '—' }}</p>
-            <p style="font-size:0.75rem;color:#718096;">
+        <div class="proyecto-show__style-006">
+            <p class="proyecto-show__style-007">OEI vinculado</p>
+            <p class="proyecto-show__style-008">{{ $proyecto->oei->nombre ?? '—' }}</p>
+            <p class="proyecto-show__style-003">
                 OPND: Objetivo {{ $proyecto->oei->opnd->numero ?? '—' }} —
                 Plan: {{ $proyecto->oei->opnd->plan->nombre ?? '—' }}
             </p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Tipo</p>
-            <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
+            <p class="proyecto-show__style-007">Tipo</p>
+            <span class="proyecto-show__style-009">
                 {{ \App\Models\Proyecto::tipos()[$proyecto->tipo_proyecto] ?? $proyecto->tipo_proyecto }}
             </span>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Monto total</p>
-            <p style="font-size:0.875rem;font-weight:600;color:#1A3A5C;">${{ number_format($proyecto->monto_total, 2) }}</p>
+            <p class="proyecto-show__style-007">Monto total</p>
+            <p class="proyecto-show__style-008">${{ number_format($proyecto->monto_total, 2) }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Fecha inicio</p>
-            <p style="font-size:0.875rem;color:#374151;">{{ $proyecto->fecha_inicio->format('d/m/Y') }}</p>
+            <p class="proyecto-show__style-007">Fecha inicio</p>
+            <p class="proyecto-show__style-010">{{ $proyecto->fecha_inicio->format('d/m/Y') }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Fecha fin</p>
-            <p style="font-size:0.875rem;color:#374151;">{{ $proyecto->fecha_fin->format('d/m/Y') }}</p>
+            <p class="proyecto-show__style-007">Fecha fin</p>
+            <p class="proyecto-show__style-010">{{ $proyecto->fecha_fin->format('d/m/Y') }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Duración</p>
-            <p style="font-size:0.875rem;color:#374151;">{{ $proyecto->duracion }} meses</p>
+            <p class="proyecto-show__style-007">Duración</p>
+            <p class="proyecto-show__style-010">{{ $proyecto->duracion }} meses</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Estado</p>
+            <p class="proyecto-show__style-007">Estado</p>
             @if($proyecto->estado)
-                <span style="background:#F0FDF4;color:#166534;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Activo</span>
+                <span class="proyecto-show__style-011">Activo</span>
             @else
-                <span style="background:#F1F5F9;color:#64748B;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inactivo</span>
+                <span class="proyecto-show__style-012">Inactivo</span>
             @endif
         </div>
 
-        <div style="grid-column:span 2;">
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Descripción</p>
-            <p style="font-size:0.875rem;color:#374151;margin-top:0.25rem;">{{ $proyecto->descripcion }}</p>
+        <div class="proyecto-show__style-006">
+            <p class="proyecto-show__style-007">Descripción</p>
+            <p class="proyecto-show__style-013">{{ $proyecto->descripcion }}</p>
         </div>
 
     </div>
 
-    <div style="margin-top:1.25rem;display:flex;gap:0.75rem;">
+    <div class="proyecto-show__style-014">
         @if(auth()->user()->esOperativo())
 <a href="{{ route('planificacion.proyecto.edit', $proyecto) }}"
-           style="background:#C8922A;color:white;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
+            class="proyecto-show__style-015">
             Editar
         </a>
 @endif
         @if(auth()->user()->esOperativo())
 <a href="{{ route('planificacion.proyecto.inhabilitarForm', $proyecto) }}"
-           style="background:#FEF2F2;color:#DC2626;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
+            class="proyecto-show__style-016">
             Inhabilitar
         </a>
 @endif
@@ -80,20 +83,20 @@
 </div>
 
 {{-- Metas del proyecto --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;max-width:700px;">
-    <div style="padding:0.75rem 1rem;border-bottom:1px solid #E2E8F0;">
-        <h3 style="font-size:0.85rem;font-weight:700;color:#1A3A5C;">Metas ({{ $proyecto->metas->count() }})</h3>
+<div class="proyecto-show__style-017">
+    <div class="proyecto-show__style-018">
+        <h3 class="proyecto-show__style-019">Metas ({{ $proyecto->metas->count() }})</h3>
     </div>
     @forelse($proyecto->metas as $meta)
-        <div style="padding:0.65rem 1rem;border-bottom:1px solid #F1F5F9;font-size:0.85rem;color:#374151;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+        <div class="proyecto-show__style-020">
             <span>{{ $meta->nombre_meta }}</span>
             <a href="{{ route('planificacion.meta.show', $meta) }}"
-               style="flex-shrink:0;font-size:0.78rem;font-weight:700;color:#1A3A5C;background:#EAF4F8;padding:0.3rem 0.75rem;border-radius:6px;text-decoration:none;">
+                class="proyecto-show__style-021">
                 Ver
             </a>
         </div>
     @empty
-        <p style="padding:1.5rem;text-align:center;color:#718096;font-size:0.85rem;">No hay metas vinculadas aún.</p>
+        <p class="proyecto-show__style-022">No hay metas vinculadas aún.</p>
     @endforelse
 </div>
 @endsection

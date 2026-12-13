@@ -1,24 +1,27 @@
 @extends('layouts.app-simple')
 @section('title', 'Nuevo Proyecto')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/proyecto.css') }}?v={{ filemtime(public_path('css/modules/proyecto.css')) }}">
+@endpush
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('planificacion.proyecto.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">Nuevo Proyecto</h2>
-    <p style="font-size:0.75rem;color:#718096;">El CUP se generará automáticamente al guardar.</p>
+    <a href="{{ route('planificacion.proyecto.index') }}" class="proyecto-create__style-001">← Volver</a>
+    <h2 class="proyecto-create__style-002">Nuevo Proyecto</h2>
+    <p class="proyecto-create__style-003">El CUP se generará automáticamente al guardar.</p>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:700px;">
+<div class="proyecto-create__style-004">
     <form method="POST" action="{{ route('planificacion.proyecto.store') }}">
         @csrf
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="proyecto-create__style-005">
 
-            <div style="grid-column:span 2;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div class="proyecto-create__style-006">
+                <label class="proyecto-create__style-007">
                     Objetivo Estratégico Institucional (OEI)
                 </label>
                 <select name="oei_id"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
+                     class="proyecto-create__style-008">
                     <option value="">-- Seleccione un OEI --</option>
                     @foreach($oeis as $oei)
                         <option value="{{ $oei->id }}" {{ old('oei_id') == $oei->id ? 'selected' : '' }}>
@@ -27,27 +30,27 @@
                         </option>
                     @endforeach
                 </select>
-                @error('oei_id')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                @error('oei_id')<p class="proyecto-create__style-009">{{ $message }}</p>@enderror
             </div>
 
-            <div style="grid-column:span 2;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Nombre del proyecto</label>
+            <div class="proyecto-create__style-006">
+                <label class="proyecto-create__style-007">Nombre del proyecto</label>
                 <input type="text" name="nombre" value="{{ old('nombre') }}"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
-                @error('nombre')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                     class="proyecto-create__style-010">
+                @error('nombre')<p class="proyecto-create__style-009">{{ $message }}</p>@enderror
             </div>
 
-            <div style="grid-column:span 2;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción</label>
+            <div class="proyecto-create__style-006">
+                <label class="proyecto-create__style-007">Descripción</label>
                 <textarea name="descripcion" rows="3"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('descripcion') }}</textarea>
-                @error('descripcion')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                     class="proyecto-create__style-010">{{ old('descripcion') }}</textarea>
+                @error('descripcion')<p class="proyecto-create__style-009">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Tipo de proyecto</label>
+                <label class="proyecto-create__style-007">Tipo de proyecto</label>
                 <select name="tipo_proyecto"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
+                     class="proyecto-create__style-008">
                     <option value="">-- Seleccione --</option>
                     @foreach($tipos as $codigo => $label)
                         <option value="{{ $codigo }}" {{ old('tipo_proyecto') === $codigo ? 'selected' : '' }}>
@@ -55,39 +58,39 @@
                         </option>
                     @endforeach
                 </select>
-                @error('tipo_proyecto')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                @error('tipo_proyecto')<p class="proyecto-create__style-009">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Monto total ($)</label>
+                <label class="proyecto-create__style-007">Monto total ($)</label>
                 <input type="number" name="monto_total" value="{{ old('monto_total') }}" step="0.01" min="0"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
-                @error('monto_total')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                     class="proyecto-create__style-010">
+                @error('monto_total')<p class="proyecto-create__style-009">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Fecha de inicio</label>
+                <label class="proyecto-create__style-007">Fecha de inicio</label>
                 <input type="date" name="fecha_inicio" value="{{ old('fecha_inicio') }}"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
-                @error('fecha_inicio')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                     class="proyecto-create__style-010">
+                @error('fecha_inicio')<p class="proyecto-create__style-009">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Fecha de fin</label>
+                <label class="proyecto-create__style-007">Fecha de fin</label>
                 <input type="date" name="fecha_fin" value="{{ old('fecha_fin') }}"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
-                @error('fecha_fin')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                     class="proyecto-create__style-010">
+                @error('fecha_fin')<p class="proyecto-create__style-009">{{ $message }}</p>@enderror
             </div>
 
         </div>
 
-        <div style="margin-top:1.5rem;display:flex;gap:0.75rem;">
+        <div class="proyecto-create__style-011">
             <button type="submit"
-                style="background:#1A3A5C;color:white;font-weight:700;font-size:0.875rem;padding:0.6rem 1.5rem;border:none;border-radius:10px;cursor:pointer;">
+                 class="proyecto-create__style-012">
                 Guardar proyecto
             </button>
             <a href="{{ route('planificacion.proyecto.index') }}"
-               style="font-size:0.875rem;color:#64748B;padding:0.6rem 1rem;border:1px solid #d1d5db;border-radius:10px;text-decoration:none;">
+                class="proyecto-create__style-013">
                 Cancelar
             </a>
         </div>
