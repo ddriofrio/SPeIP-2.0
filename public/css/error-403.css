@@ -1,0 +1,86 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: #f1f5f8;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.error-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 24px;
+}
+
+.error-card {
+    width: min(100%, 510px);
+    padding: 48px 38px 44px;
+    border: 1px solid #E1E8EE;
+    border-top: 4px solid #C58B19;
+    border-radius: 16px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 34px rgba(26, 39, 92, 0.541);
+    text-align: center;
+}
+
+.error-brand {
+    margin: 0;
+    color: #1A3A5C;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+}
+
+.error-brand span {
+    color: #c58b19;
+}
+
+.error-brand small {
+    margin-left: 3px;
+    color: #5f7184;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.error-code {
+    margin: 34px 0 4px;
+    color: #1A3A5C;
+    font-size: clamp(64px, 12vw, 82px);
+    font-weight: 800;
+    letter-spacing: -0.08em;
+    line-height: 1;
+}
+
+.error-card h1 {
+    margin: 12px 0 0;
+    color: #1A3A5C;
+    font-size: clamp(23px, 5vw, 30px);
+    letter-spacing: -0.035em;
+}
+
+.error-message {
+    margin: 12px 0 0;
+    color: #5F7184;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+    .error-page {
+        padding: 14px;
+    }
+
+    .error-card {
+        padding: 34px 22px;
+    }
+}
+
+
+
+
