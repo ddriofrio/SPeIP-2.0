@@ -1,0 +1,107 @@
+/* Selección y descarga de reportes */
+.reportes-form__card {
+    max-width: 600px;
+}
+.reportes-form__field {
+    margin-bottom: 1.1rem;
+}
+.reportes-form__field--spaced {
+    margin-bottom: 1.25rem;
+}
+/* Vista: index.blade.php */
+.reportes-index__style-001 {
+    margin-bottom: 1.25rem;
+}
+
+.reportes-index__style-002 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1A3A5C;
+}
+
+.reportes-index__style-003 {
+    font-size: 0.75rem;
+    color: #718096;
+    margin-top: 2px;
+}
+
+.reportes-index__style-004 {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+    padding: 1.5rem;
+    max-width: 600px;
+}
+
+.reportes-index__style-005 {
+    margin-bottom: 1.1rem;
+}
+
+.reportes-index__style-006 {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #1A3A5C;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 0.4rem;
+}
+
+.reportes-index__style-007 {
+    width: 100%;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.9rem;
+    background: white;
+}
+
+.reportes-index__style-008 {
+    font-size: 0.7rem;
+    color: #94A3B8;
+    margin-top: 0.3rem;
+}
+
+.reportes-index__style-009 {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.reportes-index__style-010 {
+    background: white;
+    color: #DC2626;
+    border: 1.5px solid #DC2626;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.reportes-index__style-011 {
+    background: white;
+    color: #166534;
+    border: 1.5px solid #166534;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .reportes-index__style-004 {
+        padding: 1rem;
+        width: 100%;
+    }
+
+    .reportes-index__style-009 {
+        flex-wrap: wrap;
+    }
+
+    .reportes-index__style-010,
+    .reportes-index__style-011 {
+        flex: 1 1 100%;
+    }
+}
+

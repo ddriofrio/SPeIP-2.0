@@ -1,22 +1,32 @@
 @extends('layouts.app-simple')
+
+@push('styles')
+    <link
+        rel="stylesheet"
+        href="{{ asset('css/modules/reportes.css') }}?v={{ filemtime(public_path('css/modules/reportes.css')) }}">
+@endpush
+
 @section('title', 'Reportes')
 
 @section('content')
 
-<div style="margin-bottom:1.25rem;">
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">Reportes</h2>
-    <p style="font-size:0.75rem;color:#718096;margin-top:2px;">Elige qué quieres reportar de tu entidad y descárgalo en PDF o Excel.</p>
+{{-- Encabezado del módulo de reportes --}}
+<div class="page-heading compact">
+    <div>
+        <h2>Reportes</h2>
+        <p>Elige qué quieres reportar de tu entidad y descárgalo en PDF o Excel.</p>
+    </div>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:600px;">
+<div class="surface-panel reportes-form__card">
     <form method="GET" action="{{ route('admin.reportes.descargar') }}">
 
-        <div style="margin-bottom:1.1rem;">
-            <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.4rem;">
+        <div class="reportes-form__field">
+            <label class="section-label--form">
                 ¿Qué quieres reportar?
             </label>
             <select name="modulo" id="modulo" onchange="actualizarRegistros()" required
-                style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.6rem 0.75rem;font-size:0.9rem;background:white;">
+                 class="form-select form-select--large">
                 <option value="general">Todos los módulos (reporte general)</option>
                 @foreach($modulos as $key => $label)
                 <option value="{{ $key }}">{{ $label }}</option>
@@ -24,26 +34,24 @@
             </select>
         </div>
 
-        <div id="bloque_registro" style="margin-bottom:1.25rem;">
-            <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.4rem;">
+        <div id="bloque_registro" class="spacing-bottom-section">
+            <label class="section-label--form">
                 Registro específico (opcional)
             </label>
             <select name="registro_id" id="registro_id"
-                style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.6rem 0.75rem;font-size:0.9rem;background:white;">
+                 class="form-select form-select--large">
                 <option value="">-- Todos los registros --</option>
             </select>
-            <p style="font-size:0.7rem;color:#94A3B8;margin-top:0.3rem;">
+            <p class="text-muted-small-offset--help">
                 Deja "Todos" para incluir todo el módulo, o elige un registro puntual.
             </p>
         </div>
 
-        <div style="display:flex;gap:0.5rem;">
-            <button type="submit" name="formato" value="pdf"
-                style="background:white;color:#DC2626;border:1.5px solid #DC2626;font-size:0.85rem;font-weight:600;padding:0.6rem 1.2rem;border-radius:8px;cursor:pointer;">
+        <div class="report-download-actions">
+            <button class="report-download-button pdf" type="submit" name="formato" value="pdf">
                 Descargar PDF
             </button>
-            <button type="submit" name="formato" value="excel"
-                style="background:white;color:#166534;border:1.5px solid #166534;font-size:0.85rem;font-weight:600;padding:0.6rem 1.2rem;border-radius:8px;cursor:pointer;">
+            <button class="report-download-button excel" type="submit" name="formato" value="excel">
                 Descargar Excel
             </button>
         </div>
