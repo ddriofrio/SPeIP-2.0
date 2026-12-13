@@ -1,21 +1,24 @@
 @extends('layouts.app-simple')
 @section('title', 'Editar OEI')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/oei.css') }}?v={{ filemtime(public_path('css/modules/oei.css')) }}">
+@endpush
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('planificacion.oei.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">Editar OEI</h2>
+    <a href="{{ route('planificacion.oei.index') }}" class="oei-edit__style-001">← Volver</a>
+    <h2 class="oei-edit__style-002">Editar OEI</h2>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
+<div class="oei-edit__style-003">
     <form method="POST" action="{{ route('planificacion.oei.update', $oei) }}">
         @csrf @method('PUT')
-        <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="oei-edit__style-004">
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">OPND</label>
+                <label class="oei-edit__style-005">OPND</label>
                 <select name="opnd_id"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;background:white;box-sizing:border-box;">
+                     class="oei-edit__style-006">
                     @foreach($opnds as $opnd)
                         <option value="{{ $opnd->id }}" {{ $oei->opnd_id == $opnd->id ? 'selected' : '' }}>
                             Objetivo {{ $opnd->numero }}: {{ Str::limit($opnd->nombre, 60) }}
@@ -25,26 +28,26 @@
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Nombre del OEI</label>
+                <label class="oei-edit__style-005">Nombre del OEI</label>
                 <input type="text" name="nombre" value="{{ old('nombre', $oei->nombre) }}"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
+                     class="oei-edit__style-007">
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción</label>
+                <label class="oei-edit__style-005">Descripción</label>
                 <textarea name="descripcion" rows="3"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('descripcion', $oei->descripcion) }}</textarea>
+                     class="oei-edit__style-007">{{ old('descripcion', $oei->descripcion) }}</textarea>
             </div>
 
         </div>
 
-        <div style="margin-top:1.5rem;display:flex;gap:0.75rem;">
+        <div class="oei-edit__style-008">
             <button type="submit"
-                style="background:#1A3A5C;color:white;font-weight:700;font-size:0.875rem;padding:0.6rem 1.5rem;border:none;border-radius:10px;cursor:pointer;">
+                 class="oei-edit__style-009">
                 Guardar cambios
             </button>
             <a href="{{ route('planificacion.oei.index') }}"
-               style="font-size:0.875rem;color:#64748B;padding:0.6rem 1rem;border:1px solid #d1d5db;border-radius:10px;text-decoration:none;">
+                class="oei-edit__style-010">
                 Cancelar
             </a>
         </div>
