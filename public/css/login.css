@@ -1,0 +1,320 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+html, body {
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: #EAF4F8;
+    
+}
+/* ── WRAPPER ── */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+/* ── CARD ── */
+.login-card {
+    display: flex;
+    width: 100%;
+    max-width: 900px;
+    min-height: 520px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(26,58,92,0.18);
+}
+/* ── LEFT PANEL ── */
+.panel-left {
+    flex: 1;
+    background: #1A3A5C;
+    padding: 52px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+/* Blob decorativo */
+.panel-left::before {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: rgba(42, 200, 60, 0.12);
+    pointer-events: none;
+}
+.panel-left::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(59,124,196,0.15);
+    pointer-events: none;
+}
+.left-top {
+    position: relative;
+    z-index: 2;
+}
+.left-brand {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 32px;
+}
+.left-title {
+    font-size: clamp(2.8rem, 5vw, 4rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+}
+.left-title .gold {
+    color: #c8922a;
+}
+.left-script {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: rgba(200,146,42,0.8);
+    display: block;
+    margin-bottom: 28px;
+}
+
+.left-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.left-bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: rgba(255,255,255,0.78);
+    font-size: 14px;
+    line-height: 1.55;
+}
+.bullet-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(200,146,42,0.18);
+    border: 1px solid rgba(200,146,42,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.bullet-icon svg {
+    width: 14px;
+    height: 14px;
+    fill: #C8922A;
+}
+/* ── RIGHT PANEL ── */
+.panel-right {
+    width: 380px;
+    flex-shrink: 0;
+    background: #FFFFFF;
+    padding: 52px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.right-header {
+    margin-bottom: 32px;
+}
+.right-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    color: #C8922A;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+}
+.right-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1A3A5C;
+    letter-spacing: -0.02em;
+}
+/* ── FORM ── */
+.form-group {
+    margin-bottom: 18px;
+}
+.form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1A3A5C;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 7px;
+}
+.form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid rgba(26,58,92,0.15);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: #2D3748;
+    background: #F8FAFC;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    outline: none;
+}
+.form-input:focus {
+    border-color: #1A3A5C;
+    box-shadow: 0 0 0 3px rgba(26,58,92,0.1);
+    background: #FFFFFF;
+}
+.form-input::placeholder {
+    color: #A0AEC0;
+}
+/* Remember me */
+.remember-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+.remember-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #1A3A5C;
+    cursor: pointer;
+}
+.remember-row label {
+    font-size: 13px;
+    color: #718096;
+    cursor: pointer;
+}
+/* Submit */
+.btn-submit {
+    width: 100%;
+    padding: 13px;
+    background: #1A3A5C;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.18s, transform 0.15s, box-shadow 0.18s;
+    box-shadow: 0 4px 16px rgba(26,58,92,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Inter', sans-serif;
+}
+.btn-submit svg {
+    width: 17px;
+    height: 17px;
+}
+.btn-submit:hover {
+    background: #122847;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(26,58,92,0.35);
+}
+.btn-submit:active {
+    transform: translateY(0);
+}
+/* Support notice */
+.support-notice {
+    margin-top: 22px;
+    padding: 13px 16px;
+    background: rgba(234,244,248,0.8);
+    border: 1px solid rgba(26,58,92,0.12);
+    border-radius: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+.support-notice svg {
+    width: 16px;
+    height: 16px;
+    fill: #1A3A5C;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.support-notice p {
+    font-size: 12px;
+    color: #718096;
+    line-height: 1.6;
+}
+.support-notice a {
+    color: #1A3A5C;
+    font-weight: 600;
+    text-decoration: none;
+}
+.support-notice a:hover {
+    text-decoration: underline;
+}
+/* Validation errors */
+.error-msg {
+    font-size: 12px;
+    color: #E53E3E;
+    margin-top: 5px;
+}
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+    .login-wrapper {
+        padding: 20px;
+    }
+
+    .login-card {
+        max-width: 760px;
+        min-height: 480px;
+    }
+
+    .panel-left,
+    .panel-right {
+        padding: 40px 32px;
+    }
+}
+
+@media (max-width: 700px) {
+    .login-card {
+        flex-direction: column;
+        max-width: 420px;
+    }
+    .panel-left {
+        padding: 36px 28px;
+    }
+    .panel-right {
+        width: 100%;
+        padding: 36px 28px;
+    }
+    .left-title {
+        font-size: 2.4rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .login-wrapper {
+        padding: 12px;
+    }
+
+    .panel-left,
+    .panel-right {
+        padding: 28px 22px;
+    }
+
+    .left-title {
+        font-size: 2rem;
+    }
+}
