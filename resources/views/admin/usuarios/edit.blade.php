@@ -1,4 +1,11 @@
 @extends('layouts.app-simple')
+
+@push('styles')
+    <link
+        rel="stylesheet"
+        href="{{ asset('css/modules/usuario.css') }}?v={{ filemtime(public_path('css/modules/usuario.css')) }}">
+@endpush
+
 @section('title', 'Editar usuario')
 
 @section('content')

@@ -1,0 +1,146 @@
+/* Gestión y consulta de usuarios */
+.usuario-index__table {
+    min-width: 900px;
+}
+.usuario-index__identity {
+    color: #1A3A5C;
+    font-weight: 600;
+}
+.usuario-index__cedula {
+    color: #64748B;
+    font-family: monospace;
+    font-size: 0.8rem;
+}
+.usuario-index__row {
+    border-bottom: 1px solid #F1F5F9;
+}
+.usuario-index__row--disabled {
+    opacity: 0.5;
+}
+.usuario-index__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.usuario-index__role-badge {
+    background: #EAF4F8;
+    border-radius: 100px;
+    color: #1A3A5C;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    text-transform: uppercase;
+}
+.usuario-index__role-label {
+    background: #EAF4F8;
+    border-radius: 100px;
+    color: #1A3A5C;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+}
+.usuario-index__summary {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+.usuario-show__actions {
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+}
+.usuario-index__create-button,
+.usuario-show__edit-button {
+    align-items: center;
+    border: 0;
+    border-radius: 8px;
+    color: #FFFFFF;
+    display: inline-flex;
+    font-size: 0.85rem;
+    font-weight: 700;
+    justify-content: center;
+    padding: 0.55rem 1.25rem;
+    text-decoration: none;
+}
+.usuario-index__create-button {
+    background: #1A3A5C;
+    gap: 0.45rem;
+    padding: 0.5rem 1rem;
+}
+.usuario-show__edit-button {
+    background: #C8922A;
+}
+.usuario-show__back-link {
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    color: #64748B;
+    font-size: 0.85rem;
+    padding: 0.55rem 1rem;
+    text-decoration: none;
+}
+.usuario-index__action {
+    font-size: 0.75rem;
+    text-decoration: none;
+}
+.usuario-index__action--view {
+    color: #2563EB;
+}
+.usuario-index__action--edit {
+    color: #C8922A;
+}
+.usuario-index__action--disable {
+    color: #DC2626;
+}
+.usuario-show__role-badge {
+    background: #EAF4F8;
+    border-radius: 100px;
+    color: #1A3A5C;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+}
+.usuario-show__inactive-badge {
+    background: #F1F5F9;
+    border-radius: 100px;
+    color: #64748B;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+}
+.usuario-create__field--full {
+    grid-column: span 2;
+}
+.usuario-index__result-count {
+    color: #718096;
+    font-size: 0.85rem;
+}
+.usuario-index__unavailable-action {
+    color: #CBD5E1;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 640px) {
+    .usuario-index__summary {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .usuario-show__actions,
+    .usuario-index__actions {
+        flex-wrap: wrap;
+    }
+
+    .usuario-create__field--full {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .usuario-index__create-button {
+        width: 100%;
+    }
+}

@@ -1,71 +1,78 @@
 @extends('layouts.app-simple')
+
+@push('styles')
+    <link
+        rel="stylesheet"
+        href="{{ asset('css/modules/usuario.css') }}?v={{ filemtime(public_path('css/modules/usuario.css')) }}">
+@endpush
+
 @section('title', 'Detalle de usuario')
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('admin.usuarios.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">{{ $user->nombre_completo }}</h2>
-    <p style="font-size:0.75rem;color:#718096;">{{ ucwords(str_replace('_', ' ', $user->rol->nombre_rol)) }} · {{ $user->entidad->razon_social ?? '—' }}</p>
+    <a href="{{ route('admin.usuarios.index') }}" class="back-link">← Volver</a>
+    <h2 class="page-title">{{ $user->nombre_completo }}</h2>
+    <p class="text-muted-small">{{ ucwords(str_replace('_', ' ', $user->rol->nombre_rol)) }} · {{ $user->entidad->razon_social ?? '—' }}</p>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+<div class="surface-panel surface-panel--narrow">
+    <div class="form-grid">
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Cédula</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;font-family:monospace;">{{ $user->cedula }}</p>
+            <p class="section-label">Cédula</p>
+            <p class="identifier-text">{{ $user->cedula }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Cargo</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $user->cargo }}</p>
+            <p class="section-label">Cargo</p>
+            <p class="text-primary-title">{{ $user->cargo }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Nombres</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $user->nombres }}</p>
+            <p class="section-label">Nombres</p>
+            <p class="text-primary-title">{{ $user->nombres }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Apellidos</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $user->apellidos }}</p>
+            <p class="section-label">Apellidos</p>
+            <p class="text-primary-title">{{ $user->apellidos }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Correo</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $user->email }}</p>
+            <p class="section-label">Correo</p>
+            <p class="text-primary-title">{{ $user->email }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Teléfono</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $user->telefono ?? '—' }}</p>
+            <p class="section-label">Teléfono</p>
+            <p class="text-primary-title">{{ $user->telefono ?? '—' }}</p>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Rol</p>
-            <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
+            <p class="section-label">Rol</p>
+            <span class="usuario-show__role-badge">
                 {{ ucwords(str_replace('_', ' ', $user->rol->nombre_rol)) }}
             </span>
         </div>
 
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Estado</p>
+            <p class="section-label">Estado</p>
             @if($user->estado)
-                <span style="background:#F0FDF4;color:#166534;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Activo</span>
+                <span class="status-badge-success--regular">Activo</span>
             @else
-                <span style="background:#F1F5F9;color:#64748B;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inactivo</span>
+                <span class="usuario-show__inactive-badge">Inactivo</span>
             @endif
         </div>
 
     </div>
 
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid #E2E8F0;display:flex;gap:0.75rem;">
+    <div class="usuario-show__actions">
         <a href="{{ route('admin.usuarios.edit', $user) }}"
-           style="background:#C8922A;color:white;font-weight:700;font-size:0.85rem;padding:0.55rem 1.25rem;border-radius:8px;text-decoration:none;">
+            class="usuario-show__edit-button">
             Editar
         </a>
         <a href="{{ route('admin.usuarios.index') }}"
-           style="font-size:0.85rem;color:#64748B;padding:0.55rem 1rem;border:1px solid #d1d5db;border-radius:8px;text-decoration:none;">
+            class="usuario-show__back-link">
             Volver al listado
         </a>
     </div>

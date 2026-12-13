@@ -1,19 +1,26 @@
 @extends('layouts.app-simple')
+
+@push('styles')
+    <link
+        rel="stylesheet"
+        href="{{ asset('css/modules/usuario.css') }}?v={{ filemtime(public_path('css/modules/usuario.css')) }}">
+@endpush
+
 @section('title', 'Usuarios')
 
 @section('content')
 
 {{-- BARRA DE BÚSQUEDA CON SELECTOR DE CRITERIO --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1.25rem;">
+<div class="filter-panel">
     <form method="GET" action="{{ route('admin.usuarios.index') }}">
-        <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
+        <div class="filter-row">
 
-            <div style="min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div class="field-min-medium">
+                <label class="form-label">
                     Buscar por
                 </label>
                 <select name="criterio" id="criterio" onchange="actualizarCampo()"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="form-select">
                     <option value="nombre" {{ request('criterio', 'nombre') === 'nombre' ? 'selected' : '' }}>Nombre / Apellido</option>
                     <option value="cedula" {{ request('criterio') === 'cedula' ? 'selected' : '' }}>Cédula</option>
                     <option value="rol"    {{ request('criterio') === 'rol'    ? 'selected' : '' }}>Rol</option>
@@ -21,21 +28,21 @@
                 </select>
             </div>
 
-            <div id="campo-texto" style="flex:1;min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-texto" class="filter-field">
+                <label class="form-label">
                     Valor a buscar
                 </label>
                 <input type="text" name="valor" value="{{ request('valor') }}"
                     placeholder="Escribe aquí..."
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;box-sizing:border-box;">
+                     class="form-control form-control--compact">
             </div>
 
-            <div id="campo-rol" style="flex:1;min-width:200px;display:none;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-rol" class="filter-field filter-field--hidden">
+                <label class="form-label">
                     Selecciona el rol
                 </label>
                 <select name="rol_id"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="form-select">
                     <option value="">-- Todos --</option>
                     @foreach($roles as $rol)
                         <option value="{{ $rol->id }}" {{ request('rol_id') == $rol->id ? 'selected' : '' }}>
@@ -45,12 +52,12 @@
                 </select>
             </div>
 
-            <div id="campo-estado" style="flex:1;min-width:200px;display:none;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+            <div id="campo-estado" class="filter-field filter-field--hidden">
+                <label class="form-label">
                     Selecciona el estado
                 </label>
                 <select name="estado"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="form-select">
                     <option value="">-- Todos --</option>
                     <option value="activo"       {{ request('estado') === 'activo'       ? 'selected' : '' }}>Activo</option>
                     <option value="inactivo"     {{ request('estado') === 'inactivo'     ? 'selected' : '' }}>Inactivo</option>
@@ -58,79 +65,71 @@
                 </select>
             </div>
 
-            <div style="display:flex;gap:0.5rem;padding-bottom:1px;">
-                <button type="submit"
-                    style="background:#1A3A5C;color:white;font-weight:700;font-size:0.8rem;padding:0.55rem 1.5rem;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;">
-                    Buscar
-                </button>
-                <a href="{{ route('admin.usuarios.index') }}"
-                    style="background:#F1F5F9;color:#64748B;font-weight:600;font-size:0.8rem;padding:0.55rem 1rem;border:1px solid #d1d5db;border-radius:8px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;">
-                    Limpiar
-                </a>
+            <div class="filter-actions" role="group" aria-label="Acciones de búsqueda">
+                <button class="button-primary button-primary--compact" type="submit">Buscar</button>
+                <a class="button-filter-reset" href="{{ route('admin.usuarios.index') }}">Limpiar</a>
             </div>
 
         </div>
     </form>
 </div>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+{{-- Encabezado y acción principal del módulo --}}
+<div class="page-heading compact">
     <div>
-        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">Usuarios de {{ $entidad->razon_social }}</h2>
-        <p style="font-size:0.75rem;color:#718096;margin-top:2px;">
-            {{ $usuarios->total() }} usuario(s) encontrado(s)
-        </p>
+        <h2>Usuarios de {{ $entidad->razon_social }}</h2>
+        <p>{{ $usuarios->total() }} usuario(s) encontrado(s)</p>
     </div>
-    <a href="{{ route('admin.usuarios.create') }}"
-       style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
+    <a class="usuario-index__create-button" href="{{ route('admin.usuarios.create') }}">
         + Nuevo usuario
     </a>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
-    <table style="width:100%;font-size:0.85rem;border-collapse:collapse;">
+<div class="surface-table">
+    <table class="table-base usuario-index__table">
         <thead>
-            <tr style="background:#1A3A5C;color:white;">
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Cédula</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Nombre completo</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Correo</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Rol</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Estado</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Acciones</th>
+            <tr class="table-head-row">
+                <th class="table-heading-cell">Cédula</th>
+                <th class="table-heading-cell">Nombre completo</th>
+                <th class="table-heading-cell">Correo</th>
+                <th class="table-heading-cell">Rol</th>
+                <th class="table-heading-cell">Estado</th>
+                <th class="table-heading-cell">Acciones</th>
             </tr>
         </thead>
         <tbody>
             @forelse($usuarios as $usuario)
-                <tr style="border-bottom:1px solid #F1F5F9;@if($usuario->trashed()) opacity:0.5; @endif">
-                    <td style="padding:0.65rem 1rem;font-family:monospace;color:#64748B;font-size:0.8rem;">{{ $usuario->cedula }}</td>
-                    <td style="padding:0.65rem 1rem;font-weight:500;color:#1A3A5C;">{{ $usuario->nombre_completo }}</td>
-                    <td style="padding:0.65rem 1rem;color:#64748B;">{{ $usuario->email }}</td>
-                    <td style="padding:0.65rem 1rem;">
-                        <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
+                <tr class="usuario-index__row {{ $usuario->trashed() ? 'usuario-index__row--disabled' : '' }}">
+                    <td class="table-cell-secondary table-cell-code usuario-index__cedula">{{ $usuario->cedula }}</td>
+                    <td class="table-cell-primary usuario-index__identity">{{ $usuario->nombre_completo }}</td>
+                    <td class="table-cell-muted-padded">{{ $usuario->email }}</td>
+                    <td class="table-cell-padding">
+                        <span class="usuario-index__role-label">
                             {{ ucwords(str_replace('_', ' ', $usuario->rol->nombre_rol)) }}
                         </span>
                     </td>
-                    <td style="padding:0.65rem 1rem;">
+                    <td class="table-cell-padding">
                         @if($usuario->trashed())
-                            <span style="background:#FEF2F2;color:#991B1B;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inhabilitado</span>
+                            <span class="status-badge-danger">Inhabilitado</span>
                         @elseif($usuario->estado)
-                            <span style="background:#F0FDF4;color:#166534;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Activo</span>
+                            <span class="status-badge-success">Activo</span>
                         @else
-                            <span style="background:#F1F5F9;color:#64748B;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inactivo</span>
+                            <span class="status-badge-neutral">Inactivo</span>
                         @endif
                     </td>
-                    <td style="padding:0.65rem 1rem;">
+                    <td class="table-cell-padding">
                         @unless($usuario->trashed())
-                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                                <a href="{{ route('admin.usuarios.show', $usuario) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
-                                <a href="{{ route('admin.usuarios.edit', $usuario) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
-                                <a href="{{ route('admin.usuarios.inhabilitarForm', $usuario) }}" style="font-size:0.75rem;color:#DC2626;text-decoration:none;">Inhabilitar</a>
+                            <div class="usuario-index__actions">
+                                <a href="{{ route('admin.usuarios.show', $usuario) }}" class="usuario-index__action usuario-index__action--view">Ver</a>
+                                <a href="{{ route('admin.usuarios.edit', $usuario) }}" class="usuario-index__action usuario-index__action--edit">Editar</a>
+                                <a href="{{ route('admin.usuarios.inhabilitarForm', $usuario) }}" class="usuario-index__action usuario-index__action--disable">Inhabilitar</a>
                             </div>
                         @endunless
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="padding:2rem;text-align:center;color:#718096;">
+                    <td colspan="6" class="empty-state">
                         No se encontraron usuarios con los filtros aplicados.
                     </td>
                 </tr>
@@ -139,7 +138,7 @@
     </table>
 </div>
 
-<div style="margin-top:1rem;">{{ $usuarios->appends(request()->query())->links() }}</div>
+<div class="pagination-spacing">{{ $usuarios->appends(request()->query())->links() }}</div>
 
 <script>
     function actualizarCampo() {
