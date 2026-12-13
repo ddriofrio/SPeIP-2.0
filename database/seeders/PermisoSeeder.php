@@ -47,12 +47,10 @@ class PermisoSeeder extends Seeder
         $superAdmin = Rol::where('nombre_rol', 'super_administrador')->first();
         $administrador = Rol::where('nombre_rol', 'administrador')->first();
         $operativo = Rol::where('nombre_rol', 'operativo')->first();
-        $auditor = Rol::where('nombre_rol', 'auditor')->first();
         $revisor = Rol::where('nombre_rol', 'revisor_institucional')->first();
         $auditorInterno = Rol::where('nombre_rol', 'auditor_interno')->first();
 
         $todos = Permiso::pluck('id')->toArray();
-        $soloVer = Permiso::where('accion', 'like', '%.ver')->pluck('id')->toArray();
         $adminIds = Permiso::whereIn('accion', [
             'usuarios.ver', 'usuarios.crear', 'usuarios.editar', 'usuarios.inhabilitar',
             'planes.ver', 'planes.crear', 'planes.editar',
@@ -78,7 +76,6 @@ class PermisoSeeder extends Seeder
         $superAdmin->permisos()->sync($todos);
         $administrador->permisos()->sync($adminIds);
         $operativo->permisos()->sync($operativoIds);
-        $auditor->permisos()->sync($soloVer);
         $revisor->permisos()->sync($revisorIds);
         $auditorInterno->permisos()->sync($auditorInternoIds);
     }

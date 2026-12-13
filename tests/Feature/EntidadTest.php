@@ -21,7 +21,7 @@ class EntidadTest extends TestCase
         Rol::create(['nombre_rol' => 'super_administrador', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'administrador',       'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'operativo',           'descripcion' => 'Test']);
-        Rol::create(['nombre_rol' => 'auditor',             'descripcion' => 'Test']);
+        Rol::create(['nombre_rol' => 'auditor_interno',     'descripcion' => 'Test']);
 
         $rol = Rol::where('nombre_rol', 'super_administrador')->first();
         $this->superAdmin = User::factory()->create([

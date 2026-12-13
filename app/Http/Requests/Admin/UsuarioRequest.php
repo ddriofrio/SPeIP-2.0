@@ -21,9 +21,6 @@ class UsuarioRequest extends FormRequest
         $usuario = $this->route('user');
         $entidad = Entidad::findOrFail($this->user()->entidad_id);
         $rolesPermitidos = ['operativo', 'revisor_institucional', 'auditor_interno'];
-        if ($usuario?->rol?->nombre_rol === 'auditor') {
-            $rolesPermitidos[] = 'auditor';
-        }
 
         return [
             'cedula' => ['required', 'digits:10', Rule::unique('users', 'cedula')->ignore($usuario?->id)],

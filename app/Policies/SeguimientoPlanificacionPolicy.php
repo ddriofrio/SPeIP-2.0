@@ -11,7 +11,7 @@ class SeguimientoPlanificacionPolicy
     {
         return $user->esSuperAdmin()
             || $user->esAdministrador()
-            || $user->esAuditor()
+            || $user->esAuditorInterno()
             || $user->esRevisorInstitucional()
             || $user->esOperativo();
     }

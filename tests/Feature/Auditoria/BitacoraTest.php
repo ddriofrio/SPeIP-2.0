@@ -29,10 +29,10 @@ class BitacoraTest extends TestCase
             'codigo_respuesta' => 200,
         ]);
 
-        $auditor = User::where('username', 'auditor.mef')->firstOrFail();
-        $auditor->forceFill(['must_change_password' => false])->save();
+        $auditorInterno = User::where('username', 'auditor.mef')->firstOrFail();
+        $auditorInterno->forceFill(['must_change_password' => false])->save();
 
-        $this->actingAs($auditor)
+        $this->actingAs($auditorInterno)
             ->get(route('auditoria.bitacora.index'))
             ->assertOk()
             ->assertSee('Bitácora de auditoría')
@@ -40,16 +40,16 @@ class BitacoraTest extends TestCase
             ->assertDontSee('name="entidad_id"', false);
     }
 
-    public function test_auditor_solo_consulta_eventos_de_su_entidad_y_superadministrador_ve_todas(): void
+    public function test_auditor_interno_solo_consulta_eventos_de_su_entidad_y_superadministrador_ve_todas(): void
     {
         $this->seed();
-        $auditor = User::where('username', 'auditor.mef')->firstOrFail();
-        $auditor->forceFill(['must_change_password' => false])->save();
-        $otroAuditor = User::where('username', 'auditor.msp')->firstOrFail();
+        $auditorInterno = User::where('username', 'auditor.mef')->firstOrFail();
+        $auditorInterno->forceFill(['must_change_password' => false])->save();
+        $otroAuditorInterno = User::where('username', 'auditor.msp')->firstOrFail();
 
         Bitacora::create([
-            'usuario_id' => $auditor->id,
-            'entidad_id' => $auditor->entidad_id,
+            'usuario_id' => $auditorInterno->id,
+            'entidad_id' => $auditorInterno->entidad_id,
             'modulo' => 'proyecto',
             'accion' => 'actualizar',
             'metodo_http' => 'PUT',
@@ -58,8 +58,8 @@ class BitacoraTest extends TestCase
             'codigo_respuesta' => 302,
         ]);
         Bitacora::create([
-            'usuario_id' => $otroAuditor->id,
-            'entidad_id' => $otroAuditor->entidad_id,
+            'usuario_id' => $otroAuditorInterno->id,
+            'entidad_id' => $otroAuditorInterno->entidad_id,
             'modulo' => 'meta',
             'accion' => 'eliminar',
             'metodo_http' => 'DELETE',
@@ -68,7 +68,7 @@ class BitacoraTest extends TestCase
             'codigo_respuesta' => 302,
         ]);
 
-        $this->actingAs($auditor)
+        $this->actingAs($auditorInterno)
             ->get(route('auditoria.bitacora.index'))
             ->assertOk()
             ->assertSee('planificacion.proyecto.update')

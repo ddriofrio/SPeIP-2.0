@@ -24,7 +24,7 @@ class BitacoraSeeder extends Seeder
             $usuarios = $entidad->usuarios->keyBy(fn (User $usuario) => $usuario->rol->nombre_rol);
             $operativo = $usuarios->get('operativo');
             $revisor = $usuarios->get('revisor_institucional');
-            $auditor = $usuarios->get('auditor_interno');
+            $auditorInterno = $usuarios->get('auditor_interno');
             $administrador = $usuarios->get('administrador');
 
             if ($administrador) {
@@ -43,8 +43,8 @@ class BitacoraSeeder extends Seeder
                 $total++;
             }
 
-            if ($auditor) {
-                $this->registrar($auditor, $entidad, 'seguimiento', 'consultar', 'GET', 'planificacion.seguimiento.index', '/planificacion/seguimientos', 200, -1);
+            if ($auditorInterno) {
+                $this->registrar($auditorInterno, $entidad, 'seguimiento', 'consultar', 'GET', 'planificacion.seguimiento.index', '/planificacion/seguimientos', 200, -1);
                 $total++;
             }
         }

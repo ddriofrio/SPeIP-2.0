@@ -19,7 +19,6 @@ class RolTest extends TestCase
         Rol::create(['nombre_rol' => 'super_administrador', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'administrador',       'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'operativo',           'descripcion' => 'Test']);
-        Rol::create(['nombre_rol' => 'auditor',             'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'revisor_institucional', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'auditor_interno',       'descripcion' => 'Test']);
     }
@@ -34,7 +33,7 @@ class RolTest extends TestCase
         $this->assertTrue($user->esSuperAdmin());
         $this->assertFalse($user->esAdministrador());
         $this->assertFalse($user->esOperativo());
-        $this->assertFalse($user->esAuditor());
+        $this->assertFalse($user->esAuditorInterno());
     }
 
     // ── 2. Helper esAdministrador funciona ────────────────────────────────────
@@ -66,16 +65,18 @@ class RolTest extends TestCase
         $this->assertDatabaseHas('roles', ['nombre_rol' => 'super_administrador']);
         $this->assertDatabaseHas('roles', ['nombre_rol' => 'administrador']);
         $this->assertDatabaseHas('roles', ['nombre_rol' => 'operativo']);
-        $this->assertDatabaseHas('roles', ['nombre_rol' => 'auditor']);
+        $this->assertDatabaseHas('roles', ['nombre_rol' => 'revisor_institucional']);
+        $this->assertDatabaseHas('roles', ['nombre_rol' => 'auditor_interno']);
+        $this->assertDatabaseMissing('roles', ['nombre_rol' => 'auditor']);
     }
 
     // ── 5. Usuario pertenece a un rol ─────────────────────────────────────────
     public function test_user_belongs_to_rol(): void
     {
-        $rol = Rol::where('nombre_rol', 'auditor')->first();
+        $rol = Rol::where('nombre_rol', 'auditor_interno')->first();
         $user = User::factory()->create(['rol_id' => $rol->id]);
 
-        $this->assertEquals('auditor', $user->rol->nombre_rol);
+        $this->assertEquals('auditor_interno', $user->rol->nombre_rol);
     }
 
     public function test_revisor_institucional_helper_identifies_role(): void
@@ -87,12 +88,11 @@ class RolTest extends TestCase
         $this->assertFalse($user->esAuditorInterno());
     }
 
-    public function test_auditor_interno_helper_keeps_legacy_auditor_compatibility(): void
+    public function test_auditor_interno_helper_identifies_only_its_role(): void
     {
         $rol = Rol::where('nombre_rol', 'auditor_interno')->first();
         $user = User::factory()->create(['rol_id' => $rol->id]);
 
-        $this->assertTrue($user->esAuditor());
         $this->assertTrue($user->esAuditorInterno());
     }
 

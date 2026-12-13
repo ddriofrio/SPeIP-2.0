@@ -29,7 +29,7 @@ class OeiTest extends TestCase
         Rol::create(['nombre_rol' => 'super_administrador', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'administrador',       'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'operativo',           'descripcion' => 'Test']);
-        Rol::create(['nombre_rol' => 'auditor',             'descripcion' => 'Test']);
+        Rol::create(['nombre_rol' => 'auditor_interno',     'descripcion' => 'Test']);
 
         $this->entidad = Entidad::create([
             'ruc' => '1760003770001',

@@ -161,7 +161,7 @@ class SeguimientoPlanificacionTest extends TestCase
         $this->assertDatabaseCount('seguimientos_planificacion', $totalInicial);
     }
 
-    public function test_admin_auditor_y_revisor_consultan_segun_entidad_y_superadmin_ve_todas(): void
+    public function test_admin_auditor_interno_y_revisor_consultan_segun_entidad_y_superadmin_ve_todas(): void
     {
         [, , , , $revisor] = $this->datosOperativosSembrados();
         $seguimiento = SeguimientoPlanificacion::firstOrFail();

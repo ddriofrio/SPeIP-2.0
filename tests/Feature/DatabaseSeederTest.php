@@ -13,7 +13,7 @@ class DatabaseSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_superadmin_admin_revisor_y_auditor_pueden_consultar_planificacion(): void
+    public function test_superadmin_admin_revisor_y_auditor_interno_pueden_consultar_planificacion(): void
     {
         $this->seed();
 
@@ -34,10 +34,10 @@ class DatabaseSeederTest extends TestCase
         $administrador->forceFill(['must_change_password' => false])->save();
         $revisor = User::where('username', 'revisor.mef')->firstOrFail();
         $revisor->forceFill(['must_change_password' => false])->save();
-        $auditor = User::where('username', 'auditor.mef')->firstOrFail();
-        $auditor->forceFill(['must_change_password' => false])->save();
+        $auditorInterno = User::where('username', 'auditor.mef')->firstOrFail();
+        $auditorInterno->forceFill(['must_change_password' => false])->save();
 
-        foreach ([$superadministrador, $administrador, $revisor, $auditor] as $usuario) {
+        foreach ([$superadministrador, $administrador, $revisor, $auditorInterno] as $usuario) {
             foreach ($rutas as $ruta) {
                 $this->actingAs($usuario)->get(route($ruta))->assertOk();
             }
@@ -51,7 +51,7 @@ class DatabaseSeederTest extends TestCase
             ->assertDontSee($planOtraEntidad->nombre);
         $this->get(route('planificacion.plan.show', $planOtraEntidad))->assertForbidden();
 
-        foreach ([$revisor, $auditor] as $usuario) {
+        foreach ([$revisor, $auditorInterno] as $usuario) {
             $this->actingAs($usuario)->get(route('planificacion.plan.create'))->assertForbidden();
         }
     }

@@ -22,7 +22,6 @@ class UsuarioTest extends TestCase
         Rol::create(['nombre_rol' => 'super_administrador', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'administrador', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'operativo', 'descripcion' => 'Test']);
-        Rol::create(['nombre_rol' => 'auditor', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'revisor_institucional', 'descripcion' => 'Test']);
         Rol::create(['nombre_rol' => 'auditor_interno', 'descripcion' => 'Test']);
 

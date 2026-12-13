@@ -28,7 +28,7 @@ class UsuarioController extends Controller
         $entidad = Entidad::findOrFail($auth->entidad_id);
 
         $query = $entidad->usuarios()
-            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', [...self::ROLES_INSTITUCIONALES, 'auditor']))
+            ->whereHas('rol', fn ($q) => $q->whereIn('nombre_rol', self::ROLES_INSTITUCIONALES))
             ->with('rol');
 
         UsuarioFilter::aplicar($query, $request);
@@ -38,7 +38,7 @@ class UsuarioController extends Controller
             ? $query->withTrashed()->orderBy('apellidos')->paginate(10)
             : $query->orderBy('apellidos')->paginate(10);
 
-        $roles = Rol::whereIn('nombre_rol', [...self::ROLES_INSTITUCIONALES, 'auditor'])->get();
+        $roles = Rol::whereIn('nombre_rol', self::ROLES_INSTITUCIONALES)->get();
 
         return view('admin.usuarios.index', compact('usuarios', 'entidad', 'roles'));
     }
@@ -84,11 +84,7 @@ class UsuarioController extends Controller
         /** @var User $auth */
         $auth = Auth::user();
         $entidad = Entidad::findOrFail($auth->entidad_id);
-        $rolesPermitidos = self::ROLES_INSTITUCIONALES;
-        if ($user->rol?->nombre_rol === 'auditor') {
-            $rolesPermitidos[] = 'auditor';
-        }
-        $roles = Rol::whereIn('nombre_rol', $rolesPermitidos)->get();
+        $roles = Rol::whereIn('nombre_rol', self::ROLES_INSTITUCIONALES)->get();
 
         return view('admin.usuarios.edit', compact('user', 'roles', 'entidad'));
     }

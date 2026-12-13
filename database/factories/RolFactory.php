@@ -13,7 +13,8 @@ class RolFactory extends Factory
                 'super_administrador',
                 'administrador',
                 'operativo',
-                'auditor',
+                'revisor_institucional',
+                'auditor_interno',
             ]),
             'descripcion' => fake()->sentence(),
         ];

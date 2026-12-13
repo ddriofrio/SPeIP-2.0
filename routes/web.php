@@ -95,7 +95,7 @@ Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function 
         });
 
     // ── PLANIFICACIÓN (consulta por entidad; escritura solo operativo) ──
-    Route::middleware('role:super_administrador,administrador,operativo,revisor_institucional,auditor,auditor_interno')
+    Route::middleware('role:super_administrador,administrador,operativo,revisor_institucional,auditor_interno')
         ->prefix('planificacion')
         ->name('planificacion.')
         ->group(function () {
@@ -173,7 +173,7 @@ Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function 
         });
 
     // Seguimientos: consulta para administración, auditoría y revisión; CRUD del revisor institucional.
-    Route::middleware('role:super_administrador,administrador,operativo,auditor,auditor_interno,revisor_institucional')
+    Route::middleware('role:super_administrador,administrador,operativo,auditor_interno,revisor_institucional')
         ->prefix('planificacion')
         ->name('planificacion.')
         ->group(function () {

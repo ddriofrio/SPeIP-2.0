@@ -40,7 +40,8 @@ class AuthenticatedSessionController extends Controller
             'super_administrador' => redirect()->route('dashboard'),
             'administrador' => redirect()->route('admin.usuarios.index'),
             'operativo' => redirect()->route('planificacion.plan.index'),
-            default => redirect()->route('planificacion.plan.index'),
+            'revisor_institucional' => redirect()->route('planificacion.seguimiento.index'),
+            'auditor_interno' => redirect()->route('auditoria.bitacora.index'),
         };
     }
 

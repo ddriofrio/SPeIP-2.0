@@ -16,7 +16,7 @@ class PlanificacionAccess
             return $user->entidad_id !== null && (int) $user->entidad_id === $entidadId;
         }
 
-        if ($user->esRevisorInstitucional() || $user->esAuditor()) {
+        if ($user->esRevisorInstitucional() || $user->esAuditorInterno()) {
             return $user->entidad_id !== null && (int) $user->entidad_id === $entidadId;
         }
 

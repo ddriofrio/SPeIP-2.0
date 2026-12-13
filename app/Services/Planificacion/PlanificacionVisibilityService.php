@@ -32,7 +32,7 @@ class PlanificacionVisibilityService
             return $this->porEntidad($query, (int) $user->entidad_id, $relacionEntidad, $entidadDirecta);
         }
 
-        if ($user->esRevisorInstitucional() || $user->esAuditor()) {
+        if ($user->esRevisorInstitucional() || $user->esAuditorInterno()) {
             if ($user->entidad_id === null) {
                 return $query->whereRaw('1 = 0');
             }

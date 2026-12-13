@@ -32,7 +32,7 @@ class EntidadesPublicasSeeder extends Seeder
             'admin' => ['cedula' => '1700000101', 'nombres' => 'Carlos Andrés', 'apellidos' => 'Salazar Vega', 'cargo' => 'Director/a Administrativo/a'],
             'operativo' => ['cedula' => '1700000102', 'nombres' => 'María Fernanda', 'apellidos' => 'Torres Cabrera', 'cargo' => 'Analista de Planificación'],
             'revisor' => ['cedula' => '1700000109', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Revisor MEF', 'cargo' => 'Revisor/a Institucional'],
-            'auditor' => ['cedula' => '1700000110', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MEF', 'cargo' => 'Auditor/a Interno/a'],
+            'auditor_interno' => ['cedula' => '1700000110', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MEF', 'cargo' => 'Auditor/a Interno/a'],
         ],
         [
             'ruc' => '1760001120001',
@@ -42,7 +42,7 @@ class EntidadesPublicasSeeder extends Seeder
             'admin' => ['cedula' => '1700000103', 'nombres' => 'Diego Alejandro', 'apellidos' => 'Ramírez Ponce', 'cargo' => 'Director/a Administrativo/a'],
             'operativo' => ['cedula' => '1700000104', 'nombres' => 'Gabriela Estefanía', 'apellidos' => 'Morales Reyes', 'cargo' => 'Analista de Planificación'],
             'revisor' => ['cedula' => '1700000111', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Revisor MSP', 'cargo' => 'Revisor/a Institucional'],
-            'auditor' => ['cedula' => '1700000112', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MSP', 'cargo' => 'Auditor/a Interno/a'],
+            'auditor_interno' => ['cedula' => '1700000112', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MSP', 'cargo' => 'Auditor/a Interno/a'],
         ],
         [
             'ruc' => '1760001040001',
@@ -52,7 +52,7 @@ class EntidadesPublicasSeeder extends Seeder
             'admin' => ['cedula' => '1700000105', 'nombres' => 'Paúl Sebastián', 'apellidos' => 'Chávez Aguilar', 'cargo' => 'Director/a Administrativo/a'],
             'operativo' => ['cedula' => '1700000106', 'nombres' => 'Andrea Nicole', 'apellidos' => 'Herrera Salinas', 'cargo' => 'Analista de Planificación'],
             'revisor' => ['cedula' => '1700000113', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Revisor MINEDUC', 'cargo' => 'Revisor/a Institucional'],
-            'auditor' => ['cedula' => '1700000114', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MINEDUC', 'cargo' => 'Auditor/a Interno/a'],
+            'auditor_interno' => ['cedula' => '1700000114', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MINEDUC', 'cargo' => 'Auditor/a Interno/a'],
         ],
         [
             'ruc' => '1768150940001',
@@ -62,7 +62,7 @@ class EntidadesPublicasSeeder extends Seeder
             'admin' => ['cedula' => '1700000107', 'nombres' => 'Jorge Luis', 'apellidos' => 'Peñafiel Ortiz', 'cargo' => 'Director/a Administrativo/a'],
             'operativo' => ['cedula' => '1700000108', 'nombres' => 'Valeria Isabel', 'apellidos' => 'Guerrero Naranjo', 'cargo' => 'Analista de Planificación'],
             'revisor' => ['cedula' => '1700000115', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Revisor MDT', 'cargo' => 'Revisor/a Institucional'],
-            'auditor' => ['cedula' => '1700000116', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MDT', 'cargo' => 'Auditor/a Interno/a'],
+            'auditor_interno' => ['cedula' => '1700000116', 'nombres' => 'Usuario de prueba', 'apellidos' => 'Auditor MDT', 'cargo' => 'Auditor/a Interno/a'],
         ],
     ];
 
@@ -71,7 +71,7 @@ class EntidadesPublicasSeeder extends Seeder
         $rolAdmin = Rol::where('nombre_rol', 'administrador')->firstOrFail();
         $rolOperativo = Rol::where('nombre_rol', 'operativo')->firstOrFail();
         $rolRevisor = Rol::where('nombre_rol', 'revisor_institucional')->firstOrFail();
-        $rolAuditor = Rol::where('nombre_rol', 'auditor_interno')->firstOrFail();
+        $rolAuditorInterno = Rol::where('nombre_rol', 'auditor_interno')->firstOrFail();
 
         foreach (self::ENTIDADES as $datos) {
             $entidad = Entidad::updateOrCreate(
@@ -87,9 +87,9 @@ class EntidadesPublicasSeeder extends Seeder
             $admin = $this->crearUsuario($entidad, $rolAdmin, $datos['slug'], $datos['dominio'], $datos['admin']);
             $operativo = $this->crearUsuario($entidad, $rolOperativo, $datos['slug'], $datos['dominio'], $datos['operativo']);
             $revisor = $this->crearUsuario($entidad, $rolRevisor, $datos['slug'], $datos['dominio'], $datos['revisor']);
-            $auditor = $this->crearUsuario($entidad, $rolAuditor, $datos['slug'], $datos['dominio'], $datos['auditor']);
+            $auditorInterno = $this->crearUsuario($entidad, $rolAuditorInterno, $datos['slug'], $datos['dominio'], $datos['auditor_interno']);
 
-            $this->command?->info("{$entidad->razon_social}: administrador \"{$admin->email}\", operativo \"{$operativo->email}\", revisor \"{$revisor->email}\", auditor interno \"{$auditor->email}\".");
+            $this->command?->info("{$entidad->razon_social}: administrador \"{$admin->email}\", operativo \"{$operativo->email}\", revisor \"{$revisor->email}\", auditor interno \"{$auditorInterno->email}\".");
         }
     }
 
