@@ -2,28 +2,11 @@
 
 @section('title', 'Bitácora de auditoría')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/bitacora.css') }}?v={{ filemtime(public_path('css/bitacora.css')) }}">
+@endpush
+
 @section('content')
-<style>
-    .audit-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(26,58,92,.08);overflow:hidden}
-    .audit-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem}
-    .audit-heading h1{font-size:1.35rem;color:#1A3A5C;margin-bottom:.35rem}
-    .audit-heading p,.audit-muted{color:#718096}
-    .audit-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.85rem;background:#fff;padding:1rem;border-radius:12px;margin-bottom:1.25rem;box-shadow:0 2px 12px rgba(26,58,92,.06)}
-    .audit-filters label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#1A3A5C;margin-bottom:.35rem}
-    .audit-filters input,.audit-filters select{width:100%;height:42px;padding:.55rem .7rem;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#1A3A5C;font:inherit}
-    .audit-actions{display:flex;align-items:end;gap:.5rem}
-    .audit-button{height:42px;padding:0 .9rem;border:0;border-radius:8px;background:#1A3A5C;color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap}
-    .audit-button.secondary{background:#EAF0F6;color:#1A3A5C}
-    .audit-table-wrap{overflow-x:auto}
-    .audit-table{width:100%;border-collapse:collapse;min-width:1050px}
-    .audit-table th{background:#1A3A5C;color:#fff;text-align:left;padding:.85rem .75rem;font-size:.82rem}
-    .audit-table td{padding:.8rem .75rem;border-bottom:1px solid #E8EEF4;color:#334E68;font-size:.82rem;vertical-align:top}
-    .audit-table tr:last-child td{border-bottom:0}
-    .audit-badge{display:inline-block;border-radius:999px;padding:.2rem .5rem;background:#EAF4F8;color:#1A3A5C;font-size:.72rem;font-weight:700}
-    .audit-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.76rem;overflow-wrap:anywhere}
-    .audit-pagination{padding:1rem}
-    @media(max-width:640px){.audit-heading{display:block}.audit-actions{grid-column:1/-1}}
-</style>
 
 <div class="audit-heading">
     <div>
@@ -118,7 +101,7 @@
                         <td class="audit-code">{{ $evento->ip ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="{{ auth()->user()->esSuperAdmin() ? 8 : 7 }}" class="audit-muted" style="text-align:center;padding:2rem">No hay eventos que coincidan con estos filtros.</td></tr>
+                    <tr><td colspan="{{ auth()->user()->esSuperAdmin() ? 8 : 7 }}" class="audit-muted empty-state" >No hay eventos que coincidan con estos filtros.</td></tr>
                 @endforelse
             </tbody>
         </table>
