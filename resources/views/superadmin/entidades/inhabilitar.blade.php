@@ -1,4 +1,11 @@
 @extends('layouts.app-simple')
+
+@push('styles')
+    <link
+        rel="stylesheet"
+        href="{{ asset('css/modules/entidad.css') }}?v={{ filemtime(public_path('css/modules/entidad.css')) }}">
+@endpush
+
 @section('title', 'Inhabilitar entidad')
 
 @section('content')

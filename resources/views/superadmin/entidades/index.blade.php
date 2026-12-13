@@ -1,71 +1,119 @@
 @extends('layouts.app-simple')
+
+@push('styles')
+    <link
+        rel="stylesheet"
+        href="{{ asset('css/modules/entidad.css') }}?v={{ filemtime(public_path('css/modules/entidad.css')) }}">
+@endpush
+
 @section('title', 'Entidades')
 
 @section('content')
-<div class="flex items-center justify-between mt-6 mb-4">
-    <h1 class="text-xl font-bold text-[#1A3A5C]">Entidades registradas</h1>
-    <a href="{{ route('superadmin.entidades.create') }}"
-       class="bg-[#1A3A5C] text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-[#122847]">
+<div class="entidad-index__header">
+    <h1 class="entidad-index__title">Entidades registradas</h1>
+    <a href="{{ route('superadmin.entidades.create') }}" class="entidad-index__create-button">
         + Nueva entidad
     </a>
 </div>
 
-<div class="bg-white rounded-xl shadow overflow-hidden">
-    <table class="w-full text-sm">
-        <thead class="bg-[#1A3A5C] text-white">
+<section class="entidad-index__filter-card" aria-labelledby="entidad-filter-title">
+    <h2 id="entidad-filter-title" class="entidad-index__filter-title">Filtrar entidades</h2>
+
+    <form method="GET" action="{{ route('superadmin.entidades.index') }}" class="entidad-index__filters">
+        <div class="entidad-index__filter-field entidad-index__filter-field--search">
+            <label for="buscar" class="entidad-index__filter-label">Razón social o RUC</label>
+            <input
+                id="buscar"
+                name="buscar"
+                type="search"
+                value="{{ request('buscar') }}"
+                placeholder="Escribe una razón social o RUC"
+                class="entidad-index__filter-control">
+        </div>
+
+        <div class="entidad-index__filter-field">
+            <label for="tipo_entidad" class="entidad-index__filter-label">Tipo de entidad</label>
+            <select id="tipo_entidad" name="tipo_entidad" class="entidad-index__filter-control">
+                <option value="">Todos los tipos</option>
+                @foreach($tipos as $tipo)
+                    <option value="{{ $tipo }}" @selected(request('tipo_entidad') === $tipo)>{{ $tipo }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="entidad-index__filter-field">
+            <label for="estado" class="entidad-index__filter-label">Estado</label>
+            <select id="estado" name="estado" class="entidad-index__filter-control">
+                <option value="">Todos los estados</option>
+                <option value="activa" @selected(request('estado') === 'activa')>Activa</option>
+                <option value="inactiva" @selected(request('estado') === 'inactiva')>Inactiva</option>
+                <option value="inhabilitada" @selected(request('estado') === 'inhabilitada')>Inhabilitada</option>
+            </select>
+        </div>
+
+        <div class="entidad-index__filter-actions">
+            <button type="submit" class="entidad-index__filter-button">Buscar</button>
+            <a href="{{ route('superadmin.entidades.index') }}" class="entidad-index__reset-button">Limpiar</a>
+        </div>
+    </form>
+</section>
+
+<div class="entidad-index__table-scroll">
+    <table class="entidad-index__table">
+        <thead>
             <tr>
-                <th class="px-4 py-3 text-left">RUC</th>
-                <th class="px-4 py-3 text-left">Razón social</th>
-                <th class="px-4 py-3 text-left">Tipo</th>
-                <th class="px-4 py-3 text-left">Administrador</th>
-                <th class="px-4 py-3 text-left">Estado</th>
-                <th class="px-4 py-3 text-left">Acciones</th>
+                <th scope="col">RUC</th>
+                <th scope="col">Razón social</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Administrador</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+        <tbody>
             @forelse($entidades as $entidad)
                 @php $admin = $entidad->usuarios->first(); @endphp
-                <tr class="hover:bg-gray-50 {{ $entidad->trashed() ? 'opacity-50' : '' }}">
-                    <td class="px-4 py-3 font-mono text-xs">{{ $entidad->ruc }}</td>
-                    <td class="px-4 py-3 font-medium">{{ $entidad->razon_social }}</td>
-                    <td class="px-4 py-3 text-gray-500 text-xs">{{ $entidad->tipo_entidad }}</td>
-                    <td class="px-4 py-3">
+                <tr class="entidad-index__row {{ $entidad->trashed() ? 'entidad-index__row--disabled' : '' }}">
+                    <td class="entidad-index__cell entidad-index__ruc">{{ $entidad->ruc }}</td>
+                    <td class="entidad-index__cell entidad-index__name">{{ $entidad->razon_social }}</td>
+                    <td class="entidad-index__cell entidad-index__type">{{ $entidad->tipo_entidad }}</td>
+                    <td class="entidad-index__cell">
                         @if($admin)
-                            <span class="text-[#1A3A5C] font-medium">{{ $admin->nombre_completo }}</span>
+                            <span class="entidad-index__admin">{{ $admin->nombre_completo }}</span>
                         @else
-                            <span class="text-orange-500 text-xs font-semibold">Sin administrador</span>
+                            <span class="entidad-index__no-admin">Sin administrador</span>
                         @endif
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="entidad-index__cell">
                         @if($entidad->trashed())
-                            <span class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full">Inhabilitada</span>
+                            <span class="entidad-index__status entidad-index__status--disabled">Inhabilitada</span>
                         @elseif($entidad->estado)
-                            <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full">Activa</span>
+                            <span class="entidad-index__status entidad-index__status--active">Activa</span>
                         @else
-                            <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">Inactiva</span>
+                            <span class="entidad-index__status entidad-index__status--inactive">Inactiva</span>
                         @endif
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="entidad-index__cell entidad-index__actions-cell">
                         @unless($entidad->trashed())
-                            <div class="flex gap-2">
+                            <div class="entidad-index__actions">
                                 <a href="{{ route('superadmin.entidades.show', $entidad) }}"
-                                   class="text-xs text-blue-600 hover:underline">Ver</a>
+                                   class="entidad-index__action entidad-index__action--view">Ver</a>
                                 <a href="{{ route('superadmin.entidades.edit', $entidad) }}"
-                                   class="text-xs text-yellow-600 hover:underline">Editar</a>
+                                   class="entidad-index__action entidad-index__action--edit">Editar</a>
                                 @if(!$admin)
                                     <a href="{{ route('superadmin.entidades.crearAdmin', $entidad) }}"
-                                       class="text-xs text-green-600 hover:underline">Asignar admin</a>
+                                       class="entidad-index__action entidad-index__action--assign">Asignar admin</a>
                                 @endif
                                 <a href="{{ route('superadmin.entidades.inhabilitarForm', $entidad) }}"
-                                   class="text-xs text-red-600 hover:underline">Inhabilitar</a>
+                                   class="entidad-index__action entidad-index__action--disable">Inhabilitar</a>
                             </div>
                         @endunless
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-gray-400">
-                        No hay entidades registradas aún.
+                    <td colspan="6" class="entidad-index__empty">
+                        No hay entidades que coincidan con los filtros.
                     </td>
                 </tr>
             @endforelse
@@ -73,5 +121,5 @@
     </table>
 </div>
 
-<div class="mt-4">{{ $entidades->links() }}</div>
+<div class="entidad-index__pagination">{{ $entidades->links() }}</div>
 @endsection

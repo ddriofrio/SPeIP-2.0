@@ -9,22 +9,47 @@ use App\Http\Requests\SuperAdmin\EntidadRequest;
 use App\Models\Entidad;
 use App\Services\PasswordService;
 use App\Services\SuperAdmin\EntidadService;
+use Illuminate\Http\Request;
 
 class EntidadController extends Controller
 {
     public function __construct(private readonly EntidadService $entidades) {}
 
     // ── INDEX ─────────────────────────────────────────────────
-    public function index()
+    public function index(Request $request)
     {
-        $entidades = Entidad::withTrashed()
+        $consulta = Entidad::withTrashed()
             ->with(['usuarios' => fn ($q) => $q->whereHas('rol',
                 fn ($r) => $r->where('nombre_rol', 'administrador')
-            )])
-            ->orderBy('razon_social')
-            ->paginate(10);
+            )]);
 
-        return view('superadmin.entidades.index', compact('entidades'));
+        if ($request->filled('buscar')) {
+            $busqueda = trim($request->string('buscar')->toString());
+
+            $consulta->where(function ($query) use ($busqueda) {
+                $query->where('razon_social', 'like', "%{$busqueda}%")
+                    ->orWhere('ruc', 'like', "%{$busqueda}%");
+            });
+        }
+
+        if (in_array($request->input('tipo_entidad'), EntidadRequest::TIPOS, true)) {
+            $consulta->where('tipo_entidad', $request->input('tipo_entidad'));
+        }
+
+        match ($request->input('estado')) {
+            'activa' => $consulta->where('estado', true)->whereNull('deleted_at'),
+            'inactiva' => $consulta->where('estado', false)->whereNull('deleted_at'),
+            'inhabilitada' => $consulta->onlyTrashed(),
+            default => null,
+        };
+
+        $entidades = $consulta
+            ->orderBy('razon_social')
+            ->paginate(10)
+            ->withQueryString();
+        $tipos = EntidadRequest::TIPOS;
+
+        return view('superadmin.entidades.index', compact('entidades', 'tipos'));
     }
 
     // ── CREATE ────────────────────────────────────────────────

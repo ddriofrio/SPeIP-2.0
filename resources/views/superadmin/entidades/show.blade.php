@@ -1,21 +1,26 @@
 @extends('layouts.app-simple')
+
+@push('styles')
+    <link
+        rel="stylesheet"
+        href="{{ asset('css/modules/entidad.css') }}?v={{ filemtime(public_path('css/modules/entidad.css')) }}">
+@endpush
+
 @section('title', 'Detalle de entidad')
 
 @section('content')
-<div class="mb-4 flex items-center justify-between">
+<div class="entidad-show__header">
     <div>
-        <a href="{{ route('superadmin.entidades.index') }}" class="text-sm text-gray-500 hover:underline">← Volver</a>
-        <h2 class="text-lg font-bold text-[#1A3A5C] mt-1">{{ $entidad->razon_social }}</h2>
-        <p class="text-xs text-gray-400">RUC: {{ $entidad->ruc }} · {{ $entidad->tipo_entidad }}</p>
+        <a href="{{ route('superadmin.entidades.index') }}" class="entidad-show__back-link">← Volver</a>
+        <h2 class="entidad-show__title">{{ $entidad->razon_social }}</h2>
+        <p class="entidad-show__subtitle">RUC: {{ $entidad->ruc }} · {{ $entidad->tipo_entidad }}</p>
     </div>
-    <div class="flex gap-2">
-        <a href="{{ route('superadmin.entidades.edit', $entidad) }}"
-           style="background:#C8922A;color:white;padding:0.4rem 1rem;border-radius:8px;font-size:0.8rem;font-weight:700;text-decoration:none;">
+    <div class="entidad-show__header-actions">
+        <a href="{{ route('superadmin.entidades.edit', $entidad) }}" class="entidad-show__edit-button">
             Editar
         </a>
         @if(!$administrador)
-            <a href="{{ route('superadmin.entidades.crearAdmin', $entidad) }}"
-               style="background:#1A3A5C;color:white;padding:0.4rem 1rem;border-radius:8px;font-size:0.8rem;font-weight:700;text-decoration:none;">
+            <a href="{{ route('superadmin.entidades.crearAdmin', $entidad) }}" class="entidad-show__assign-button">
                 Asignar administrador
             </a>
         @endif
@@ -23,35 +28,35 @@
 </div>
 
 {{-- Datos de la entidad --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1rem;">
-    <h3 style="font-size:0.8rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;">
+<div class="surface-panel entidad-show__panel entidad-show__panel--bottom">
+    <h3 class="entidad-show__section-label">
         Datos de la entidad
     </h3>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+    <div class="entidad-show__detail-grid">
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Razón social</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $entidad->razon_social }}</p>
+            <p class="section-label">Razón social</p>
+            <p class="text-primary-title">{{ $entidad->razon_social }}</p>
         </div>
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">RUC</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;font-family:monospace;">{{ $entidad->ruc }}</p>
+            <p class="section-label">RUC</p>
+            <p class="identifier-text">{{ $entidad->ruc }}</p>
         </div>
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Tipo</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $entidad->tipo_entidad }}</p>
+            <p class="section-label">Tipo</p>
+            <p class="text-primary-title">{{ $entidad->tipo_entidad }}</p>
         </div>
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Correo institucional</p>
-            <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $entidad->correo_institucional }}</p>
+            <p class="section-label">Correo institucional</p>
+            <p class="text-primary-title">{{ $entidad->correo_institucional }}</p>
         </div>
         <div>
-            <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Estado</p>
+            <p class="section-label">Estado</p>
             @if($entidad->estado)
-                <span style="background:#F0FDF4;color:#166534;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
+                <span class="status-badge-success--regular">
                     Activa
                 </span>
             @else
-                <span style="background:#FEF2F2;color:#991B1B;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">
+                <span class="entidad-show__inactive-status">
                     Inactiva
                 </span>
             @endif
@@ -60,40 +65,39 @@
 </div>
 
 {{-- Administrador --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1rem;">
-    <h3 style="font-size:0.8rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;">
+<div class="surface-panel entidad-show__panel entidad-show__panel--bottom">
+    <h3 class="entidad-show__section-label">
         Administrador de la entidad
     </h3>
     @if($administrador)
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <div class="entidad-show__detail-grid">
             <div>
-                <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Nombre</p>
-                <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $administrador->nombre_completo }}</p>
+                <p class="section-label">Nombre</p>
+                <p class="text-primary-title">{{ $administrador->nombre_completo }}</p>
             </div>
             <div>
-                <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Cédula</p>
-                <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;font-family:monospace;">{{ $administrador->cedula }}</p>
+                <p class="section-label">Cédula</p>
+                <p class="identifier-text">{{ $administrador->cedula }}</p>
             </div>
             <div>
-                <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Correo</p>
-                <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $administrador->email }}</p>
+                <p class="section-label">Correo</p>
+                <p class="text-primary-title">{{ $administrador->email }}</p>
             </div>
             <div>
-                <p style="font-size:0.7rem;color:#718096;text-transform:uppercase;letter-spacing:0.06em;">Cargo</p>
-                <p style="font-size:0.9rem;font-weight:600;color:#1A3A5C;">{{ $administrador->cargo }}</p>
+                <p class="section-label">Cargo</p>
+                <p class="text-primary-title">{{ $administrador->cargo }}</p>
             </div>
         </div>
-        <div style="margin-top:0.75rem;">
+        <div class="entidad-show__administrator-actions">
             <a href="{{ route('superadmin.entidades.editAdmin', $entidad) }}"
-               style="font-size:0.8rem;color:#C8922A;text-decoration:underline;">
+                class="entidad-show__admin-edit-link">
                 Editar administrador
             </a>
         </div>
     @else
-        <div style="text-align:center;padding:1rem;color:#718096;font-size:0.85rem;">
+        <div class="entidad-show__empty-admin">
             Esta entidad no tiene administrador asignado.
-            <a href="{{ route('superadmin.entidades.crearAdmin', $entidad) }}"
-               style="color:#1A3A5C;font-weight:700;text-decoration:underline;margin-left:0.5rem;">
+            <a href="{{ route('superadmin.entidades.crearAdmin', $entidad) }}" class="entidad-show__assign-link">
                 Asignar ahora
             </a>
         </div>
@@ -101,35 +105,37 @@
 </div>
 
 {{-- Usuarios --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;">
-    <h3 style="font-size:0.8rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;">
+<div class="surface-panel entidad-show__panel entidad-show__section">
+    <h3 class="entidad-show__section-label">
         Usuarios registrados ({{ $usuarios->count() }})
     </h3>
     @if($usuarios->count())
-        <table style="width:100%;font-size:0.85rem;border-collapse:collapse;">
-            <thead>
-                <tr style="background:#F8FAFC;border-bottom:1px solid #E2E8F0;">
-                    <th style="padding:0.5rem 0.75rem;text-align:left;color:#64748B;font-size:0.7rem;text-transform:uppercase;">Nombre</th>
-                    <th style="padding:0.5rem 0.75rem;text-align:left;color:#64748B;font-size:0.7rem;text-transform:uppercase;">Correo</th>
-                    <th style="padding:0.5rem 0.75rem;text-align:left;color:#64748B;font-size:0.7rem;text-transform:uppercase;">Rol</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($usuarios as $u)
-                    <tr style="border-bottom:1px solid #F1F5F9;">
-                        <td style="padding:0.5rem 0.75rem;font-weight:500;color:#1A3A5C;">{{ $u->nombre_completo }}</td>
-                        <td style="padding:0.5rem 0.75rem;color:#64748B;">{{ $u->email }}</td>
-                        <td style="padding:0.5rem 0.75rem;">
-                            <span style="background:#EAF4F8;color:#1A3A5C;font-size:0.7rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:100px;">
-                                {{ ucwords(str_replace('_', ' ', $u->rol->nombre_rol)) }}
-                            </span>
-                        </td>
+        <div class="entidad-show__table-scroll">
+            <table class="table-base entidad-show__table">
+                <thead>
+                    <tr class="entidad-show__table-heading">
+                        <th class="entidad-show__table-heading-cell">Nombre</th>
+                        <th class="entidad-show__table-heading-cell">Correo</th>
+                        <th class="entidad-show__table-heading-cell">Rol</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach($usuarios as $u)
+                        <tr class="entidad-show__table-row">
+                            <td class="entidad-show__user-name">{{ $u->nombre_completo }}</td>
+                            <td class="entidad-show__user-email">{{ $u->email }}</td>
+                            <td class="entidad-show__role-cell">
+                                <span class="entidad-show__role-badge">
+                                    {{ ucwords(str_replace('_', ' ', $u->rol->nombre_rol)) }}
+                                </span>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @else
-        <p style="color:#718096;font-size:0.85rem;text-align:center;padding:0.75rem;">
+        <p class="entidad-show__empty-users">
             No hay usuarios registrados en esta entidad.
         </p>
     @endif
