@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Entidad;
+use App\Models\PlanInstitucional;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -22,7 +23,7 @@ class WelcomePageTest extends TestCase
             ->assertSee('Instituciones activas')
             ->assertSee('Usuarios activos')
             ->assertSee('Proyectos registrados')
-            ->assertSee('Alineaciones con ODS')
+            ->assertSee('Planes activos')
             ->assertSee('Secretaría Nacional de Planificación')
             ->assertSee('¿Qué hace la Secretaría?')
             ->assertSee('¿Por qué es importante?')
@@ -51,6 +52,8 @@ class WelcomePageTest extends TestCase
         $estadisticas = $respuesta->viewData('estadisticas');
         $this->assertSame(Entidad::where('estado', true)->count(), $estadisticas['instituciones_activas']);
         $this->assertSame(User::where('estado', true)->count(), $estadisticas['usuarios_activos']);
+        $this->assertSame(PlanInstitucional::where('estado', true)->count(), $estadisticas['planes_activos']);
+        $this->assertArrayNotHasKey('alineaciones_ods', $estadisticas);
         $this->assertArrayNotHasKey('seguimientos_por_estado', $estadisticas);
         $this->assertArrayNotHasKey('seguimientos_aprobados', $estadisticas);
     }

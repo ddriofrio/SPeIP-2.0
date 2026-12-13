@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\Dashboard\ResumenDashboardService;
+use App\Services\Welcome\EstadisticasPublicasService;
 use Illuminate\Contracts\View\View;
 
 class WelcomeController extends Controller
 {
-    public function __invoke(ResumenDashboardService $resumenDashboard): View
+    public function __invoke(EstadisticasPublicasService $estadisticasPublicas): View
     {
         return view('welcome', [
-            'estadisticas' => $resumenDashboard->publico(),
+            'estadisticas' => $estadisticasPublicas->paraPortada(),
         ]);
     }
 }
