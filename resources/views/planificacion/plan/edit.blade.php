@@ -1,89 +1,92 @@
 @extends('layouts.app-simple')
 @section('title', 'Editar Plan')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/plan.css') }}?v={{ filemtime(public_path('css/modules/plan.css')) }}">
+@endpush
 
 @section('content')
 <div class="mb-4">
-    <a href="{{ route('planificacion.plan.index') }}" style="font-size:0.85rem;color:#718096;text-decoration:none;">← Volver</a>
-    <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;margin-top:0.25rem;">Editar Plan Institucional</h2>
+    <a href="{{ route('planificacion.plan.index') }}" class="plan-edit__style-001">← Volver</a>
+    <h2 class="plan-edit__style-002">Editar Plan Institucional</h2>
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.5rem;max-width:640px;">
+<div class="plan-edit__style-003">
     <form method="POST" action="{{ route('planificacion.plan.update', $plan) }}">
         @csrf
         @method('PUT')
-        <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="plan-edit__style-004">
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Nombre del plan</label>
+                <label class="plan-edit__style-005">Nombre del plan</label>
                 <input type="text" name="nombre" value="{{ old('nombre', $plan->nombre) }}"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
-                @error('nombre')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                     class="plan-edit__style-006">
+                @error('nombre')<p class="plan-edit__style-007">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Descripción</label>
+                <label class="plan-edit__style-005">Descripción</label>
                 <textarea name="descripcion" rows="3"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('descripcion', $plan->descripcion) }}</textarea>
+                     class="plan-edit__style-006">{{ old('descripcion', $plan->descripcion) }}</textarea>
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Misión</label>
+                <label class="plan-edit__style-005">Misión</label>
                 <textarea name="mision" rows="3"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('mision', $plan->mision) }}</textarea>
+                     class="plan-edit__style-006">{{ old('mision', $plan->mision) }}</textarea>
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Visión</label>
+                <label class="plan-edit__style-005">Visión</label>
                 <textarea name="vision" rows="3"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">{{ old('vision', $plan->vision) }}</textarea>
+                     class="plan-edit__style-006">{{ old('vision', $plan->vision) }}</textarea>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="plan-edit__style-008">
                 <div>
-                    <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Año inicio</label>
+                    <label class="plan-edit__style-005">Año inicio</label>
                     <input type="number" name="anio_inicio" value="{{ old('anio_inicio', $plan->anio_inicio) }}" min="2000"
-                        style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
+                         class="plan-edit__style-006">
                 </div>
                 <div>
-                    <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Año fin</label>
+                    <label class="plan-edit__style-005">Año fin</label>
                     <input type="number" name="anio_fin" value="{{ old('anio_fin', $plan->anio_fin) }}" min="2000"
-                        style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.875rem;outline:none;box-sizing:border-box;">
+                         class="plan-edit__style-006">
                 </div>
             </div>
 
             <div>
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
+                <label class="plan-edit__style-005">
                     ODS a los que contribuye este plan (opcional)
                 </label>
                 @if($misOds->isEmpty())
-                    <p style="font-size:0.8rem;color:#94A3B8;margin:0;">
+                    <p class="plan-edit__style-009">
                         Todavía no has registrado ningún ODS.
-                        <a href="{{ route('planificacion.ods.create') }}" style="color:#1A3A5C;font-weight:600;">Registrar uno</a>
+                        <a href="{{ route('planificacion.ods.create') }}" class="plan-edit__style-010">Registrar uno</a>
                     </p>
                 @else
-                    <div style="display:flex;flex-direction:column;gap:0.5rem;max-height:220px;overflow-y:auto;border:1.5px solid #e2e8f0;border-radius:8px;padding:0.75rem;">
+                    <div class="plan-edit__style-011">
                         @foreach($misOds as $od)
-                            <label style="display:flex;gap:0.5rem;align-items:flex-start;font-size:0.82rem;color:#374151;cursor:pointer;">
+                            <label class="plan-edit__style-012">
                                 <input type="checkbox" name="ods_seleccionados[]" value="{{ $od->id }}"
-                                    style="margin-top:0.2rem;"
-                                    {{ in_array($od->id, old('ods_seleccionados', $odsSeleccionados)) ? 'checked' : '' }}>
+
+                                    {{ in_array($od- class="plan-edit__style-013">id, old('ods_seleccionados', $odsSeleccionados)) ? 'checked' : '' }}>
                                 <span>ODS {{ $od->numero }}: {{ $od->nombre }}</span>
                             </label>
                         @endforeach
                     </div>
                 @endif
-                @error('ods_seleccionados')<p style="color:#ef4444;font-size:0.75rem;margin-top:0.25rem;">{{ $message }}</p>@enderror
+                @error('ods_seleccionados')<p class="plan-edit__style-007">{{ $message }}</p>@enderror
             </div>
 
         </div>
 
-        <div style="margin-top:1.5rem;display:flex;gap:0.75rem;">
+        <div class="plan-edit__style-014">
             <button type="submit"
-                style="background:#1A3A5C;color:white;font-weight:700;font-size:0.875rem;padding:0.6rem 1.5rem;border:none;border-radius:10px;cursor:pointer;">
+                 class="plan-edit__style-015">
                 Guardar cambios
             </button>
             <a href="{{ route('planificacion.plan.index') }}"
-               style="font-size:0.875rem;color:#64748B;padding:0.6rem 1rem;border:1px solid #d1d5db;border-radius:10px;text-decoration:none;">
+                class="plan-edit__style-016">
                 Cancelar
             </a>
         </div>

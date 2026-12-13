@@ -1,40 +1,57 @@
 @extends('layouts.app-simple')
 @section('title', 'Planes Institucionales')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/modules/plan.css') }}?v={{ filemtime(public_path('css/modules/plan.css')) }}">
+@endpush
 
 @section('content')
 
-{{-- BARRA DE BÚSQUEDA CON SELECTOR DE CRITERIO --}}
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:1.25rem;margin-bottom:1.25rem;">
+{{-- FILTROS DE PLANES INSTITUCIONALES --}}
+<section class="plan-index__style-001 plan-index__filters-card" aria-labelledby="plan-filters-title">
+    <h2 id="plan-filters-title" class="plan-index__filters-title">Filtros para planes institucionales</h2>
     <form method="GET" action="{{ route('planificacion.plan.index') }}">
-        @include('planificacion.partials.filtro_entidad')
-        <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
+        @if(isset($entidades) && $entidades->isNotEmpty())
+            <div class="plan-index__entity-filter">
+                <label for="entidad_id" class="plan-index__entity-filter-label">
+                    Entidad responsable del plan
+                </label>
+                <select id="entidad_id" name="entidad_id" class="plan-index__entity-filter-select" onchange="this.form.submit()">
+                    <option value="">Todas las entidades</option>
+                    @foreach($entidades as $entidad)
+                        <option value="{{ $entidad->id }}" {{ request('entidad_id') == $entidad->id ? 'selected' : '' }}>
+                            {{ $entidad->razon_social }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+        <div class="plan-index__style-002 plan-index__filter-controls">
 
-            <div style="min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
-                    Buscar por
+            <div class="plan-index__style-003 plan-index__filter-field">
+                <label for="criterio" class="plan-index__style-004">
+                    Criterio de búsqueda del plan
                 </label>
                 <select name="criterio" id="criterio" onchange="actualizarCampo()"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                     class="plan-index__style-005">
                     <option value="nombre" {{ request('criterio', 'nombre') === 'nombre' ? 'selected' : '' }}>Nombre</option>
                     <option value="estado" {{ request('criterio') === 'estado' ? 'selected' : '' }}>Estado</option>
                 </select>
             </div>
 
-            <div id="campo-texto" style="flex:1;min-width:200px;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
-                    Valor a buscar
+            <div id="campo-texto" class="plan-index__style-006 plan-index__filter-field">
+                <label for="valor" class="plan-index__style-004">
+                    Nombre del plan
                 </label>
-                <input type="text" name="valor" value="{{ request('valor') }}"
+                <input id="valor" type="text" name="valor" value="{{ request('valor') }}"
                     placeholder="Escribe el nombre del plan..."
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;box-sizing:border-box;">
+                     class="plan-index__style-007">
             </div>
 
-            <div id="campo-estado" style="flex:1;min-width:200px;display:none;">
-                <label style="display:block;font-size:0.7rem;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">
-                    Selecciona el estado
+            <div id="campo-estado" class="plan-index__filter-field plan-index__filter-field--status" hidden>
+                <label for="estado" class="plan-index__style-004">
+                    Estado del plan
                 </label>
-                <select name="estado"
-                    style="width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;outline:none;background:white;box-sizing:border-box;">
+                <select id="estado" name="estado" class="plan-index__style-005">
                     <option value="">-- Todos --</option>
                     <option value="activo" {{ request('estado') === 'activo' ? 'selected' : '' }}>Activo</option>
                     <option value="inactivo" {{ request('estado') === 'inactivo' ? 'selected' : '' }}>Inactivo</option>
@@ -42,83 +59,83 @@
                 </select>
             </div>
 
-            <div style="display:flex;gap:0.5rem;padding-bottom:1px;">
+            <div class="plan-index__style-009 plan-index__filter-actions">
                 <button type="submit"
-                    style="background:#1A3A5C;color:white;font-weight:700;font-size:0.8rem;padding:0.55rem 1.5rem;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;">
+                     class="plan-index__style-010">
                     Buscar
                 </button>
                 <a href="{{ route('planificacion.plan.index') }}"
-                    style="background:#F1F5F9;color:#64748B;font-weight:600;font-size:0.8rem;padding:0.55rem 1rem;border:1px solid #d1d5db;border-radius:8px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;">
+                     class="plan-index__style-011">
                     Limpiar
                 </a>
             </div>
 
         </div>
     </form>
-</div>
+</section>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+<div class="plan-index__style-012">
     <div>
-        <h2 style="font-size:1.1rem;font-weight:700;color:#1A3A5C;">
+        <h2 class="plan-index__style-013">
             @if(auth()->user()->esSuperAdmin())
                 {{ $entidades->firstWhere('id', request('entidad_id'))?->razon_social ?? 'Todas las entidades' }}
             @else
                 {{ auth()->user()->entidades()->first()->razon_social ?? 'Mi entidad' }}
             @endif
         </h2>
-        <p style="font-size:0.75rem;color:#718096;margin-top:2px;">{{ $planes->total() }} plan(es) encontrado(s)</p>
+        <p class="plan-index__style-014">{{ $planes->total() }} plan(es) encontrado(s)</p>
     </div>
     @if(auth()->user()->esOperativo())
 <a href="{{ route('planificacion.plan.create') }}"
-        style="background:#1A3A5C;color:white;font-size:0.85rem;font-weight:600;padding:0.5rem 1rem;border-radius:8px;text-decoration:none;">
+         class="plan-index__style-015">
         + Nuevo plan
     </a>
 @endif
 </div>
 
-<div style="background:white;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;">
-    <table style="width:100%;font-size:0.85rem;border-collapse:collapse;">
+<div class="plan-index__style-016">
+    <table class="plan-index__style-017">
         <thead>
-            <tr style="background:#1A3A5C;color:white;">
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Nombre</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Período</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Estado</th>
-                <th style="padding:0.75rem 1rem;text-align:left;font-weight:600;">Acciones</th>
+            <tr class="plan-index__style-018">
+                <th class="plan-index__style-019">Nombre</th>
+                <th class="plan-index__style-019">Período</th>
+                <th class="plan-index__style-019">Estado</th>
+                <th class="plan-index__style-019">Acciones</th>
             </tr>
         </thead>
         <tbody>
             @forelse($planes as $plan)
-            <tr style="border-bottom:1px solid #F1F5F9;">
-                <td style="padding:0.65rem 1rem;font-weight:500;color:#1A3A5C;">{{ $plan->nombre }}</td>
-                <td style="padding:0.65rem 1rem;color:#64748B;">{{ $plan->anio_inicio }} — {{ $plan->anio_fin }}</td>
-                <td style="padding:0.65rem 1rem;">
+            <tr class="plan-index__style-020">
+                <td class="plan-index__style-021">{{ $plan->nombre }}</td>
+                <td class="plan-index__style-022">{{ $plan->anio_inicio }} — {{ $plan->anio_fin }}</td>
+                <td class="plan-index__style-023">
                     @if($plan->estado)
-                    <span style="background:#F0FDF4;color:#166534;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Activo</span>
+                    <span class="plan-index__style-024">Activo</span>
                     @else
-                    <span style="background:#F1F5F9;color:#64748B;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px;">Inactivo</span>
+                    <span class="plan-index__style-025">Inactivo</span>
                     @endif
                 </td>
-                <td style="padding:0.65rem 1rem;">
+                <td class="plan-index__style-023">
                     @if(!$plan->trashed())
-                    <div style="display:flex;gap:0.75rem;">
-                        <a href="{{ route('planificacion.plan.show', $plan) }}" style="font-size:0.75rem;color:#2563EB;text-decoration:none;">Ver</a>
+                    <div class="plan-index__style-026">
+                        <a href="{{ route('planificacion.plan.show', $plan) }}" class="plan-index__style-027">Ver</a>
                         @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.plan.edit', $plan) }}" style="font-size:0.75rem;color:#C8922A;text-decoration:none;">Editar</a>
+<a href="{{ route('planificacion.plan.edit', $plan) }}" class="plan-index__style-028">Editar</a>
 @endif
                         @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.plan.inhabilitarForm', $plan) }}" style="font-size:0.75rem;color:#DC2626;text-decoration:none;">Inhabilitar</a>
+<a href="{{ route('planificacion.plan.inhabilitarForm', $plan) }}" class="plan-index__style-029">Inhabilitar</a>
 @endif
                     </div>
                     @else
-                    <span style="font-size:0.75rem;color:#CBD5E1;">—</span>
+                    <span class="plan-index__style-030">—</span>
                     @endif
                 </td>
             </tr>
             @empty
             <tr>
-                <td colspan="4" style="padding:2rem;text-align:center;color:#718096;">
+                <td colspan="4" class="plan-index__style-031">
                     No se encontraron planes. @if(auth()->user()->esOperativo())
-<a href="{{ route('planificacion.plan.create') }}" style="color:#1A3A5C;font-weight:600;">Crear el primero</a>
+<a href="{{ route('planificacion.plan.create') }}" class="plan-index__style-032">Crear el primero</a>
 @endif
                 </td>
             </tr>
@@ -127,23 +144,16 @@
     </table>
 </div>
 
-<div style="margin-top:1rem;">{{ $planes->links() }}</div>
+<div class="plan-index__style-033">{{ $planes->links() }}</div>
 
 <script>
     function actualizarCampo() {
         const criterio = document.getElementById('criterio').value;
-        document.getElementById('campo-texto').style.display = 'none';
-        document.getElementById('campo-estado').style.display = 'none';
+        const campoTexto = document.getElementById('campo-texto');
+        const campoEstado = document.getElementById('campo-estado');
 
-        if (criterio === 'nombre') {
-            document.getElementById('campo-texto').style.display = 'flex';
-            document.getElementById('campo-texto').style.flexDirection = 'column';
-            document.getElementById('campo-texto').style.flex = '1';
-        } else if (criterio === 'estado') {
-            document.getElementById('campo-estado').style.display = 'flex';
-            document.getElementById('campo-estado').style.flexDirection = 'column';
-            document.getElementById('campo-estado').style.flex = '1';
-        }
+        campoTexto.hidden = criterio !== 'nombre';
+        campoEstado.hidden = criterio !== 'estado';
     }
     document.addEventListener('DOMContentLoaded', actualizarCampo);
 </script>
