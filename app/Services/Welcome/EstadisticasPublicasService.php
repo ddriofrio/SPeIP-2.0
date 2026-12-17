@@ -20,7 +20,7 @@ class EstadisticasPublicasService
             'usuarios_activos' => User::query()
                 ->where('estado', true)
                 ->count(),
-            'proyectos_registrados' => Proyecto::withoutTrashed()
+            'proyectos_registrados' => Proyecto::query()
                 ->where('estado', true)
                 ->count(),
             'metas_registradas' => Meta::query()

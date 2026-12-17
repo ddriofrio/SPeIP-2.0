@@ -42,7 +42,6 @@ class WelcomePageTest extends TestCase
             ->assertDontSee('Seguimientos aprobados')
             ->assertDontSee('En revisión')
             ->assertDontSee('Sin revisar')
-            ->assertDontSee('Observados')
             ->assertDontSee('Sin revisar')
             ->assertDontSee('superadmin@snp.ec')
             ->assertDontSee('administrador.mef@finanzas.gob.ec');

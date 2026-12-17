@@ -478,7 +478,7 @@ nav {
     transition: background .16s ease, transform .16s ease;
 }
 .social-link:hover {
-    background: rgba(27, 209, 14, 0.12);
+    background: rgba(14, 43, 209, 0.12);
     transform: translateY(-2px);
 }
 .social-link .social-symbol {
