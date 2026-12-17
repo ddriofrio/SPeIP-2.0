@@ -162,7 +162,7 @@ class AuthenticationTest extends TestCase
             'password_confirmation' => 'NuevaPassword123!',
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('planificacion.plan.index'));
         $this->assertFalse($user->fresh()->must_change_password);
     }
 

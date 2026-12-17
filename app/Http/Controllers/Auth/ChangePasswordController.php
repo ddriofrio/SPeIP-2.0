@@ -29,13 +29,20 @@ class ChangePasswordController extends Controller
             'must_change_password' => false,
         ]);
 
+        $request->session()->regenerate();
+
         return match ($user->rol->nombre_rol) {
             'super_administrador' => redirect()->route('dashboard')
                 ->with('success', 'Contraseña actualizada. Bienvenido.'),
             'administrador' => redirect()->route('admin.usuarios.index')
                 ->with('success', 'Contraseña actualizada. Bienvenido.'),
-            default => redirect()->route('dashboard')
+            'operativo' => redirect()->route('planificacion.plan.index')
                 ->with('success', 'Contraseña actualizada. Bienvenido.'),
+            'revisor_institucional' => redirect()->route('planificacion.seguimiento.index')
+                ->with('success', 'Contraseña actualizada. Bienvenido.'),
+            'auditor_interno' => redirect()->route('auditoria.bitacora.index')
+                ->with('success', 'Contraseña actualizada. Bienvenido.'),
+            default => abort(403, 'El rol de esta cuenta no tiene una ruta de inicio asignada.'),
         };
     }
 }

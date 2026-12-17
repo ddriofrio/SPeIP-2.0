@@ -42,6 +42,7 @@ class AuthenticatedSessionController extends Controller
             'operativo' => redirect()->route('planificacion.plan.index'),
             'revisor_institucional' => redirect()->route('planificacion.seguimiento.index'),
             'auditor_interno' => redirect()->route('auditoria.bitacora.index'),
+            default => abort(403, 'El rol de esta cuenta no tiene una ruta de inicio asignada.'),
         };
     }
 
