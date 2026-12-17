@@ -38,7 +38,9 @@ Route::middleware('auth')->group(function () {
 // ── Rutas protegidas ──────────────────────────────────────────────────────────
 Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function () {
 
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)
+        ->middleware('role:super_administrador,administrador,operativo,revisor_institucional,auditor_interno')
+        ->name('dashboard');
 
     // ── SUPERADMIN ────────────────────────────────────────────
     Route::middleware('role:super_administrador')

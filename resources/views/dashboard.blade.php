@@ -1,4 +1,5 @@
 @extends('layouts.app-simple')
+
 @section('title', 'Dashboard')
 
 @push('styles')
@@ -6,244 +7,220 @@
 @endpush
 
 @section('content')
-
-@if ($resumen['es_superadmin'] ?? false)
     @php
         $estados = $resumen['seguimientos_por_estado'];
-        $totalSeguimientos = array_sum($estados);
-        $porcentaje = fn ($estado) => $totalSeguimientos > 0 ? ($estados[$estado] / $totalSeguimientos) * 100 : 0;
-        $finAprobado = $porcentaje('aprobado');
-        $finRevision = $finAprobado + $porcentaje('en_revision');
-        $finObservado = $finRevision + $porcentaje('observado');
-        $eventosModulo = $resumen['actividad_por_modulo'];
-        $maxEventos = max(array_merge([1], array_column($eventosModulo, 'total')));
+        $totalSeguimientos = $resumen['total_seguimientos'];
+        $porcentajesEstado = $resumen['seguimientos_grafico'];
+        $circunferenciaPastel = 2 * pi() * 50;
+        $longitudAcumuladaPastel = 0;
+        $porcionesPastel = [];
+
+        foreach ($porcentajesEstado as $estado) {
+            if ($estado['total'] === 0 || $totalSeguimientos === 0) {
+                continue;
+            }
+
+            $longitudPorcion = ($estado['total'] / $totalSeguimientos) * $circunferenciaPastel;
+            $porcionesPastel[] = [
+                ...$estado,
+                'trazo' => number_format($longitudPorcion, 3, '.', '') . ' ' . number_format($circunferenciaPastel, 3, '.', ''),
+                'desfase' => number_format(-$longitudAcumuladaPastel, 3, '.', ''),
+            ];
+            $longitudAcumuladaPastel += $longitudPorcion;
+        }
+
+        $distribucionProyectos = $resumen['distribucion_proyectos'];
+        $maxProyectosGrupo = max(array_merge([1], array_column($distribucionProyectos['items'], 'total')));
     @endphp
 
-    <div class="dash-intro">
-        <div>
-            <h1>Dashboard nacional</h1>
-            <p>Panorama general de la planificación pública en {{ $resumen['entidad_nombre'] }}.</p>
+    @if ($resumen['es_superadmin'] ?? false)
+        <div class="dash-intro">
+            <div>
+                <h1>Dashboard nacional</h1>
+                <p>Panorama general de la planificación pública en {{ $resumen['entidad_nombre'] }}.</p>
+            </div>
+            <span class="dash-scope">{{ $resumen['entidad_nombre'] }}</span>
         </div>
-        <span class="dash-scope">{{ $resumen['entidad_nombre'] }}</span>
-    </div>
 
-    <form class="dash-filters" method="GET" action="{{ route('dashboard') }}" aria-label="Filtros del dashboard nacional">
-        <div class="dash-filter">
-            <label for="filtro-tipo-entidad">Tipo de entidad</label>
-            <select id="filtro-tipo-entidad" name="tipo_entidad">
-                <option value="">Todos los tipos</option>
-                @foreach ($resumen['tipos_entidad_filtro'] as $tipo)
-                    <option value="{{ $tipo }}" @selected(($resumen['filtros']['tipo_entidad'] ?? '') === $tipo)>{{ $tipo }}</option>
-                @endforeach
-            </select>
+        <div class="dash-grid">
+            <a class="dash-card primary" href="{{ route('superadmin.entidades.index') }}">
+                <span class="dash-label">Entidades públicas</span>
+                <strong class="dash-value">{{ number_format($resumen['total_entidades']) }}</strong>
+                <span class="dash-note">Instituciones incluidas en este panorama</span>
+                <span class="dash-more">Ver entidades →</span>
+            </a>
+
+            <a class="dash-card teal" href="{{ route('superadmin.usuarios.index') }}">
+                <span class="dash-label">Personas</span>
+                <strong class="dash-value">{{ number_format($resumen['usuarios_activos']) }}</strong>
+                <span class="dash-note">Cuentas activas en las entidades consultadas</span>
+                <span class="dash-more">Ver usuarios →</span>
+            </a>
+
+            <a class="dash-card gold" href="{{ route('planificacion.proyecto.index') }}">
+                <span class="dash-label">Proyectos</span>
+                <strong class="dash-value">{{ number_format($resumen['total_proyectos']) }}</strong>
+                <span class="dash-note">{{ number_format($resumen['proyectos_activos']) }} proyectos activos</span>
+                <span class="dash-more">Ver proyectos →</span>
+            </a>
+
+            <a class="dash-card green" href="{{ route('planificacion.meta.index') }}">
+                <span class="dash-label">Metas institucionales</span>
+                <strong class="dash-value">{{ number_format($resumen['total_metas']) }}</strong>
+                <span class="dash-note">Avance promedio: {{ number_format($resumen['cumplimiento_metas'], 1) }}%</span>
+                <div
+                    class="dash-progress"
+                    role="progressbar"
+                    aria-label="Avance promedio de metas"
+                    aria-valuenow="{{ $resumen['cumplimiento_metas'] }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                >
+                    <span @style(['width: ' . $resumen['cumplimiento_metas'] . '%' => true])></span>
+                </div>
+                <span class="dash-more">Ver metas →</span>
+            </a>
+
+            <a class="dash-card primary" href="{{ route('planificacion.indicador.index') }}">
+                <span class="dash-label">Indicadores</span>
+                <strong class="dash-value">{{ number_format($resumen['total_indicadores']) }}</strong>
+                <span class="dash-note">Medidas asociadas a resultados y metas</span>
+                <span class="dash-more">Ver indicadores →</span>
+            </a>
+
+            <a class="dash-card teal" href="{{ route('planificacion.plan.index') }}">
+                <span class="dash-label">Planes institucionales activos</span>
+                <strong class="dash-value">{{ number_format($resumen['planes_activos']) }}</strong>
+                <span class="dash-note">Planes vigentes en las entidades del sistema</span>
+                <span class="dash-more">Ver planes →</span>
+            </a>
         </div>
-        <div class="dash-filter">
-            <label for="filtro-entidad">Entidad</label>
-            <select id="filtro-entidad" name="entidad_id">
-                <option value="">Todas las entidades</option>
-                @foreach ($resumen['entidades_filtro'] as $entidad)
-                    <option value="{{ $entidad->id }}" @selected((string) ($resumen['filtros']['entidad_id'] ?? '') === (string) $entidad->id)>{{ $entidad->razon_social }}</option>
-                @endforeach
-            </select>
+    @else
+        <div class="dash-intro">
+            <div>
+                <h1>Resumen de planificación</h1>
+                <p>Indicadores de proyectos, metas y seguimiento en el ámbito que te corresponde.</p>
+            </div>
+            <span class="dash-scope">{{ $resumen['entidad_nombre'] }}</span>
         </div>
-        <div class="dash-filter">
-            <label for="filtro-modulo">Módulo de actividad</label>
-            <select id="filtro-modulo" name="modulo">
-                <option value="">Todos los módulos</option>
-                @foreach ($resumen['modulos_filtro'] as $clave => $nombre)
-                    <option value="{{ $clave }}" @selected(($resumen['filtros']['modulo'] ?? '') === $clave)>{{ $nombre }}</option>
-                @endforeach
-            </select>
+
+        <div class="dash-grid">
+            <article class="dash-card primary">
+                <span class="dash-label">Usuarios activos</span>
+                <strong class="dash-value">{{ number_format($resumen['usuarios_activos']) }}</strong>
+                <span class="dash-note">En esta entidad</span>
+            </article>
+
+            <article class="dash-card gold">
+                <span class="dash-label">Proyectos</span>
+                <strong class="dash-value">{{ number_format($resumen['total_proyectos']) }}</strong>
+                <span class="dash-note">{{ number_format($resumen['proyectos_activos']) }} activos</span>
+            </article>
+
+            <article class="dash-card teal">
+                <span class="dash-label">Metas</span>
+                <strong class="dash-value">{{ number_format($resumen['total_metas']) }}</strong>
+                <span class="dash-note">{{ number_format($resumen['cumplimiento_metas'], 1) }}% de avance promedio hacia su valor esperado</span>
+                <div class="dash-progress" role="progressbar" aria-label="Avance promedio de metas" aria-valuenow="{{ $resumen['cumplimiento_metas'] }}" aria-valuemin="0" aria-valuemax="100">
+                    <span @style(['width: ' . $resumen['cumplimiento_metas'] . '%' => true])></span>
+                </div>
+            </article>
+
+            <article class="dash-card green">
+                <span class="dash-label">Indicadores</span>
+                <strong class="dash-value">{{ number_format($resumen['total_indicadores']) }}</strong>
+                <span class="dash-note">Asociados a las metas registradas</span>
+            </article>
+
+            <article class="dash-card primary">
+                <span class="dash-label">Planes institucionales activos</span>
+                <strong class="dash-value">{{ number_format($resumen['planes_activos']) }}</strong>
+                <span class="dash-note">Planes vigentes en tu entidad</span>
+            </article>
         </div>
-        <button class="dash-button" type="submit">Aplicar filtros</button>
-        <a class="dash-reset" href="{{ route('dashboard') }}">Limpiar</a>
-    </form>
-
-
-    <!-- cards de dashboard -->
-
-
-    <div class="dash-grid">
-        <a class="dash-card primary" href="{{ route('superadmin.entidades.index') }}">
-            <span class="dash-label">Entidades públicas</span>
-            <strong class="dash-value">{{ number_format($resumen['total_entidades']) }}</strong>
-            <span class="dash-note">Instituciones incluidas en este panorama</span>
-            <span class="dash-more">Ver entidades →</span>
-        </a>
-        <a class="dash-card teal" href="{{ route('superadmin.usuarios.index') }}">
-            <span class="dash-label">Personas</span>
-            <strong class="dash-value">{{ number_format($resumen['usuarios_activos']) }}</strong>
-            <span class="dash-note">Cuentas activas en las entidades consultadas</span>
-            <span class="dash-more">Ver usuarios →</span>
-        </a>
-        <a class="dash-card gold" href="{{ route('planificacion.proyecto.index') }}">
-            <span class="dash-label">Proyectos</span>
-            <strong class="dash-value">{{ number_format($resumen['total_proyectos']) }}</strong>
-            <span class="dash-note">{{ number_format($resumen['proyectos_activos']) }} proyectos activos</span>
-            <span class="dash-more">Ver proyectos →</span>
-        </a>
-        <a class="dash-card green" href="{{ route('planificacion.meta.index') }}">
-            <span class="dash-label">Metas institucionales</span>
-            <strong class="dash-value">{{ number_format($resumen['total_metas']) }}</strong>
-            <span class="dash-note">Avance promedio: {{ number_format($resumen['cumplimiento_metas'], 1) }}%</span>
-            <div class="dash-progress" role="progressbar" aria-label="Avance promedio de metas" aria-valuenow="{{ $resumen['cumplimiento_metas'] }}" aria-valuemin="0" aria-valuemax="100"><span @style(['width' => $resumen['cumplimiento_metas'] . '%'])></span></div>
-            <span class="dash-more">Ver metas →</span>
-        </a>
-        <a class="dash-card primary" href="{{ route('planificacion.indicador.index') }}">
-            <span class="dash-label">Indicadores</span>
-            <strong class="dash-value">{{ number_format($resumen['total_indicadores']) }}</strong>
-            <span class="dash-note">Medidas asociadas a resultados y metas</span>
-            <span class="dash-more">Ver indicadores →</span>
-        </a>
-        <a class="dash-card teal" href="{{ route('planificacion.plan.index') }}">
-            <span class="dash-label">Alineaciones con ODS</span>
-            <strong class="dash-value">{{ number_format($resumen['alineaciones_ods']) }}</strong>
-            <span class="dash-note">Planes vinculados con objetivos de desarrollo sostenible</span>
-            <span class="dash-more">Ver planes →</span>
-        </a>
-    </div>
+    @endif
 
     <div class="dash-panels">
         <section class="dash-panel" aria-labelledby="seguimientos-chart-title">
             <h2 id="seguimientos-chart-title">Estado de los seguimientos</h2>
-            <p class="dash-panel-subtitle">Distribución de informes según su revisión.</p>
+            <p class="dash-panel-subtitle">Distribución de {{ number_format($totalSeguimientos) }} informes, con cantidad y porcentaje por estado.</p>
+
             <div class="dash-chart-content">
-                <div class="dash-donut" role="img" aria-label="{{ $totalSeguimientos }} seguimientos: {{ $estados['aprobado'] }} aprobados, {{ $estados['en_revision'] }} en revisión, {{ $estados['observado'] }} observados y {{ $estados['sin_revisar'] }} sin revisar" @style([
-                    '--approved' => $finAprobado . '%',
-                    '--review-end' => $finRevision . '%',
-                    '--observed-end' => $finObservado . '%',
-                ])>
-                    <div class="dash-donut-center"><strong>{{ number_format($totalSeguimientos) }}</strong>informes</div>
-                </div>
-                <div class="dash-legend">
-                    <div class="dash-legend-item dash-legend-item--approved"><span>Aprobados</span><strong>{{ number_format($estados['aprobado']) }}</strong></div>
-                    <div class="dash-legend-item dash-legend-item--review"><span>En revisión</span><strong>{{ number_format($estados['en_revision']) }}</strong></div>
-                    <div class="dash-legend-item dash-legend-item--observed"><span>Observados</span><strong>{{ number_format($estados['observado']) }}</strong></div>
-                    <div class="dash-legend-item dash-legend-item--pending"><span>Sin revisar</span><strong>{{ number_format($estados['sin_revisar']) }}</strong></div>
+                <svg
+                    class="dash-pie"
+                    role="img"
+                    aria-label="{{ $totalSeguimientos }} seguimientos: {{ $estados['aprobado'] }} aprobados, {{ $estados['en_revision'] }} en revisión y {{ $estados['sin_revisar'] }} sin revisar"
+                    viewBox="0 0 200 200"
+                >
+                    @if ($totalSeguimientos === 0)
+                        <circle class="dash-pie__empty" cx="100" cy="100" r="50"></circle>
+                    @else
+                        @foreach ($porcionesPastel as $porcion)
+                            <circle
+                                class="dash-pie__slice dash-pie__slice--{{ $porcion['estado'] }}"
+                                cx="100"
+                                cy="100"
+                                r="50"
+                                stroke-dasharray="{{ $porcion['trazo'] }}"
+                                stroke-dashoffset="{{ $porcion['desfase'] }}"
+                                transform="rotate(-90 100 100)"
+                            >
+                                <title>{{ $porcion['nombre'] }}: {{ number_format($porcion['total']) }} ({{ number_format($porcion['porcentaje'], 1) }}%)</title>
+                            </circle>
+                        @endforeach
+                    @endif
+                </svg>
+
+                <div class="dash-legend" aria-label="Detalle porcentual por estado">
+                    @foreach ($porcentajesEstado as $estado)
+                        <div class="dash-legend-item dash-legend-item--{{ $estado['estado'] }}">
+                            <span>{{ $estado['nombre'] }}</span>
+                            <strong>{{ number_format($estado['total']) }} <small>{{ number_format($estado['porcentaje'], 1) }}%</small></strong>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </section>
 
-        <section class="dash-panel" aria-labelledby="actividad-modulo-title">
-            <h2 id="actividad-modulo-title">Actividad por módulo</h2>
-            <p class="dash-panel-subtitle">Acciones registradas en la bitácora para los filtros seleccionados.</p>
-            @if (count($eventosModulo))
-                <div class="dash-bars" role="img" aria-label="Actividad registrada por módulo">
-                    @foreach ($eventosModulo as $evento)
-                        <div>
-                            <div class="dash-bar-label">
-                                <span>{{ $evento['nombre'] }}</span>
-                                <strong>{{ number_format($evento['total']) }}</strong>
+        <section class="dash-panel" aria-labelledby="proyectos-distribucion-title">
+            <h2 id="proyectos-distribucion-title">{{ $distribucionProyectos['titulo'] }}</h2>
+            <p class="dash-panel-subtitle">{{ $distribucionProyectos['descripcion'] }}</p>
+
+            <div class="dash-project-chart-scroll" tabindex="0" aria-label="Gráfico de barras: {{ $distribucionProyectos['titulo'] }}">
+                <div class="dash-project-chart" role="list">
+                    @forelse ($distribucionProyectos['items'] as $grupo)
+                        @php
+                            $porcentajeGrupo = ($grupo['total'] / $maxProyectosGrupo) * 100;
+                        @endphp
+
+                        <div class="dash-project-column" role="listitem" title="{{ $grupo['nombre'] }}: {{ $grupo['total'] }} proyectos">
+                            <p class="dash-project-column-value">{{ number_format($grupo['total']) }}</p>
+                            <div class="dash-project-column-area">
+                                <div
+                                    class="dash-project-column-bar"
+                                    role="progressbar"
+                                    aria-label="{{ $grupo['nombre'] }}: {{ $grupo['total'] }} proyectos"
+                                    aria-valuenow="{{ number_format($porcentajeGrupo, 1, '.', '') }}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuetext="{{ $grupo['total'] }} proyectos"
+                                    @style(['height: ' . max(3, $porcentajeGrupo) . '%' => true])
+                                >
+                                    <span></span>
+                                </div>
                             </div>
-                            <div class="dash-bar-track"><span class="dash-bar-fill" @style(['width' => max(3, ($evento['total'] / $maxEventos) * 100) . '%'])></span></div>
+                            <div class="dash-project-column-label">
+                                <strong>{{ $grupo['nombre'] }}</strong>
+                                @if ($grupo['detalle'])
+                                    <small>{{ $grupo['detalle'] }}</small>
+                                @endif
+                            </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="dash-empty">No hay proyectos registrados para este alcance.</p>
+                    @endforelse
                 </div>
-            @else
-                <p class="dash-empty">No hay actividad registrada para estos filtros.</p>
-            @endif
-        </section>
-
-        <section class="dash-panel" aria-labelledby="actividad-reciente-title">
-            <h2 id="actividad-reciente-title">Actividad reciente</h2>
-            @if ($resumen['actividad_reciente']->isNotEmpty())
-                <div class="dash-table-wrap">
-                    <table class="dash-table">
-                        <thead><tr><th>Fecha</th><th>Persona</th><th>Entidad</th><th>Módulo</th><th>Acción</th></tr></thead>
-                        <tbody>
-                            @foreach ($resumen['actividad_reciente'] as $evento)
-                                <tr>
-                                    <td>{{ $evento->created_at?->format('d/m/Y H:i') }}</td>
-                                    <td><strong>{{ $evento->usuario?->nombre_completo ?? 'Cuenta eliminada' }}</strong></td>
-                                    <td>{{ $evento->entidad?->razon_social ?? 'Ámbito nacional' }}</td>
-                                    <td><span class="dash-badge">{{ $resumen['modulos_filtro'][$evento->modulo] ?? ucfirst($evento->modulo) }}</span></td>
-                                    <td>{{ ucfirst($evento->accion) }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @else
-                <p class="dash-empty">No hay actividad reciente para estos filtros.</p>
-            @endif
-        </section>
-
-        <section class="dash-panel" aria-labelledby="proyectos-recientes-title">
-            <h2 id="proyectos-recientes-title">Proyectos recientes</h2>
-            @if ($resumen['proyectos_recientes']->isNotEmpty())
-                <div class="dash-table-wrap">
-                    <table class="dash-table">
-                        <thead>
-                            <tr>
-                                <th>Proyecto</th>
-                                <th>Entidad</th>
-                                <th>Presupuesto</th>
-                                <th>Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($resumen['proyectos_recientes'] as $proyecto)
-                                <tr>
-                                    <td><strong>{{ $proyecto->nombre }}</strong></td>
-                                    <td>{{ $proyecto->user?->entidad?->razon_social ?? 'Sin entidad' }}</td>
-                                    <td>${{ number_format((float) $proyecto->monto_total, 2) }}</td>
-                                    <td><span class="dash-badge">{{ $proyecto->estado ? 'Activo' : 'Inactivo' }}</span></td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @else
-                <p class="dash-empty">No hay proyectos registrados para estos filtros.</p>
-            @endif
+            </div>
         </section>
     </div>
-@else
-    <div class="dash-intro">
-        <div>
-            <h1>Resumen de planificación</h1>
-            <p>Indicadores de proyectos, metas y seguimiento en el ámbito que te corresponde.</p>
-        </div>
-        <span class="dash-scope">{{ $resumen['entidad_nombre'] }}</span>
-    </div>
-
-    <div class="dash-grid">
-        <article class="dash-card primary">
-            <span class="dash-label">Usuarios activos</span>
-            <strong class="dash-value">{{ number_format($resumen['usuarios_activos']) }}</strong>
-            <span class="dash-note">En esta entidad</span>
-        </article>
-        <article class="dash-card gold">
-            <span class="dash-label">Proyectos</span>
-            <strong class="dash-value">{{ number_format($resumen['total_proyectos']) }}</strong>
-            <span class="dash-note">{{ number_format($resumen['proyectos_activos']) }} activos</span>
-        </article>
-        <article class="dash-card teal">
-            <span class="dash-label">Metas</span>
-            <strong class="dash-value">{{ number_format($resumen['total_metas']) }}</strong>
-            <span class="dash-note">{{ number_format($resumen['cumplimiento_metas'], 1) }}% de avance promedio hacia su valor esperado</span>
-            <div class="dash-progress" role="progressbar" aria-label="Avance promedio de metas" aria-valuenow="{{ $resumen['cumplimiento_metas'] }}" aria-valuemin="0" aria-valuemax="100"><span @style(['width' => $resumen['cumplimiento_metas'] . '%'])></span></div>
-        </article>
-        <article class="dash-card green">
-            <span class="dash-label">Indicadores</span>
-            <strong class="dash-value">{{ number_format($resumen['total_indicadores']) }}</strong>
-            <span class="dash-note">Asociados a las metas registradas</span>
-        </article>
-        <article class="dash-card primary">
-            <span class="dash-label">Alineaciones con ODS</span>
-            <strong class="dash-value">{{ number_format($resumen['alineaciones_ods']) }}</strong>
-            <span class="dash-note">Relaciones entre planes institucionales y ODS</span>
-        </article>
-    </div>
-
-    <section class="dash-panel">
-        <h2>Estado de los seguimientos</h2>
-        <div class="dash-statuses">
-            <div class="dash-status pending"><span>Sin revisar</span><strong>{{ number_format($resumen['seguimientos_por_estado']['sin_revisar']) }}</strong></div>
-            <div class="dash-status review"><span>En revisión</span><strong>{{ number_format($resumen['seguimientos_por_estado']['en_revision']) }}</strong></div>
-            <div class="dash-status observed"><span>Observados</span><strong>{{ number_format($resumen['seguimientos_por_estado']['observado']) }}</strong></div>
-            <div class="dash-status approved"><span>Aprobados</span><strong>{{ number_format($resumen['seguimientos_por_estado']['aprobado']) }}</strong></div>
-        </div>
-    </section>
-@endif
 @endsection

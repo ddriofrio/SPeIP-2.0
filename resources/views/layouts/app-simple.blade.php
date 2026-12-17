@@ -21,7 +21,6 @@
 
         <nav class="sidebar-nav">
             @auth
-            @if(auth()->user()->esSuperAdmin())
             <a href="{{ route('dashboard') }}"
                 class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -32,6 +31,8 @@
                 </svg>
                 <span class="label-text">Dashboard</span>
             </a>
+
+            @if(auth()->user()->esSuperAdmin())
             <div class="nav-section">Gestión</div>
             <a href="{{ route('superadmin.entidades.index') }}"
                 class="nav-item {{ request()->routeIs('superadmin.entidades*') ? 'active' : '' }}">
