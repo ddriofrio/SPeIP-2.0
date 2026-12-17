@@ -6,7 +6,6 @@ enum EstadoSeguimiento: string
 {
     case SinRevisar = 'sin_revisar';
     case EnRevision = 'en_revision';
-    case Observado = 'observado';
     case Aprobado = 'aprobado';
 
     public function etiqueta(): string
@@ -14,7 +13,6 @@ enum EstadoSeguimiento: string
         return match ($this) {
             self::SinRevisar => 'Sin revisar',
             self::EnRevision => 'En revisión',
-            self::Observado => 'Observado',
             self::Aprobado => 'Aprobado',
         };
     }
