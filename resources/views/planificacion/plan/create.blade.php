@@ -57,20 +57,23 @@
 
             <div>
                 <label class="plan-create__style-005">
-                    ODS a los que contribuye este plan (opcional)
+                    ODS de la agenda activa a los que contribuye este plan (opcional)
                 </label>
                 @if($misOds->isEmpty())
                     <p class="plan-create__style-009">
-                        Todavía no has registrado ningún ODS.
+                        No tienes ODS vigentes de la agenda activa para asociar.
                         <a href="{{ route('planificacion.ods.create') }}" class="plan-create__style-010">Registrar uno</a>
                     </p>
                 @else
                     <div class="plan-create__style-011">
                         @foreach($misOds as $od)
                             <label class="plan-create__style-012">
-                                <input type="checkbox" name="ods_seleccionados[]" value="{{ $od->id }}"
-
-                                    {{ in_array($od- class="plan-create__style-013">id, old('ods_seleccionados', [])) ? 'checked' : '' }}>
+                                <input
+                                    type="checkbox"
+                                    name="ods_seleccionados[]"
+                                    value="{{ $od->id }}"
+                                    {{ in_array($od->id, old('ods_seleccionados', [])) ? 'checked' : '' }}
+                                >
                                 <span>ODS {{ $od->numero }}: {{ $od->nombre }}</span>
                             </label>
                         @endforeach

@@ -4,25 +4,30 @@ namespace App\Services\Planificacion;
 
 use App\Models\PlanInstitucional;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class PlanInstitucionalService
 {
     public function crear(User $user, array $datos): PlanInstitucional
     {
-        $entidad = $user->entidades()->first();
+        $entidad = $user->entidad()
+            ->where('estado', true)
+            ->firstOrFail();
         $odsSeleccionados = $datos['ods_seleccionados'] ?? [];
         unset($datos['ods_seleccionados']);
 
-        $plan = PlanInstitucional::create([
-            ...$datos,
-            'entidad_id' => $entidad->id,
-            'user_id' => $user->id,
-            'estado' => true,
-        ]);
+        return DB::transaction(function () use ($datos, $entidad, $user, $odsSeleccionados) {
+            $plan = PlanInstitucional::create([
+                ...$datos,
+                'entidad_id' => $entidad->id,
+                'user_id' => $user->id,
+                'estado' => true,
+            ]);
 
-        $plan->ods()->sync($odsSeleccionados);
+            $plan->ods()->sync($odsSeleccionados);
 
-        return $plan;
+            return $plan;
+        });
     }
 
     public function actualizar(PlanInstitucional $plan, array $datos): PlanInstitucional
@@ -30,24 +35,24 @@ class PlanInstitucionalService
         $odsSeleccionados = $datos['ods_seleccionados'] ?? [];
         unset($datos['ods_seleccionados']);
 
-        $plan->update($datos);
-        $plan->ods()->sync($odsSeleccionados);
+        DB::transaction(function () use ($plan, $datos, $odsSeleccionados) {
+            $plan->update($datos);
+            $plan->ods()->sync($odsSeleccionados);
+        });
 
         return $plan;
     }
 
     public function inhabilitar(PlanInstitucional $plan): void
     {
-        $plan->update(['estado' => false]);
+        DB::transaction(function () use ($plan) {
+            $plan->update(['estado' => false]);
 
-        // Elimina de forma permanente todo lo asociado al plan: OPND, OEI,
-        // Proyectos, Metas e Indicadores. Las llaves foráneas de esa cadena
-        // están definidas en cascada en la base de datos, así que al
-        // eliminar los OPND del plan se limpia automáticamente todo lo que
-        // depende de ellos (incluyendo OPND que ya estuvieran inhabilitados
-        // individualmente, gracias a withTrashed()).
-        $plan->opnds()->withTrashed()->forceDelete();
+            // Este borrado físico activa las llaves foráneas en cascada y
+            // elimina OPND, OEI, proyectos, metas e indicadores del plan.
+            $plan->opnds()->withTrashed()->forceDelete();
 
-        $plan->delete();
+            $plan->delete();
+        });
     }
 }

@@ -27,6 +27,15 @@
             @endif
         </div>
 
+        @if(auth()->user()->esSuperAdmin())
+            <div>
+                <p class="ods-show__style-005">Entidad</p>
+                <p class="ods-show__style-010">
+                    {{ $od->user?->entidad?->razon_social ?? 'Sin entidad asignada' }}
+                </p>
+            </div>
+        @endif
+
         <div class="ods-show__style-009">
             <p class="ods-show__style-005">Nombre</p>
             <p class="ods-show__style-010">{{ $od->nombre }}</p>

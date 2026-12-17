@@ -227,6 +227,20 @@
     margin-top: 0.2rem;
 }
 
+.plan-edit__style-017 {
+    color: #718096;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin: 0 0 0.65rem;
+}
+
+.plan-edit__style-018 {
+    color: #A36B00;
+    display: block;
+    font-size: 0.72rem;
+    margin-top: 0.15rem;
+}
+
 .plan-edit__style-014 {
     margin-top: 1.5rem;
     display: flex;

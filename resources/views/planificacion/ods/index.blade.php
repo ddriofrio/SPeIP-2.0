@@ -92,6 +92,9 @@
             <tr class="ods-index__style-018">
                 <th class="ods-index__style-019">N°</th>
                 <th class="ods-index__style-020">Nombre</th>
+                @if(auth()->user()->esSuperAdmin())
+                    <th class="ods-index__style-020">Entidad</th>
+                @endif
                 <th class="ods-index__style-020">Metas</th>
                 <th class="ods-index__style-020">Descripción</th>
                 <th class="ods-index__style-020">Estado</th>
@@ -103,6 +106,11 @@
                 <tr class="ods-index__style-021">
                     <td class="ods-index__style-022">{{ $od->numero }}</td>
                     <td class="ods-index__style-023">{{ $od->nombre }}</td>
+                    @if(auth()->user()->esSuperAdmin())
+                        <td class="ods-index__style-024">
+                            {{ $od->user?->entidad?->razon_social ?? 'Sin entidad asignada' }}
+                        </td>
+                    @endif
                     <td class="ods-index__style-024">
                         @if($od->metas_seleccionadas_count > 0)
                             {{ $od->metas_seleccionadas_count }} {{ Str::plural('meta', $od->metas_seleccionadas_count) }}
@@ -136,7 +144,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="ods-index__style-032">
+                    <td colspan="{{ auth()->user()->esSuperAdmin() ? 7 : 6 }}" class="ods-index__style-032">
                         No se encontraron ODS. @if(auth()->user()->esOperativo())
 <a href="{{ route('planificacion.ods.create') }}" class="ods-index__style-033">Agregar el primero</a>
 @endif

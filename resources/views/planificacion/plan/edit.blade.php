@@ -56,21 +56,32 @@
 
             <div>
                 <label class="plan-edit__style-005">
-                    ODS a los que contribuye este plan (opcional)
+                    ODS de la agenda activa a los que contribuye este plan (opcional)
                 </label>
+                <p class="plan-edit__style-017">
+                    Puedes agregar ODS vigentes de la agenda activa. Las selecciones anteriores de este plan se conservan para mantener su historial.
+                </p>
                 @if($misOds->isEmpty())
                     <p class="plan-edit__style-009">
-                        Todavía no has registrado ningún ODS.
+                        No hay ODS vigentes para agregar.
                         <a href="{{ route('planificacion.ods.create') }}" class="plan-edit__style-010">Registrar uno</a>
                     </p>
                 @else
                     <div class="plan-edit__style-011">
                         @foreach($misOds as $od)
                             <label class="plan-edit__style-012">
-                                <input type="checkbox" name="ods_seleccionados[]" value="{{ $od->id }}"
-
-                                    {{ in_array($od- class="plan-edit__style-013">id, old('ods_seleccionados', $odsSeleccionados)) ? 'checked' : '' }}>
-                                <span>ODS {{ $od->numero }}: {{ $od->nombre }}</span>
+                                <input
+                                    type="checkbox"
+                                    name="ods_seleccionados[]"
+                                    value="{{ $od->id }}"
+                                    {{ in_array($od->id, old('ods_seleccionados', $odsSeleccionados)) ? 'checked' : '' }}
+                                >
+                                <span>
+                                    ODS {{ $od->numero }}: {{ $od->nombre }}
+                                    @if ($od->trashed() || ! $od->estado || ! $od->catalogoOds?->estado || ! $od->catalogoOds?->agenda?->estado)
+                                        <small class="plan-edit__style-018">Vigencia histórica del plan</small>
+                                    @endif
+                                </span>
                             </label>
                         @endforeach
                     </div>

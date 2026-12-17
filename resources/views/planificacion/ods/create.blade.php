@@ -16,17 +16,17 @@
         <div class="ods-create__style-004">
 
             <div>
-                <label class="ods-create__style-005">Número de ODS</label>
-                <select name="numero" id="selector_numero" onchange="cargarNombre()"
+                <label class="ods-create__style-005">Agenda y objetivo ODS</label>
+                <select name="ods_catalogo_id" id="selector_ods" onchange="cargarObjetivo()"
                      class="ods-create__style-006">
                     <option value="">-- Seleccione un ODS --</option>
-                    @foreach($catalogo as $numero => $nombre)
-                        <option value="{{ $numero }}" {{ old('numero') == $numero ? 'selected' : '' }}>
-                            ODS {{ $numero }}: {{ $nombre }}
+                    @foreach($catalogo as $objetivo)
+                        <option value="{{ $objetivo->id }}" @selected(old('ods_catalogo_id') == $objetivo->id)>
+                            {{ $objetivo->agenda?->nombre }} · ODS {{ $objetivo->numero }}: {{ $objetivo->nombre }}
                         </option>
                     @endforeach
                 </select>
-                @error('numero')<p class="ods-create__style-007">{{ $message }}</p>@enderror
+                @error('ods_catalogo_id')<p class="ods-create__style-007">{{ $message }}</p>@enderror
             </div>
 
             <div>
@@ -36,9 +36,7 @@
             </div>
 
             <div>
-                <label class="ods-create__style-005">
-                    Metas del ODS (opcional, puedes elegir varias)
-                </label>
+                <label class="ods-create__style-005">Metas oficiales del ODS</label>
                 <div id="lista_metas" class="ods-create__style-009"></div>
                 @error('metas_seleccionadas')<p class="ods-create__style-007">{{ $message }}</p>@enderror
                 @error('metas_seleccionadas.*')<p class="ods-create__style-007">{{ $message }}</p>@enderror
@@ -65,49 +63,48 @@
     </form>
 </div>
 
-<div id="catalogo-data" data-catalogo='@json($catalogo)' data-metas='@json($metasOds)'
+<div id="catalogo-data" data-catalogo='@json($catalogoDatos)'
      data-metas-seleccionadas='@json(old('metas_seleccionadas', []))' class="ods-create__style-014"></div>
 
 <script>
     const el = document.getElementById('catalogo-data');
     const catalogo = JSON.parse(el.dataset.catalogo);
-    const metasOds = JSON.parse(el.dataset.metas);
     const metasSeleccionadas = JSON.parse(el.dataset.metasSeleccionadas);
 
-    function cargarNombre() {
-        const numero = document.getElementById('selector_numero').value;
-        document.getElementById('campo_nombre').value = catalogo[numero] ?? '';
-        cargarListaMetas();
+    function cargarObjetivo() {
+        const objetivo = catalogo[document.getElementById('selector_ods').value];
+        document.getElementById('campo_nombre').value = objetivo
+            ? `${objetivo.agenda} · ODS ${objetivo.numero}: ${objetivo.nombre}`
+            : '';
+        cargarListaMetas(objetivo);
     }
 
-    function cargarListaMetas() {
-        const numero = document.getElementById('selector_numero').value;
-        const metas = metasOds[numero] ?? {};
+    function cargarListaMetas(objetivo) {
+        const metas = objetivo?.metas ?? {};
         const lista = document.getElementById('lista_metas');
 
         lista.innerHTML = '';
-        const codigos = Object.keys(metas);
+        const ids = Object.keys(metas);
 
-        if (codigos.length === 0) {
+        if (ids.length === 0) {
             lista.innerHTML = '<p class="ods-create__style-015">Seleccione primero un ODS.</p>';
             return;
         }
 
-        codigos.forEach(function (codigo) {
-            const id = 'meta_' + codigo.replace('.', '_');
+        ids.forEach(function (id) {
+            const meta = metas[id];
             const label = document.createElement('label');
-            label.style.cssText = 'display:flex;gap:0.5rem;align-items:flex-start;font-size:0.82rem;color:#374151;cursor:pointer;';
+            label.className = 'ods-create__meta-option';
 
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.name = 'metas_seleccionadas[]';
-            checkbox.value = codigo;
-            checkbox.id = id;
-            checkbox.style.marginTop = '0.2rem';
-            checkbox.checked = metasSeleccionadas.includes(codigo);
+            checkbox.value = id;
+            checkbox.id = 'meta_' + id;
+            checkbox.checked = metasSeleccionadas.map(String).includes(String(id));
 
             const span = document.createElement('span');
-            span.textContent = codigo + ' — ' + metas[codigo];
+            span.textContent = meta.codigo + ' — ' + meta.descripcion;
 
             label.appendChild(checkbox);
             label.appendChild(span);
@@ -116,7 +113,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        cargarNombre();
+        cargarObjetivo();
     });
 </script>
 @endsection

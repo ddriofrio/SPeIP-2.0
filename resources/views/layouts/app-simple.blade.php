@@ -77,6 +77,15 @@
             @if(auth()->user()->esSuperAdmin() || auth()->user()->esAdministrador() || auth()->user()->esOperativo() || auth()->user()->esRevisorInstitucional() || auth()->user()->esAuditorInterno())
             <div class="nav-section">Planificación</div>
 
+            <a href="{{ auth()->user()->esSuperAdmin() ? route('superadmin.catalogo-ods.agendas.index') : route('planificacion.catalogo-ods.index') }}"
+                class="nav-item {{ request()->routeIs('superadmin.catalogo-ods*', 'planificacion.catalogo-ods*') ? 'active' : '' }}">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h8M12 8v8" />
+                </svg>
+                <span class="label-text">{{ auth()->user()->esSuperAdmin() ? 'Administrar catálogo ODS' : 'Consultar catálogo ODS' }}</span>
+            </a>
+
             <a href="{{ route('planificacion.plan.index') }}"
                 class="nav-item {{ request()->routeIs('planificacion.plan*') ? 'active' : '' }}">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

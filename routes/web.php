@@ -14,6 +14,7 @@ use App\Http\Controllers\Planificacion\PlanInstitucionalController;
 use App\Http\Controllers\Planificacion\ProyectoController;
 use App\Http\Controllers\Planificacion\ReporteController;
 use App\Http\Controllers\Planificacion\SeguimientoPlanificacionController;
+use App\Http\Controllers\SuperAdmin\CatalogoOdsController;
 use App\Http\Controllers\SuperAdmin\EntidadController;
 use App\Http\Controllers\SuperAdmin\ReporteController as SuperAdminReporteController;
 use App\Http\Controllers\SuperAdmin\SuperAdminUsuarioController;
@@ -44,6 +45,27 @@ Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function 
         ->prefix('superadmin')
         ->name('superadmin.')
         ->group(function () {
+
+            // Catálogo oficial de agendas, ODS y metas (administración nacional).
+            Route::get('catalogos/ods/agendas', [CatalogoOdsController::class, 'index'])->name('catalogo-ods.agendas.index');
+            Route::get('catalogos/ods/agendas/crear', [CatalogoOdsController::class, 'createAgenda'])->name('catalogo-ods.agendas.create');
+            Route::post('catalogos/ods/agendas', [CatalogoOdsController::class, 'storeAgenda'])->name('catalogo-ods.agendas.store');
+            Route::get('catalogos/ods/agendas/{agenda}', [CatalogoOdsController::class, 'showAgenda'])->name('catalogo-ods.agendas.show');
+            Route::get('catalogos/ods/agendas/{agenda}/editar', [CatalogoOdsController::class, 'editAgenda'])->name('catalogo-ods.agendas.edit');
+            Route::put('catalogos/ods/agendas/{agenda}', [CatalogoOdsController::class, 'updateAgenda'])->name('catalogo-ods.agendas.update');
+            Route::get('catalogos/ods/agendas/{agenda}/inhabilitar', [CatalogoOdsController::class, 'inhabilitarAgendaForm'])->name('catalogo-ods.agendas.inhabilitarForm');
+            Route::post('catalogos/ods/agendas/{agenda}/inhabilitar', [CatalogoOdsController::class, 'inhabilitarAgenda'])->name('catalogo-ods.agendas.inhabilitar');
+            Route::post('catalogos/ods/agendas/{agenda}/activar', [CatalogoOdsController::class, 'activarAgenda'])->name('catalogo-ods.agendas.activar');
+
+            Route::get('catalogos/ods/agendas/{agenda}/objetivos', [CatalogoOdsController::class, 'objetivos'])->name('catalogo-ods.agendas.objetivos');
+            Route::post('catalogos/ods/agendas/{agenda}/objetivos', [CatalogoOdsController::class, 'storeObjetivo'])->name('catalogo-ods.objetivos.store');
+            Route::put('catalogos/ods/agendas/{agenda}/objetivos/{objetivo}', [CatalogoOdsController::class, 'updateObjetivo'])->name('catalogo-ods.objetivos.update');
+            Route::post('catalogos/ods/agendas/{agenda}/objetivos/{objetivo}/inhabilitar', [CatalogoOdsController::class, 'inhabilitarObjetivo'])->name('catalogo-ods.objetivos.inhabilitar');
+
+            Route::get('catalogos/ods/agendas/{agenda}/objetivos/{objetivo}/metas', [CatalogoOdsController::class, 'metas'])->name('catalogo-ods.objetivos.metas');
+            Route::post('catalogos/ods/agendas/{agenda}/objetivos/{objetivo}/metas', [CatalogoOdsController::class, 'storeMeta'])->name('catalogo-ods.metas.store');
+            Route::put('catalogos/ods/agendas/{agenda}/objetivos/{objetivo}/metas/{meta}', [CatalogoOdsController::class, 'updateMeta'])->name('catalogo-ods.metas.update');
+            Route::post('catalogos/ods/agendas/{agenda}/objetivos/{objetivo}/metas/{meta}/inhabilitar', [CatalogoOdsController::class, 'inhabilitarMeta'])->name('catalogo-ods.metas.inhabilitar');
 
             Route::get('entidades', [EntidadController::class, 'index'])->name('entidades.index');
             Route::get('entidades/crear', [EntidadController::class, 'create'])->name('entidades.create');
@@ -99,6 +121,9 @@ Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function 
         ->prefix('planificacion')
         ->name('planificacion.')
         ->group(function () {
+
+            // Catálogo nacional de consulta para todos los perfiles de planificación.
+            Route::get('catalogo-ods', [CatalogoOdsController::class, 'consulta'])->name('catalogo-ods.index');
 
             // Plan Institucional
             Route::get('planes', [PlanInstitucionalController::class, 'index'])->name('plan.index');

@@ -45,7 +45,7 @@ class PlanInstitucionalController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $misOds = Ods::where('user_id', $user->id)->where('estado', true)->orderBy('numero')->get();
+        $misOds = $this->odsDisponiblesParaPlan($user);
 
         return view('planificacion.plan.create', compact('misOds'));
     }
@@ -79,8 +79,8 @@ class PlanInstitucionalController extends Controller
 
         /** @var User $user */
         $user = Auth::user();
-        $misOds = Ods::where('user_id', $user->id)->where('estado', true)->orderBy('numero')->get();
-        $odsSeleccionados = $plan->ods()->pluck('ods_entidad.id')->all();
+        $odsSeleccionados = $plan->ods()->withTrashed()->pluck('ods_entidad.id')->all();
+        $misOds = $this->odsDisponiblesParaPlan($user, $odsSeleccionados);
 
         return view('planificacion.plan.edit', compact('plan', 'misOds', 'odsSeleccionados'));
     }
@@ -111,5 +111,33 @@ class PlanInstitucionalController extends Controller
         return redirect()
             ->route('planificacion.plan.index')
             ->with('success', 'Plan institucional inhabilitado.');
+    }
+
+    /**
+     * ODS vigentes de la entidad, más las selecciones históricas del plan editado.
+     * Las históricas se muestran para conservar la relación ya registrada.
+     */
+    private function odsDisponiblesParaPlan(User $user, array $odsSeleccionados = [])
+    {
+        return Ods::withTrashed()
+            ->where(function ($query) use ($user, $odsSeleccionados) {
+                $query->where(function ($vigentes) use ($user) {
+                    $vigentes
+                        ->where('ods_entidad.user_id', $user->id)
+                        ->whereNull('ods_entidad.deleted_at')
+                        ->where('ods_entidad.estado', true)
+                        ->whereHas('catalogoOds', fn ($catalogo) => $catalogo
+                            ->where('estado', true)
+                            ->whereHas('agenda', fn ($agenda) => $agenda->where('estado', true)));
+                });
+
+                if ($odsSeleccionados !== []) {
+                    $query->orWhereIn('ods_entidad.id', $odsSeleccionados);
+                }
+            })
+            ->with('catalogoOds.agenda')
+            ->orderBy('numero')
+            ->orderBy('id')
+            ->get();
     }
 }

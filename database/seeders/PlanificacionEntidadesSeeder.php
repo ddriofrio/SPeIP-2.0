@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Catalogo\AgendaOds;
+use App\Models\Catalogo\OdsCatalogo;
 use App\Models\Entidad;
 use App\Models\Indicador;
 use App\Models\Meta;
@@ -245,7 +247,14 @@ class PlanificacionEntidadesSeeder extends Seeder
 
     public function run(): void
     {
-        $catalogoOds = Ods::catalogo();
+        $agenda = AgendaOds::query()
+            ->where('estado', true)
+            ->orderByDesc('anio_inicio')
+            ->firstOrFail();
+        $catalogoOds = $agenda->objetivos()
+            ->where('estado', true)
+            ->get()
+            ->keyBy('numero');
 
         foreach (self::DATOS as $slug => $d) {
             $entidad = Entidad::where('ruc', $d['ruc'])->first();
@@ -278,11 +287,15 @@ class PlanificacionEntidadesSeeder extends Seeder
 
             // ── ODS a los que contribuye el plan ──
             $odsIds = collect($d['ods'])->map(function (int $numero) use ($user, $catalogoOds) {
-                // compat: some model classes may not expose updateOrCreate statically
-                $attributes = ['user_id' => $user->id, 'nombre' => $catalogoOds[$numero]];
+                /** @var OdsCatalogo $objetivoCatalogo */
+                $objetivoCatalogo = $catalogoOds->get($numero)
+                    ?? throw new RuntimeException("El ODS {$numero} no existe en la agenda activa.");
+
+                $attributes = ['user_id' => $user->id, 'ods_catalogo_id' => $objetivoCatalogo->id];
                 $values = [
-                    'numero' => $numero,
-                    'descripcion' => "Objetivo de Desarrollo Sostenible #{$numero}: {$catalogoOds[$numero]}.",
+                    'numero' => $objetivoCatalogo->numero,
+                    'nombre' => $objetivoCatalogo->nombre,
+                    'descripcion' => "Objetivo de Desarrollo Sostenible #{$objetivoCatalogo->numero}: {$objetivoCatalogo->nombre}.",
                     'estado' => true,
                 ];
 
