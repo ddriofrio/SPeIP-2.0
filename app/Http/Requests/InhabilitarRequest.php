@@ -12,8 +12,8 @@ class InhabilitarRequest extends FormRequest
             return $this->user()->can('gestionar', $user);
         }
 
-        // Caso Entidad: ya está protegido por el middleware role:super_administrador.
-        return true;
+        // Caso Entidad: solo el superadministrador puede inhabilitarla.
+        return $this->user()?->esSuperAdmin() ?? false;
     }
 
     public function rules(): array

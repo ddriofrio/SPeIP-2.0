@@ -13,7 +13,9 @@ class UsuarioRequest extends FormRequest
     {
         $user = $this->route('user');
 
-        return $user ? $this->user()->can('gestionar', $user) : true;
+        $auth = $this->user();
+
+        return $auth && ($user ? $auth->can('gestionar', $user) : $auth->esAdministrador());
     }
 
     public function rules(): array

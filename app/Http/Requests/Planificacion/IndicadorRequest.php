@@ -12,7 +12,9 @@ class IndicadorRequest extends FormRequest
     {
         $indicador = $this->route('indicador');
 
-        return $indicador ? $this->user()->can('update', $indicador) : true;
+        $user = $this->user();
+
+        return $user && ($indicador ? $user->can('update', $indicador) : $user->esOperativo());
     }
 
     public function rules(): array
@@ -27,7 +29,22 @@ class IndicadorRequest extends FormRequest
         // La meta solo se define al crear el indicador; es una relación 1 a 1
         // que no se reasigna después.
         if (! $this->route('indicador')) {
-            $rules['meta_id'] = ['required', 'exists:metas,id', 'unique:indicadores,meta_id'];
+            $userId = (int) $this->user()->id;
+
+            $rules['meta_id'] = [
+                'required',
+                Rule::exists('metas', 'id')->where(function ($query) use ($userId) {
+                    $query->whereExists(function ($proyectos) use ($userId) {
+                        $proyectos->selectRaw('1')
+                            ->from('proyectos')
+                            ->whereColumn('proyectos.id', 'metas.proyecto_id')
+                            ->where('proyectos.user_id', $userId)
+                            ->where('proyectos.estado', true)
+                            ->whereNull('proyectos.deleted_at');
+                    });
+                }),
+                Rule::unique('indicadores', 'meta_id'),
+            ];
         }
 
         return $rules;

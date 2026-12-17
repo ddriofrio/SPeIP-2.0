@@ -30,7 +30,6 @@ class SeguimientoPlanificacionService
             abort_if($usuario->entidad_id === null, 403);
 
             $proyecto = Proyecto::query()
-                ->with('user')
                 ->whereHas('oei.opnd.plan', fn ($query) => $query->where('entidad_id', $usuario->entidad_id))
                 ->findOrFail($datos['proyecto_id']);
 
@@ -64,7 +63,15 @@ class SeguimientoPlanificacionService
             $seguimiento->save();
 
             $imagenes = $seguimiento->imagenes ?? [];
-            foreach ($datos['imagenes'] ?? [] as $imagen) {
+            $imagenesNuevas = $datos['imagenes'] ?? [];
+
+            abort_if(
+                count($imagenes) + count($imagenesNuevas) > 5,
+                422,
+                'Un seguimiento puede conservar hasta cinco imágenes de evidencia.',
+            );
+
+            foreach ($imagenesNuevas as $imagen) {
                 if ($imagen instanceof UploadedFile) {
                     $imagenes[] = $imagen->store("seguimientos/{$usuario->entidad_id}", 'local');
                 }

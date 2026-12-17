@@ -11,13 +11,21 @@ class SeguimientoPlanificacionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->esRevisorInstitucional() ?? false;
+        $seguimiento = $this->route('seguimiento');
+        $user = $this->user();
+
+        return $user && ($seguimiento
+            ? $user->can('update', $seguimiento)
+            : $user->esRevisorInstitucional());
     }
 
     public function rules(): array
     {
         $proyectoId = $this->input('proyecto_id');
         $metaId = $this->input('meta_id');
+        $seguimientoActual = $this->route('seguimiento');
+        $imagenesExistentes = count($seguimientoActual?->imagenes ?? []);
+        $imagenesRestantes = max(0, 5 - $imagenesExistentes);
 
         return [
             'tipo_modulo' => ['required', Rule::enum(TipoModuloSeguimiento::class)],
@@ -44,7 +52,7 @@ class SeguimientoPlanificacionRequest extends FormRequest
             'estado_informe' => ['nullable', Rule::enum(EstadoSeguimiento::class)],
             'fecha_seguimiento' => ['required', 'date', 'before_or_equal:today'],
             'observaciones' => ['nullable', 'string', 'max:5000'],
-            'imagenes' => ['nullable', 'array', 'max:5'],
+            'imagenes' => ['nullable', 'array', 'max:'.$imagenesRestantes],
             'imagenes.*' => ['image', 'mimes:jpeg,png,webp', 'max:5120'],
         ];
     }

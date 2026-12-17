@@ -70,7 +70,7 @@ class OpndTest extends TestCase
                 'plan_id' => $this->plan->id,
                 'eje' => 'Social',
                 'numero' => 1,
-                'nombre' => 'Mejorar las condiciones de vida de la población.',
+                'nombre' => 'Mejorar las condiciones de vida de la población de forma integral, promoviendo el acceso equitativo a la salud, educación, cultura y el deporte.',
                 'descripcion' => 'Descripción de prueba',
             ]);
 
@@ -117,11 +117,11 @@ class OpndTest extends TestCase
                 'plan_id' => $this->plan->id,
                 'eje' => 'Institucional',
                 'numero' => 9,
-                'nombre' => 'Objetivo actualizado',
+                'nombre' => 'Propender la construcción de un Estado eficiente, transparente y orientado al bienestar social.',
             ])
             ->assertRedirect(route('planificacion.opnd.index'));
 
-        $this->assertDatabaseHas('opnds', ['nombre' => 'Objetivo actualizado']);
+        $this->assertDatabaseHas('opnds', ['nombre' => 'Propender la construcción de un Estado eficiente, transparente y orientado al bienestar social.']);
     }
 
     // ── 5. Eliminar (borrado suave) ─────────────────────────────────────────────

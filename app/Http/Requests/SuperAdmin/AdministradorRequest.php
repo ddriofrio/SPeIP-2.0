@@ -10,7 +10,7 @@ class AdministradorRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->esSuperAdmin() ?? false;
     }
 
     public function rules(): array

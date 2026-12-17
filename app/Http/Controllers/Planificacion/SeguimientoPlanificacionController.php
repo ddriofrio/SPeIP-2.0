@@ -88,7 +88,7 @@ class SeguimientoPlanificacionController extends Controller
 
         abort_if($ruta === null || ! Storage::disk('local')->exists($ruta), 404);
 
-        return response()->file(Storage::disk('local')->path($ruta));
+        return Storage::disk('local')->response($ruta);
     }
 
     public function edit(SeguimientoPlanificacion $seguimiento)
