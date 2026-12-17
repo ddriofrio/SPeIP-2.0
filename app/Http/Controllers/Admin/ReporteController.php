@@ -44,8 +44,14 @@ class ReporteController extends Controller
     {
         $entidad = $this->entidadAutenticada();
 
-        return view('admin.reportes.index', [
+        return view('reportes.index', [
             'modulos' => self::MODULOS,
+            'descargaUrl' => route('admin.reportes.descargar'),
+            'tituloAlcance' => 'Información de tu entidad',
+            'entidadNombre' => $entidad->razon_social,
+            'mostrarFiltroEntidad' => false,
+            'mostrarFiltroRegistro' => true,
+            'entidades' => [],
             'registrosPorModulo' => $this->registrosPorModulo($entidad),
         ]);
     }
@@ -233,7 +239,13 @@ class ReporteController extends Controller
         return [
             'titulo' => 'Proyectos de Inversión',
             'columnas' => ['CUP', 'Nombre', 'Tipo', 'Monto total', 'Estado'],
-            'filas' => $proyectos->map(fn ($p) => [$p->cup, $p->nombre, $p->tipo_proyecto, number_format((float) $p->monto_total, 2), $this->estadoTexto($p)])->all(),
+            'filas' => $proyectos->map(fn ($p) => [
+                $p->cup,
+                $p->nombre,
+                $p->tipo_proyecto,
+                number_format((float) $p->monto_total, 2),
+                $this->estadoTexto($p),
+            ])->all(),
         ];
     }
 

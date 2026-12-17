@@ -195,8 +195,10 @@ Route::middleware(['auth', 'must.change.password', 'bitacora'])->group(function 
             Route::delete('metas/{meta}', [MetaController::class, 'destroy'])->name('meta.destroy')->middleware('role:operativo');
 
             // REPORTES
-            Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index')->middleware('role:operativo');
-            Route::get('reportes/descargar', [ReporteController::class, 'descargar'])->name('reportes.descargar')->middleware('role:operativo');
+            Route::get('reportes', [ReporteController::class, 'index'])
+                ->name('reportes.index')->middleware('role:operativo,revisor_institucional,auditor_interno');
+            Route::get('reportes/descargar', [ReporteController::class, 'descargar'])
+                ->name('reportes.descargar')->middleware('role:operativo,revisor_institucional,auditor_interno');
         });
 
     // Seguimientos: consulta para administración, auditoría y revisión; CRUD del revisor institucional.

@@ -4,13 +4,17 @@ namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class GenericReporteExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyles, WithTitle
+class GenericReporteExport extends DefaultValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithStyles, WithTitle
 {
     public function __construct(
         private readonly array $columnas,
@@ -26,6 +30,18 @@ class GenericReporteExport implements FromArray, ShouldAutoSize, WithHeadings, W
     public function headings(): array
     {
         return $this->columnas;
+    }
+
+    public function bindValue(Cell $cell, $value)
+    {
+        $resultado = parent::bindValue($cell, $value);
+
+        if ($resultado && is_string($value)) {
+            // Los textos de usuario deben permanecer como texto, nunca como fórmula Excel.
+            $cell->setValueExplicit($cell->getValue(), DataType::TYPE_STRING);
+        }
+
+        return $resultado;
     }
 
     public function title(): string

@@ -42,29 +42,53 @@ class ReporteController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        return view('planificacion.reportes.index', [
+        $esRevisorOAuditor = $user->esRevisorInstitucional() || $user->esAuditorInterno();
+
+        return view('reportes.index', [
             'modulos' => self::MODULOS,
+            'descargaUrl' => route('planificacion.reportes.descargar'),
+            'tituloAlcance' => $esRevisorOAuditor ? 'Información de tu entidad' : 'Tu planificación',
+            'entidadNombre' => $user->entidad?->razon_social,
+            'mostrarFiltroEntidad' => false,
+            'mostrarFiltroRegistro' => true,
+            'entidades' => [],
             'registrosPorModulo' => $this->registrosPorModulo($user),
         ]);
+    }
+
+    /** El operativo consulta sus registros; revisor y auditor, los de su entidad. */
+    private function userIdsParaReporte(User $user): array
+    {
+        if ($user->esRevisorInstitucional() || $user->esAuditorInterno()) {
+            if ($user->entidad_id === null) {
+                return [];
+            }
+
+            return User::where('entidad_id', $user->entidad_id)->pluck('id')->all();
+        }
+
+        return [$user->id];
     }
 
     // ── Registros existentes por módulo, para el selector "Registro específico" ─
     private function registrosPorModulo(User $user): array
     {
+        $userIds = $this->userIdsParaReporte($user);
+
         return [
-            'plan' => PlanInstitucional::where('user_id', $user->id)->orderBy('nombre')->get()
+            'plan' => PlanInstitucional::whereIn('user_id', $userIds)->orderBy('nombre')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'label' => $r->nombre.' ('.$r->anio_inicio.'—'.$r->anio_fin.')']),
-            'ods' => Ods::where('user_id', $user->id)->orderBy('numero')->get()
+            'ods' => Ods::whereIn('user_id', $userIds)->orderBy('numero')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'label' => $r->numero.' — '.$r->nombre]),
-            'opnd' => Opnd::where('user_id', $user->id)->orderBy('numero')->get()
+            'opnd' => Opnd::whereIn('user_id', $userIds)->orderBy('numero')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'label' => $r->numero.' — '.$r->nombre]),
-            'oei' => Oei::where('user_id', $user->id)->orderBy('nombre')->get()
+            'oei' => Oei::whereIn('user_id', $userIds)->orderBy('nombre')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'label' => $r->nombre]),
-            'proyecto' => Proyecto::where('user_id', $user->id)->orderBy('nombre')->get()
+            'proyecto' => Proyecto::whereIn('user_id', $userIds)->orderBy('nombre')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'label' => $r->cup.' — '.$r->nombre]),
-            'meta' => Meta::whereHas('proyecto', fn ($q) => $q->where('user_id', $user->id))->orderBy('nombre_meta')->get()
+            'meta' => Meta::whereHas('proyecto', fn ($q) => $q->whereIn('user_id', $userIds))->orderBy('nombre_meta')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'label' => $r->nombre_meta]),
-            'indicador' => Indicador::whereHas('meta.oei', fn ($q) => $q->where('user_id', $user->id))->orderBy('nombre_indicador')->get()
+            'indicador' => Indicador::whereHas('meta.oei', fn ($q) => $q->whereIn('user_id', $userIds))->orderBy('nombre_indicador')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'label' => $r->nombre_indicador]),
         ];
     }
@@ -147,10 +171,9 @@ class ReporteController extends Controller
 
     private function datosPlan(User $user, Request $request): array
     {
-        $entidad = $user->entidades()->first();
         $planes = PlanInstitucional::withTrashed()
-            ->where('user_id', $user->id)
-            ->when($entidad, fn ($q) => $q->where('entidad_id', $entidad->id))
+            ->whereIn('user_id', $this->userIdsParaReporte($user))
+            ->when($user->entidad_id !== null, fn ($query) => $query->where('entidad_id', $user->entidad_id))
             ->when($request->filled('registro_id'), fn ($q) => $q->where('id', $request->registro_id))
             ->orderByDesc('created_at')->get();
 
@@ -163,7 +186,7 @@ class ReporteController extends Controller
 
     private function datosOds(User $user, Request $request): array
     {
-        $ods = Ods::where('user_id', $user->id)->with('metasSeleccionadas')
+        $ods = Ods::whereIn('user_id', $this->userIdsParaReporte($user))->with('metasSeleccionadas')
             ->when($request->filled('registro_id'), fn ($q) => $q->where('id', $request->registro_id))
             ->orderBy('numero')->get();
 
@@ -181,7 +204,7 @@ class ReporteController extends Controller
 
     private function datosOpnd(User $user, Request $request): array
     {
-        $opnds = Opnd::where('user_id', $user->id)->with('plan')
+        $opnds = Opnd::whereIn('user_id', $this->userIdsParaReporte($user))->with('plan')
             ->when($request->filled('registro_id'), fn ($q) => $q->where('id', $request->registro_id))
             ->orderBy('numero')->get();
 
@@ -194,7 +217,7 @@ class ReporteController extends Controller
 
     private function datosOei(User $user, Request $request): array
     {
-        $oeis = Oei::where('user_id', $user->id)->with('opnd')
+        $oeis = Oei::whereIn('user_id', $this->userIdsParaReporte($user))->with('opnd')
             ->when($request->filled('registro_id'), fn ($q) => $q->where('id', $request->registro_id))
             ->orderByDesc('created_at')->get();
 
@@ -207,20 +230,26 @@ class ReporteController extends Controller
 
     private function datosProyecto(User $user, Request $request): array
     {
-        $proyectos = Proyecto::query()->where('user_id', $user->id)->with('oei')
+        $proyectos = Proyecto::query()->whereIn('user_id', $this->userIdsParaReporte($user))->with('oei')
             ->when($request->filled('registro_id'), fn ($q) => $q->where('id', $request->registro_id))
             ->orderByDesc('created_at')->get();
 
         return [
             'titulo' => 'Proyectos de Inversión',
             'columnas' => ['CUP', 'Nombre', 'Tipo', 'Monto total', 'Estado'],
-            'filas' => $proyectos->map(fn ($p) => [$p->cup, $p->nombre, $p->tipo_proyecto, number_format((float) $p->monto_total, 2), $this->estadoTexto($p)])->all(),
+            'filas' => $proyectos->map(fn ($p) => [
+                $p->cup,
+                $p->nombre,
+                $p->tipo_proyecto,
+                number_format((float) $p->monto_total, 2),
+                $this->estadoTexto($p),
+            ])->all(),
         ];
     }
 
     private function datosMeta(User $user, Request $request): array
     {
-        $metas = Meta::whereHas('proyecto', fn ($q) => $q->where('user_id', $user->id))->with('proyecto', 'indicador')
+        $metas = Meta::whereHas('proyecto', fn ($q) => $q->whereIn('user_id', $this->userIdsParaReporte($user)))->with('proyecto', 'indicador')
             ->when($request->filled('registro_id'), fn ($q) => $q->where('id', $request->registro_id))
             ->orderByDesc('created_at')->get();
 
@@ -233,7 +262,7 @@ class ReporteController extends Controller
 
     private function datosIndicador(User $user, Request $request): array
     {
-        $indicadores = Indicador::whereHas('meta.oei', fn ($q) => $q->where('user_id', $user->id))->with('meta')
+        $indicadores = Indicador::whereHas('meta.oei', fn ($q) => $q->whereIn('user_id', $this->userIdsParaReporte($user)))->with('meta')
             ->when($request->filled('registro_id'), fn ($q) => $q->where('id', $request->registro_id))
             ->orderByDesc('created_at')->get();
 

@@ -44,10 +44,16 @@ class ReporteController extends Controller
     // ── PANTALLA ÚNICA ────────────────────────────────────────────────────────
     public function index()
     {
-        return view('superadmin.reportes.index', [
+        return view('reportes.index', [
             'modulos' => self::MODULOS,
+            'descargaUrl' => route('superadmin.reportes.descargar'),
+            'tituloAlcance' => 'Cobertura nacional',
+            'entidadNombre' => null,
+            'mostrarFiltroEntidad' => true,
+            'mostrarFiltroRegistro' => false,
+            'registrosPorModulo' => [],
             'entidades' => Entidad::withTrashed()->orderBy('razon_social')->get()
-                ->map(fn ($e) => ['id' => $e->id, 'label' => $e->razon_social.' ('.$e->ruc.')']),
+                ->map(fn ($e) => ['id' => $e->id, 'label' => $e->razon_social]),
         ]);
     }
 

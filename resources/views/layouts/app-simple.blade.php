@@ -150,7 +150,7 @@
                 <span class="label-text">Indicadores</span>
             </a>
 
-            @if(auth()->user()->esOperativo())
+            @if(auth()->user()->esOperativo() || auth()->user()->esRevisorInstitucional() || auth()->user()->esAuditorInterno())
                 <div class="nav-section">Reportes</div>
 
                 <a href="{{ route('planificacion.reportes.index') }}"
