@@ -15,7 +15,7 @@ class SeguimientosPlanificacionSeeder extends Seeder
     private const AVANCES_INDICADOR = [
         ['fecha' => '2026-03-31', 'avance' => 25, 'estado' => EstadoSeguimiento::SinRevisar],
         ['fecha' => '2026-06-30', 'avance' => 45, 'estado' => EstadoSeguimiento::EnRevision],
-        ['fecha' => '2026-09-30', 'avance' => 70, 'estado' => EstadoSeguimiento::Observado],
+        ['fecha' => '2026-09-30', 'avance' => 70, 'estado' => EstadoSeguimiento::EnRevision],
         ['fecha' => '2026-12-01', 'avance' => 85, 'estado' => EstadoSeguimiento::Aprobado],
     ];
 
